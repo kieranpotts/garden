@@ -1,5 +1,7 @@
 # Garden
 
+<!-- Agents MUST read `./AGENTS.md`. This document is primarily for humans. -->
+
 Source content for my digital garden, published at
 <https://kieranpotts.com/garden>.
 
