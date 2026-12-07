@@ -1,0 +1,94 @@
+= Medallion architecture
+
+:link-databricks: https://www.databricks.com/glossary/medallion-architecture
+:link-microsoft:  https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion
+
+*Medallion architecture* is a data design pattern that organizes the data in a
+*lakehouse* into successive layers, conventionally named *bronze* (raw), *silver*
+(validated), and *gold* (enriched), with each layer more structured, more
+validated, and closer to business use than the one before. The pattern was
+popularized by Databricks, and is also called a *multi-hop architecture*, since
+data hops from one layer to the next.
+
+The pattern applies xref:pipe-and-filter.adoc[*pipe-and-filter*] thinking at
+the scale of a whole data platform. Each hop between layers is a transformation
+stage, and each layer is a durable, queryable checkpoint between stages.
+
+== The three layers
+
+* *Bronze.* Raw data landed from source systems as-is, typically in
+  xref:object-storage.adoc[*object storage*], with metadata such as load time
+  and source file added. Bronze tables are append-only and minimally validated,
+  and are often stored as strings or semi-structured blobs, so that a schema
+  change or corrupt record at the source does not break ingestion. Bronze keeps
+  a full history of what was received, which makes it the platform's system of
+  record for raw inputs.
+
+* *Silver.* Data matched, merged, conformed, and cleansed into an enterprise-wide
+  view of the key business entities, such as customers, orders, and products.
+  Transformations into silver include xref:data-deduplication.adoc[*deduplication*],
+  null handling, schema enforcement, type casting, joins, and
+  xref:normalization.adoc[*normalization*]. This is where most
+  xref:data-integrity.adoc[*data integrity*] checks are applied. Silver
+  is  built only from bronze or other silver tables, never written directly
+  from ingestion.
+
+* *Gold.* Consumption-ready datasets shaped for particular uses: reporting,
+  dashboards, and xref:machine-learning.adoc[*machine learning*] features.
+  Gold tables are often xref:denormalization.adoc[*denormalized*] into
+  *star schemas* or *data marts*, and hold business-level aggregates,
+  sometimes as xref:materialized-view.adoc[*materialized views*]. An
+  organization may keep several gold layers, one per department or project.
+
+The layering follows an *ELT* (extract, load, transform) approach rather than
+classic xref:etl.adoc[*ETL*] (extract, transform, load). Data is loaded first
+and transformed in place, with only just-enough cleansing on the way into
+silver and the heavier business rules applied on the way into gold.
+
+== Advantages
+
+* *Replayability.* Because bronze retains the raw inputs, silver and gold can
+  be dropped and rebuilt from it at any time, for example after fixing a bug
+  in a transformation or changing a business rule. This is the same principle
+  as deriving state from an immutable event log.
+
+* *Incremental processing.* Each hop can process only the records that are new
+  since its last run, rather than reprocessing everything. Hops can be fed by
+  xref:batch-processing.adoc[*batch processing*] jobs or by
+  xref:stream-processing-system.adoc[*stream processing*], with
+  xref:change-data-capture.adoc[*change data capture*] a common source for
+  bronze.
+
+* *Isolation of failure.* A malformed source record or an unexpected
+  xref:schema-evolution.adoc[*schema change*] stops at bronze rather than
+  corrupting the tables that consumers read.
+
+* *Shared foundation.* Silver gives the whole organization one conformed version
+  of each entity, a practical form of xref:single-source-of-truth.adoc[*single source of truth*],
+  from which many gold datasets can branch.
+
+The three medal names are a convention, and real platforms often add layers —
+a landing zone ahead of bronze, say — or merge them. The underlying idea — of
+staging raw data, an integrated model, and presentation-ready marts — long
+predates the name of this pattern, and it will be familiar from traditional
+data warehouse design.
+
+== Disadvantages
+
+Each layer holds another copy of the data, so storage costs and pipeline counts
+grow with the number of layers. Medallion architecture also says nothing about
+who owns each layer. It's often run by a central data team, but it can sit
+inside each domain of a xref:data-mesh.adoc[*data mesh*], where bronze and
+silver tables feed the domain's published data products.
+
+== See also
+
+* xref:analytical-database.adoc[*Analytical databases*]
+* xref:big-data.adoc[*Big data*]
+* xref:data-engineering.adoc[*Data engineering*]
+
+== References
+
+* Databricks. {link-databricks}[_What is medallion architecture?_]. Databricks glossary.
+
+* Microsoft. {link-microsoft}[_What is the medallion lakehouse architecture?_]. Azure Databricks documentation, Microsoft Learn.
