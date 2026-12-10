@@ -1,0 +1,23 @@
+= Memento
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/memento
+
+The *memento* is a behavioral xref:design-pattern.adoc[*design pattern*] that captures an object's internal state so it can be restored later, without violating the object's xref:encapsulation.adoc[*encapsulation*].
+
+There are three roles. The *originator* is the object whose xref:state.adoc[*state*] is to be saved. It creates a *memento*, a snapshot of that state, and can restore itself from one. The *caretaker* holds on to mementos and decides when to use them, but never inspects or changes their contents. Only the originator can read what is inside.
+
+Undo in an editor is the typical use: before each change the editor produces a snapshot, which is pushed onto a history stack, and undoing pops the stack and restores it. Checkpoints in a game and rollback after a failed operation work the same way.
+
+== Trade-offs
+
+The originator's internals stay private and the history is managed elsewhere, but snapshots can consume a lot of memory if state is large or changes often. Storing only differences, or sharing unchanged parts of immutable structures, reduces the cost. Some languages cannot enforce that only the originator reads a memento.
+
+Memento is often paired with xref:command.adoc[*command*] to implement undo. A command can reverse its own action where that is cheap and exact, and keep a memento where it is not.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Memento_]. Refactoring.Guru.

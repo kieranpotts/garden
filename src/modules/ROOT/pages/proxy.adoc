@@ -5,3 +5,23 @@
 A *proxy* is a xref:design-pattern.adoc[*design pattern*] in which a *wrapper* object stands in for a real object, and is called by the client instead of that real object. Because the proxy implements the same interface as the object it stands in for, using it looks identical, from the client's point of view, to using the real object directly.
 
 A proxy can simply forward every call through to the real object unchanged, but its usefulness comes from what it can add along the way, such as xref:caching.adoc[*caching*] a result when the real object is expensive to call, checking preconditions before letting a call through, deferring creation of the real object until it's actually needed, or restricting access to it altogether. In every case, the client remains unaware that it isn't talking to the real object.
+
+== Kinds of proxy
+
+* *Virtual proxy.* Defers creating an expensive object until it is first used, a form of xref:lazy-loading.adoc[*lazy loading*].
+* *Protection proxy.* Checks that the caller is allowed to perform an operation before forwarding it.
+* *Remote proxy.* Represents an object in another process or machine, hiding the network communication, as the client stubs of xref:remote-procedure-call.adoc[*remote procedure calls*] do.
+* *Caching proxy.* Keeps the results of earlier calls and returns them without troubling the real object.
+* *Smart reference.* Does extra bookkeeping on access, such as counting references or locking.
+
+== Related patterns and trade-offs
+
+A proxy has much the same structure as a xref:decorator.adoc[*decorator*]. The difference is intent: a proxy controls access to its subject, and often manages the subject's lifetime, while a decorator adds responsibilities that its client chooses and stacks. An xref:adapter-pattern.adoc[*adapter*] offers a different interface, whereas a proxy keeps the same one.
+
+The transparency has a cost. A call that looks local and cheap may in fact load data, cross a network, or fail for reasons the real interface never suggested.
+
+The same idea at network scale is the xref:proxy-server.adoc[*proxy server*].
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.

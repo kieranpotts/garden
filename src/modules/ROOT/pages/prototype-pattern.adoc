@@ -1,0 +1,21 @@
+= Prototype pattern
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/prototype
+
+The *prototype pattern* is a creational xref:design-pattern.adoc[*design pattern*] that creates new objects by copying an existing, fully initialized instance, the prototype, rather than constructing them from a class.
+
+The prototype exposes a `clone()` operation, and the client asks it for a copy without needing to know its concrete class. A registry of preconfigured prototypes can stand in for a hierarchy of xref:factory.adoc[*factory*] classes: a drawing tool can offer new shapes, including ones the user has composed and saved, by cloning the one selected from a palette. Cloning also avoids repeating expensive initialization, such as loading data to populate the object.
+
+JavaScript uses prototypes differently: objects *delegate* to a prototype object for properties they lack, instead of copying it.
+
+== Trade-offs
+
+The difficulty is in copying correctly. A *shallow copy* shares referenced objects with the original, so a change through one is visible in the other. A *deep copy* duplicates them, but must cope with circular references and with resources such as open files that cannot be duplicated. Which one is right depends on the object, so each class has to define its own cloning behavior.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Prototype_]. Refactoring.Guru.

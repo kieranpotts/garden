@@ -1,0 +1,21 @@
+= Abstract factory
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/abstract-factory
+
+The *abstract factory* is a creational xref:design-pattern.adoc[*design pattern*] that provides an xref:interface.adoc[*interface*] for creating families of related objects without naming their concrete classes. Each concrete factory produces one complete family, and a client that holds a factory can only obtain products that belong together.
+
+A UI toolkit with a light theme and a dark theme is the usual example. An abstract `WidgetFactory` declares operations to create a button, a text field, and a scroll bar. A `LightWidgetFactory` and a `DarkWidgetFactory` each implement all three. The application is handed one factory at startup, often through xref:dependency-injection.adoc[*dependency injection*], and every widget it creates thereafter matches.
+
+An abstract factory differs from a simple xref:factory.adoc[*factory*] in scope: it is concerned with consistency across several products, not with hiding the construction of one. Its operations are often implemented as factory methods, each overridden by the concrete factory. A xref:builder.adoc[*builder*] also hides construction, but assembles a single complex object step by step, whereas an abstract factory returns each product immediately.
+
+== Trade-offs
+
+Swapping a whole family is a one-line change, and adding a new family means adding a new factory without editing existing code, in line with the xref:open-closed-principle.adoc[*open-closed principle*]. The weakness lies in the other direction. Adding a new kind of product changes the abstract interface, and therefore every concrete factory. The pattern is only worth its classes where there really are several families that must not be mixed.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Abstract factory_]. Refactoring.Guru.

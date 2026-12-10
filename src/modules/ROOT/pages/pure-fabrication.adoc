@@ -1,0 +1,17 @@
+= Pure fabrication
+
+// 📝 DRAFT
+
+*Pure fabrication* is a xref:grasp.adoc[*GRASP*] pattern that assigns a set of responsibilities to an artificial class, one that does not represent any concept in the problem domain, in order to achieve low xref:coupling.adoc[*coupling*], high xref:cohesion.adoc[*cohesion*], and reuse.
+
+The default in object-oriented design is to give a responsibility to the class that holds the relevant information. Sometimes that spoils the class. Saving a `Sale` to a database could be the job of `Sale` itself, but that would mix business rules with persistence concerns, tie the domain to a particular technology, and duplicate similar code in every other persisted class. Inventing a `PersistentStorage` class solves all three.
+
+A xref:repository.adoc[*repository*] is a typical fabrication, as are the services of xref:domain-driven-design.adoc[*domain-driven design*] and the participants of many xref:design-pattern.adoc[*design patterns*], such as an xref:adapter-pattern.adoc[*adapter*] or a xref:strategy-pattern.adoc[*strategy*].
+
+== Trade-offs
+
+Overused, the pattern drains behavior from domain objects into a layer of procedure-like classes that operate on bare data, producing an xref:anemic-domain-model.adoc[*anemic domain model*]. Fabricate a class when the natural owner of a responsibility would suffer from taking it on, not as a first resort.
+
+== References
+
+* Larman, C. (2004). _Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development_ (3rd ed.). Prentice Hall.

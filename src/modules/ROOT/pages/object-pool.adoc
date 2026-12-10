@@ -1,0 +1,19 @@
+= Object pool
+
+// 📝 DRAFT
+
+The *object pool* is a creational xref:design-pattern.adoc[*design pattern*] that keeps a set of initialized objects ready for reuse, instead of creating and destroying them on demand. A client borrows an object from the pool, uses it, and returns it.
+
+Pooling pays off when objects are expensive to create or release and are needed briefly but often. *Connection pools* for databases and *thread pools* are the most common examples, since both avoid repeating costly setup, and also cap how much of a scarce resource can be in use at once.
+
+A pool has to decide how many objects to keep, and what to do when all are on loan: make the caller wait, create more, or reject the request. It must also reset objects before lending them again, and discard any that have become invalid, such as a connection dropped by the server.
+
+== Trade-offs
+
+Reuse reduces latency and load, at the cost of added complexity. A client that fails to return an object leaks it, and eventually exhausts the pool. State left over from one borrower can leak into the next, and a shared pool must be xref:thread-safety.adoc[*thread-safe*]. In languages with efficient garbage collection, pooling cheap objects is usually slower than simply allocating them.
+
+A pool lends each object to one client at a time, which distinguishes it from a xref:flyweight.adoc[*flyweight*], whose instances are shared concurrently.
+
+== References
+
+* Kircher, M, and Jain, P (2004). _Pattern-Oriented Software Architecture, Volume 3: Patterns for Resource Management_. Wiley.

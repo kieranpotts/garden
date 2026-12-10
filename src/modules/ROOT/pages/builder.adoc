@@ -1,0 +1,23 @@
+= Builder
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/builder
+
+The *builder* is a creational xref:design-pattern.adoc[*design pattern*] that separates the construction of a complex object from its representation. The object is assembled step by step by a dedicated builder object, and the finished product is handed back only at the end, so the same sequence of steps can produce different representations.
+
+The Gang of Four describe two roles in addition to the product. The *builder* declares the construction steps, and each concrete builder implements them to produce a particular result. A *director* calls those steps in the right order, without knowing which concrete builder it is driving. A document converter is an example: one director reads the source document, while different builders emit plain text, HTML, or PDF.
+
+In everyday code the name more often refers to a lighter variant, a *fluent builder*, which has no director. The caller chains named methods to set only the options it cares about, then calls `build()`. This replaces long or ambiguous constructor parameter lists, gives defaults a single home, and lets `build()` validate the whole configuration before an object exists, which makes it a natural way to create immutable objects.
+
+== Trade-offs
+
+A builder adds a class that largely mirrors the product, which is not worth it for objects with a few obvious fields, or in languages whose named and default parameters already solve the problem. Where required values are set by optional method calls, forgetting one becomes a runtime error rather than a compile-time one.
+
+A builder constructs one complex object incrementally. By contrast, an xref:abstract-factory.adoc[*abstract factory*] creates families of objects, and a plain xref:factory.adoc[*factory*] creates one in a single call.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Builder_]. Refactoring.Guru.

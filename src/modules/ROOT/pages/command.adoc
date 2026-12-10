@@ -9,3 +9,21 @@ It is xref:encapsulation.adoc[*encapsulation*] applied to a unit of behavior rat
 Separating the decision to invoke an action from its execution enables patterns like queuing commands for later or asynchronous execution, logging or serializing them for replay, and supporting undo by keeping a history of executed commands that can be reversed in turn.
 
 It is one of the original *Gang of Four* behavioral patterns.
+
+== How it works
+
+A common xref:interface.adoc[*interface*] declares an operation, conventionally `execute()`. Each concrete command implements it, holding a reference to the *receiver* that does the real work, along with any arguments. An *invoker*, such as a button, menu item, scheduler, or job queue, calls `execute()` without knowing which command it holds, and the *client* creates and configures the commands. The same command can therefore be bound to a menu item and a keyboard shortcut, and several commands can be combined into a macro using the xref:composite.adoc[*composite*] pattern.
+
+== Undo
+
+To be reversible, a command either offers an inverse operation, or saves the earlier state before acting, for which the xref:memento.adoc[*memento*] pattern is suited.
+
+Deciding which of several candidate receivers should handle a command is a job for xref:chain-of-responsibility.adoc[*chain of responsibility*].
+
+== Trade-offs
+
+Every action becomes a class, which is needless ceremony where a direct call would do. In languages with first-class functions, a closure often serves as a lightweight command, and a full class is only warranted when the command has to carry state, be serialized, or be undone.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.

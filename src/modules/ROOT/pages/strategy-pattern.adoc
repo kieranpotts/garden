@@ -26,6 +26,8 @@ The strategy pattern keeps the variants as separate objects held by xref:composi
 
 Consider a logistics system that calculates shipping cost by different rules depending on the region and urgency of a shipment. A `ShippingCostStrategy` interface declares a single `calculate(shipment)` method, with implementations such as `StandardShipping`, `ExpressShipping`, and `InternationalShipping`. An `Order` context holds a `ShippingCostStrategy` and delegates the calculation to whatever it has been given. The system selects the strategy from the destination and delivery speed the customer chose, and the calculation can change between orders without the `Order` class being edited.
 
+The xref:state-pattern.adoc[*state pattern*] has the same structure but a different intent: its objects replace one another as the context changes state. A xref:null-object.adoc[*null object*] can serve as a do-nothing default strategy.
+
 == Trade-offs
 
 The pattern's cost is the number of small classes it introduces. Every variant becomes its own strategy class, plus the interface and the context's delegation. For a behavior with only one or two variants that rarely change, this is more structure than the problem earns, the kind of speculative generality xref:yagni.adoc[*YAGNI*] warns against. A conditional in the context is simpler when the variation is small and stable.

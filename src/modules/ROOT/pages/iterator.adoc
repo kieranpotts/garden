@@ -1,0 +1,23 @@
+= Iterator
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/iterator
+
+The *iterator* is a behavioral xref:design-pattern.adoc[*design pattern*] that provides sequential access to the elements of a collection without exposing how the collection is organized internally.
+
+The traversal is moved out of the collection into a separate iterator object, which remembers the current position and offers operations to fetch the next element and to ask whether any remain. Because each iterator keeps its own position, several traversals of one collection can be in progress at once, and a collection can offer several kinds of traversal, such as depth-first and breadth-first over a tree.
+
+Client code written against the iterator xref:interface.adoc[*interface*] works the same way over a list, a hash table, a tree, or a source with no backing collection at all. This is a direct use of xref:encapsulation.adoc[*encapsulation*] and xref:polymorphism.adoc[*polymorphism*].
+
+Most modern languages build the pattern in: Java's `Iterable`, Python's iteration protocol, and JavaScript's iterables drive their `for` loops, and *generators* let an iterator be written as an ordinary function that yields values lazily. Hand-written iterator classes are therefore rarely needed.
+
+== Trade-offs
+
+The main pitfall is modifying a collection while iterating over it, which can skip or repeat elements. Some libraries detect this and fail fast, while others iterate over a snapshot. For a plain array, an iterator adds indirection with little benefit over an index.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Iterator_]. Refactoring.Guru.

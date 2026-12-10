@@ -8,6 +8,19 @@ The *bridge* is a structural xref:design-pattern.adoc[*design pattern*] in which
 
 The pattern is most valuable where both the abstraction and the implementation are expected to have multiple variants. For example, a set of shapes that must each render on several graphics APIs. Without a bridge, that combination tends to be handled by inheritance, producing a class for every abstraction–implementation pairing. With a bridge, the two hierarchies grow independently and are combined at runtime instead.
 
+The bridge relies on xref:composition.adoc[*composition*] in place of xref:inheritance.adoc[*inheritance*]. The abstraction holds the high-level operations and delegates the primitive ones to the implementor, which is typically supplied from outside, by xref:dependency-injection.adoc[*dependency injection*] or an xref:abstract-factory.adoc[*abstract factory*].
+
+== Compared with similar patterns
+
+An xref:adapter-pattern.adoc[*adapter*] is applied after the fact, to make existing, mismatched interfaces work together. A bridge is designed in up front, so that two sides can evolve separately. The xref:strategy-pattern.adoc[*strategy pattern*] has a similar shape, but concerns swapping an algorithm rather than separating two hierarchies.
+
+== Trade-offs
+
+The extra indirection and classes are only justified where both sides really do vary. With a single implementation, a plain interface is enough.
+
 == References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
 
 * {link-sjsu-bridge}[_Bridge Pattern_]. San José State University.

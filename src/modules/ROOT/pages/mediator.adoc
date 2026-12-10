@@ -1,0 +1,23 @@
+= Mediator
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/mediator
+
+The *mediator* is a behavioral xref:design-pattern.adoc[*design pattern*] that defines an object to encapsulate how a set of other objects interact. The objects, known as *colleagues*, refer to the mediator rather than to one another, turning a web of many-to-many dependencies into a set of one-to-many ones.
+
+A dialog box is the classic example. Selecting an item in a list should enable a button and fill a text field. Rather than the list knowing about the button and the field, each widget reports changes to the dialog, which decides what else should happen. An air traffic control tower plays the same role for aircraft.
+
+The result is lower xref:coupling.adoc[*coupling*] between colleagues, which become easier to reuse, and an interaction protocol that is defined in one place and can be changed without touching them.
+
+== Trade-offs
+
+The complexity does not disappear, it moves. A mediator that accumulates every rule of every interaction becomes a xref:god-object.adoc[*god object*].
+
+An xref:observer-pattern.adoc[*observer*] relationship broadcasts changes from a subject to subscribers it knows nothing about, whereas a mediator knows its colleagues and directs the collaboration between them. A mediator is often implemented using observers. A xref:facade.adoc[*facade*] also sits in front of several objects, but communication through it is one-way, and the subsystem is unaware of it. An xref:event-bus.adoc[*event bus*] removes direct references in a similar way, but only routes messages and holds no interaction logic of its own.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Mediator_]. Refactoring.Guru.

@@ -1,0 +1,15 @@
+= Private class data
+
+// 📝 DRAFT
+
+*Private class data* is a structural xref:design-pattern.adoc[*design pattern*] that restricts write access to a class's attributes, including from the class's own methods. The attributes are moved into a separate data object, which is initialized once, in the constructor, and exposes only the means to read them. The main class holds a reference to that object.
+
+An ordinary private field is hidden from other classes but remains writable by every method of its own class. Where a value should never change after construction, the extra layer prevents accidental modification, and shows readers which data is fixed. It is a narrow, class-level application of xref:encapsulation.adoc[*encapsulation*] and xref:information-hiding.adoc[*information hiding*].
+
+== Trade-offs
+
+The cost is another class and a hop on every access. Many languages now express the same intent directly, with `final`, `readonly`, or `const` fields, or immutable record types, which makes the pattern largely redundant in them. It is not one of the Gang of Four patterns.
+
+== References
+
+* SourceMaking. https://sourcemaking.com/design_patterns/private_class_data[_Private Class Data Design Pattern_].

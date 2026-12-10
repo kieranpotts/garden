@@ -1,0 +1,17 @@
+= Protected variations
+
+// 📝 DRAFT
+
+*Protected variations* is a xref:grasp.adoc[*GRASP*] pattern that identifies points of predicted variation or instability, and assigns responsibilities to create a stable xref:interface.adoc[*interface*] around them. Elements behind the interface can then change without the change spreading to the rest of the system.
+
+Two kinds of change point are worth distinguishing. A *variation point* is variation that exists now, such as several tax calculation services that must be supported. An *evolution point* is variation that may arise later but is not yet required. Protecting the former is plainly justified. Protecting the latter is a bet, which xref:yagni.adoc[*YAGNI*] counsels against unless the change is likely and would be expensive to accommodate afterwards.
+
+The mechanisms are many: xref:encapsulation.adoc[*encapsulation*], xref:polymorphism.adoc[*polymorphism*], indirection, configuration files, and rule engines. The pattern is closely related to the xref:open-closed-principle.adoc[*open-closed principle*] and to xref:information-hiding.adoc[*information hiding*], and expresses much the same idea as xref:encapsulate-what-changes.adoc[*encapsulate what changes*].
+
+Alistair Cockburn described the pattern in 1996, and Craig Larman later included it in GRASP.
+
+== References
+
+* Cockburn, A. (1996). _Prioritizing Forces in Software Design_. In _Pattern Languages of Program Design 2_. Addison-Wesley.
+
+* Larman, C. (2004). _Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development_ (3rd ed.). Prentice Hall.

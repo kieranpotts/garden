@@ -1,0 +1,23 @@
+= State pattern
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/state
+
+The *state pattern* is a behavioral xref:design-pattern.adoc[*design pattern*] that lets an object change its behavior when its internal xref:state.adoc[*state*] changes, so that it appears to change its class.
+
+Rather than testing a status field in every method, the object, known as the *context*, holds a reference to a state object and delegates to it. Each possible state is a class implementing a common xref:interface.adoc[*interface*], and a transition is made by replacing the current state object. A document that is in draft, under review, or published responds differently to `publish()` in each case, and each response lives in its own class. This amounts to an object-oriented *finite state machine*, using xref:polymorphism.adoc[*polymorphism*] in place of conditionals.
+
+Transitions can be decided by the context, keeping the states independent of one another, or by the state objects themselves, which is more flexible but couples each state to its successors.
+
+== Trade-offs
+
+Behavior specific to a state is gathered in one place, and new states can be added without editing long conditionals. The cost is more classes, and a transition graph that is spread among them and hard to see as a whole. For a few states with little behavior, a conditional or a transition table is clearer.
+
+The structure is the same as the xref:strategy-pattern.adoc[*strategy pattern*]. The difference is intent: a strategy is chosen by the client and typically stays put, whereas states replace one another as the object goes through its life.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_State_]. Refactoring.Guru.

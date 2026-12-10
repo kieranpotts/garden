@@ -1,0 +1,23 @@
+= Composite
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/composite
+
+The *composite* is a structural xref:design-pattern.adoc[*design pattern*] that arranges objects into tree structures and lets clients treat individual objects and groups of objects in the same way.
+
+A common *component* xref:interface.adoc[*interface*] is implemented by two kinds of class. A *leaf* has no children and does the actual work. A *composite* holds a collection of components, which may be leaves or further composites, and implements each operation by delegating to its children and combining the results. Calling `size()` on a file returns its own size, while calling it on a directory sums the sizes of everything inside, and the caller need not know which it has.
+
+The same shape appears in user interface widget trees, document object models, organization charts, bills of materials, and syntax trees. It relies on xref:polymorphism.adoc[*polymorphism*], which replaces type checks in the client, and on recursive xref:composition.adoc[*composition*].
+
+== Trade-offs
+
+New kinds of component can be added without changing client code. The tension lies in where to declare child-management operations such as `add` and `remove`. Declaring them on the shared interface keeps leaves and composites interchangeable, but gives leaves methods that make no sense. Declaring them only on the composite is safer, but forces clients to distinguish the two. A very general component interface also makes it hard to restrict what a particular composite may contain.
+
+Composite trees are often traversed with an xref:iterator.adoc[*iterator*], or have operations added to them with a xref:visitor.adoc[*visitor*].
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Composite_]. Refactoring.Guru.

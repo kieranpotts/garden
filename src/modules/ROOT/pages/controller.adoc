@@ -1,0 +1,21 @@
+= Controller
+
+// 📝 DRAFT
+
+A *controller* is an object responsible for receiving a system operation, typically an event from a user interface or a request over a network, and coordinating the work needed to fulfil it. It is one of the xref:grasp.adoc[*GRASP*] patterns, which answers the question of which object, beyond the UI layer, should first handle an incoming request.
+
+A controller should do little work itself. It interprets the event and delegates to xref:domain-model.adoc[*domain objects*] and services deeper in the system, controlling and coordinating the activity without carrying out the business rules. In a xref:layered-architecture.adoc[*layered architecture*] it sits immediately beneath the presentation layer, which keeps application logic out of the user interface and lets it be reused by other interfaces.
+
+== Kinds of controller
+
+* *Use case controller.* Handles all the system events of one xref:use-case.adoc[*use case*] or closely related group of them. For example, a `UserController` might handle both the `AddUser` and `DeleteUser` operations.
+
+* *Facade controller.* Represents the system, device, or major subsystem as a whole, and receives all its system events. This suits systems with few operations. As a system grows, a facade controller accumulates responsibilities and loses xref:cohesion.adoc[*cohesion*], and is best split into several use case controllers.
+
+A controller that absorbs the logic it should be delegating becomes a xref:fat-controller.adoc[*fat controller*].
+
+The word has other meanings. The controller of xref:model-view-controller.adoc[*model-view-controller*] translates user input for the model and view, and is closely related. A controller in a control loop, such as a Kubernetes controller, is a different idea: a process that continually drives actual state towards desired state.
+
+== References
+
+* Larman, C. (2004). _Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development_ (3rd ed.). Prentice Hall.

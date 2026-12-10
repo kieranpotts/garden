@@ -1,0 +1,25 @@
+= Decorator
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/decorator
+
+The *decorator* is a structural xref:design-pattern.adoc[*design pattern*] that attaches additional responsibilities to an object dynamically, by xref:wrapper.adoc[*wrapping*] it in another object with the same xref:interface.adoc[*interface*]. The decorator adds behavior before or after forwarding each call, and the client cannot tell the difference.
+
+Because a decorator implements the interface it wraps, decorators can be stacked. A file stream can be wrapped for buffering, then for compression, then for encryption, and each layer is written once and combined as needed. Logging, retries, and authorization checks around a service are other typical uses.
+
+The pattern is an alternative to xref:inheritance.adoc[*inheritance*]. Subclassing fixes behavior at compile time, and covering every combination of features needs a class per combination. Decorators are combined by xref:composition.adoc[*composition*] at runtime, and add features without modifying the wrapped class, in line with the xref:open-closed-principle.adoc[*open-closed principle*].
+
+== Trade-offs
+
+A deep stack of small wrappers can be hard to debug, and the order of wrapping may matter: compressing encrypted data achieves little. A decorated object also has a different identity from the object inside it, which breaks code that compares references or checks concrete types.
+
+A decorator is structurally close to a xref:proxy.adoc[*proxy*], but a proxy controls access to its subject, while a decorator adds responsibilities chosen by whoever assembles the stack. An xref:adapter-pattern.adoc[*adapter*] changes an interface, whereas a decorator preserves it.
+
+NOTE: Python's `@decorator` syntax is related in spirit but is a language feature, which wraps a function or class at the point of its definition.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Decorator_]. Refactoring.Guru.

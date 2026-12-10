@@ -1,0 +1,15 @@
+= Null object
+
+// 📝 DRAFT
+
+The *null object* is a behavioral xref:design-pattern.adoc[*design pattern*] that stands in for the absence of an object with a real object that does nothing, or supplies neutral default behavior. It implements the same xref:interface.adoc[*interface*] as its useful counterparts, so callers need not check for `null` before using it.
+
+A class that writes log messages can be given a `NullLogger` whose methods are empty. The class logs unconditionally, and whether anything is recorded is decided by whoever supplied the logger. Other examples are an anonymous user with no permissions, or a zero discount strategy. It relies on xref:polymorphism.adoc[*polymorphism*] to replace conditionals, and pairs naturally with xref:dependency-injection.adoc[*dependency injection*] and the xref:strategy-pattern.adoc[*strategy pattern*]. Because a null object usually has no state, one shared instance is enough.
+
+== Trade-offs
+
+The pattern removes repetitive checks and the errors caused by forgetting them. It can also hide a genuine fault: if an object was expected and is missing, silently doing nothing delays the discovery, where failing fast would have exposed it. It fits only when "do nothing" is a legitimate response. Where callers must handle absence differently, an explicit *optional type* is a better choice.
+
+== References
+
+* Woolf, B. (1997). _Null Object_. In Martin, R. C., Riehle, D., and Buschmann, F. (eds), _Pattern Languages of Program Design 3_. Addison-Wesley.

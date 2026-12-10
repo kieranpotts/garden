@@ -1,0 +1,19 @@
+= Interpreter pattern
+
+// 📝 DRAFT
+
+The *interpreter pattern* is a behavioral xref:design-pattern.adoc[*design pattern*] that represents the grammar of a small language as a set of classes, and evaluates sentences in that language by walking a tree of those objects.
+
+Each rule of the grammar becomes a class implementing a common `interpret(context)` operation. *Terminal* expressions, such as a number or a variable, evaluate directly. *Non-terminal* expressions, such as addition or a logical `AND`, hold sub-expressions and combine their results. A sentence is represented as an abstract syntax tree of these objects, which is an application of the xref:composite.adoc[*composite*] pattern.
+
+It suits simple, stable grammars that are evaluated repeatedly, such as search filters, business rules, or other small xref:domain-specific-language.adoc[*domain-specific languages*]. The pattern says nothing about parsing: turning text into the tree is a separate job.
+
+== Trade-offs
+
+The grammar is easy to read, change, and extend, since each rule lives in its own class. But the number of classes grows with the grammar, and walking an object tree is slow. For anything beyond a small language, a parser generator, a compiler, or an embedded scripting engine is a better choice.
+
+Where many operations are needed over the same tree, such as evaluating, printing, and type checking, they can be moved out of the expression classes into a xref:visitor.adoc[*visitor*].
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.

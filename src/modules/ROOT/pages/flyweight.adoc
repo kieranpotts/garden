@@ -1,0 +1,23 @@
+= Flyweight
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/flyweight
+
+The *flyweight* is a structural xref:design-pattern.adoc[*design pattern*] that uses sharing to support very large numbers of fine-grained objects efficiently. Instead of every instance holding its own copy of common data, many logical objects are represented by a few shared ones.
+
+The pattern depends on splitting an object's state in two. *Intrinsic* state is independent of context and is stored in the shared flyweight. *Extrinsic* state varies with each use and is supplied by the caller as arguments. In a text editor, the glyph for the letter "e" in a given font is intrinsic and shared, while its position on the page is extrinsic, so a document with thousands of "e"s needs only one glyph object.
+
+A xref:factory.adoc[*factory*] usually manages the shared instances, returning an existing flyweight for a given key or creating one on first request. Flyweights must be immutable, since a change made through one reference would be seen by every other user. String interning and the tile or particle types of a game engine apply the same idea.
+
+== Trade-offs
+
+The pattern saves memory at the cost of extra lookups, a less natural object model, and the work of passing or recomputing extrinsic state. It is an optimization to adopt once memory use has been shown to be a problem.
+
+Flyweight resembles an xref:object-pool.adoc[*object pool*] in reusing instances, but a flyweight is used by many clients at once, whereas a pooled object is lent to one client at a time. Unlike a xref:singleton.adoc[*singleton*], there is one instance per distinct intrinsic state, not one per class.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Flyweight_]. Refactoring.Guru.

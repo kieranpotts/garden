@@ -20,7 +20,7 @@ Larman organized GRASP into nine patterns. Five describe specific assignments of
 
 * *Creator.* Assign responsibility for creating an object to the class that owns it, aggregates it, contains it, records it, or closely uses it. This localizes construction and keeps creation near the lifecycle that gives the object its meaning.
 
-* *Controller.* Assign responsibility for receiving and coordinating a system operation to a controller object – typically a use-case controller rather than a single "god" facade. The controller is the first object beyond the UI layer that handles an incoming request, delegating work to other objects rather than doing it itself.
+* xref:controller.adoc[*Controller*]. Assign responsibility for receiving and coordinating a system operation to a controller object – typically a use-case controller rather than a single "god" facade. The controller is the first object beyond the UI layer that handles an incoming request, delegating work to other objects rather than doing it itself.
 
 * *Low coupling.* Assign responsibilities so that coupling stays low, as an xref:design-principle.adoc[*evaluative principle*] applied to the other choices. The aim is the same one described under xref:coupling.adoc[*coupling*] — to keep dependencies weak, narrow, and visible at a stable interface.
 
@@ -28,11 +28,11 @@ Larman organized GRASP into nine patterns. Five describe specific assignments of
 
 * *Polymorphism.* When behavior varies by type, assign responsibility for the variation to polymorphic operations on a type hierarchy, rather than conditionals that test on type. (See xref:polymorphism.adoc[*polymorphism*].)
 
-* *Pure fabrication.* Where assigning responsibility to an information expert would harm cohesion or coupling, invent a class that does not correspond to a domain concept – a fabrication, such as a repository or a service – purely to keep the design clean. It is a deliberate escape hatch from the information expert heuristic.
+* xref:pure-fabrication.adoc[*Pure fabrication*]. Where assigning responsibility to an information expert would harm cohesion or coupling, invent a class that does not correspond to a domain concept – a fabrication, such as a repository or a service – purely to keep the design clean. It is a deliberate escape hatch from the information expert heuristic.
 
-* *Indirection.* Assign responsibility to an intermediary object so that two other components do not have to know about each other directly. The intermediary decouples them, at the cost of an extra hop. Many xref:design-pattern.adoc[*design patterns*] – adapter, facade, mediator – are specializations of indirection.
+* *Indirection.* Assign responsibility to an intermediary object so that two other components do not have to know about each other directly. The intermediary decouples them, at the cost of an extra hop. Many xref:design-pattern.adoc[*design patterns*] – adapter, facade, xref:mediator.adoc[*mediator*] – are specializations of indirection.
 
-* *Protected variations.* Assign responsibility so that variations and instabilities are isolated behind a stable interface, protecting the parts of the design that should not change. xref:encapsulation.adoc[*Encapsulation*] and xref:dependency-inversion.adoc[*dependency inversion*] are mechanisms for the same end.
+* xref:protected-variations.adoc[*Protected variations*]. Assign responsibility so that variations and instabilities are isolated behind a stable interface, protecting the parts of the design that should not change. xref:encapsulation.adoc[*Encapsulation*] and xref:dependency-inversion.adoc[*dependency inversion*] are mechanisms for the same end.
 
 Because the GRASP patterns are heuristics, they sometimes pull in different directions. Information expert would put a responsibility on the class that holds the data, but that may harm cohesion – in which case pure fabrication offers an alternative. The patterns are tools for reasoning about a trade-off, not rules that resolve it automatically.
 

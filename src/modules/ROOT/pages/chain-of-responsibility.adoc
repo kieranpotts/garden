@@ -1,0 +1,23 @@
+= Chain of responsibility
+
+// 📝 DRAFT
+
+:link-refactoring-guru: https://refactoring.guru/design-patterns/chain-of-responsibility
+
+*Chain of responsibility* is a behavioral xref:design-pattern.adoc[*design pattern*] that passes a request along a sequence of handlers until one of them deals with it. The sender knows only the head of the chain, not which handler will respond, so sender and receiver are xref:decoupling.adoc[*decoupled*].
+
+Each handler implements a common xref:interface.adoc[*interface*] and holds a reference to its successor. On receiving a request, it either handles it or forwards it on. The chain is assembled at runtime, so handlers can be added, removed, or reordered without changing the sender or one another.
+
+Typical examples are event propagation in a user interface, where a click unhandled by a button bubbles up to its enclosing panel and window, and approval workflows, where a purchase climbs the management hierarchy until it reaches someone with sufficient authority. The *middleware* pipelines of web frameworks are a common variation, in which every handler may act on the request and then either pass it on or stop it.
+
+== Trade-offs
+
+The flexibility comes with no guarantee that a request is handled at all: it can fall off the end of the chain unnoticed, so a default handler is often placed last. Control flow is also harder to follow, since the code does not say which handler will respond, and the behavior depends on the order in which the chain was wired.
+
+Where a xref:command.adoc[*command*] turns a request into an object, chain of responsibility decides who receives it, and the two are often combined. A xref:decorator.adoc[*decorator*] has a similar linked structure, but its purpose is to add behavior around a call that always reaches the wrapped object.
+
+== References
+
+* Gamma et al. (1994). _Design Patterns: Elements of Reusable Object-Oriented Software_. Addison-Wesley.
+
+* Shvets, A. (2019). {link-refactoring-guru}[_Chain of responsibility_]. Refactoring.Guru.
