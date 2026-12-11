@@ -1,0 +1,26 @@
+= Backfilling
+
+**Backfilling** is processing data for a past period to fill in or replace
+what a system already holds. It is needed when a new dataset is missing history,
+or when a new column has to be populated in existing rows, for example.
+
+A backfill is safest when each run is told which period to process, rather than
+reading the current time, and is xref:idempotent.adoc[*idempotent*], so that it
+can be repeated without duplicating data. It also relies on the raw input still
+existing, which is a question of xref:data-retention.adoc[*data retention*].
+Reprocessing an old period with today's reference data can silently rewrite
+history.
+
+Large backfills compete with regular workloads, so they are usually run in chunks
+with limited concurrency, in order where each period depends on the one before.
+Writing to a copy and checking it before swapping it in limits the damage from
+a faulty run, and xref:data-lineage.adoc[*data lineage*] shows which downstream
+datasets must then be recomputed.
+
+In *streaming systems*, the equivalent of a backfill is to replay stored events
+from an earlier position.
+
+== See also
+
+* xref:data-pipeline.adoc[*Data pipeline*]
+* xref:schema-evolution.adoc[*Schema evolution*]
