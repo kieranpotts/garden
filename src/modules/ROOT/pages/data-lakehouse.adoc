@@ -1,0 +1,37 @@
+= Data lakehouse
+
+A *data lakehouse* is a data architecture that provides the management features
+of a xref:data-warehouse.adoc[*data warehouse*] directly on the low-cost,
+open-format files of a xref:data-lake.adoc[*data lake*].
+
+Organizations often run both. Everything lands in a lake, and a subset is
+copied into a warehouse for reporting. The copying adds cost and delay, and
+the two can drift apart.
+
+A lakehouse aims to serve reporting, data science, and
+xref:machine-learning.adoc[*machine learning*] from one copy
+of the data.
+
+== What makes it work
+
+* *Open file formats*, typically using xref:columnar-storage.adoc[*columnar storage*],
+  that many engines can read directly.
+
+* An xref:open-table-format.adoc[*open table format*] that records which files
+  make up each table, adding transactions, schema enforcement, and access to
+  earlier versions.
+
+* Query engines that use caching, statistics about the files, and careful
+  data layout to approach the speed of a dedicated warehouse.
+
+* Storage separated from compute, so that each can grow independently.
+
+== Trade-offs
+
+Data stays in open formats and is not tied to one vendor's engine. In exchange,
+the team has more parts to choose and operate than with a managed warehouse,
+including file compaction and the catalog that tracks tables. Features and
+performance vary between combinations of formats and engines.
+
+The layers of a lakehouse are often organized as a
+xref:medallion-architecture.adoc[*medallion architecture*].

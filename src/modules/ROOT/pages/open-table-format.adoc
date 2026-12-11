@@ -1,0 +1,45 @@
+= Open table format
+
+An *open table format* is a published specification for treating a collection
+of data files as a single table, so that different query engines can read and
+write it safely.
+
+It is a layer of metadata, not a file format. The data usually remains in
+xref:columnar-storage.adoc[*columnar*] files in xref:object-storage.adoc[*object storage*].
+The metadata records which files currently belong to the table, along with its
+schema and statistics about the files.
+
+== What it adds
+
+* *Atomic commits.* A write becomes visible all at once or not at all, which
+  gives xref:transaction.adoc[*transactions*] over plain files.
+
+* *Snapshots.* Readers see a consistent version while writers work, and earlier
+  versions can be queried, called *time travel*.
+
+* *Updates and deletes* of individual records.
+
+* xref:schema-evolution.adoc[*Schema evolution*] without rewriting existing
+  data.
+
+* *Faster planning*, because engines consult the metadata instead of listing
+  files, and can skip files that cannot match a query.
+
+== Examples
+
+Apache Iceberg tracks table snapshots through a tree of metadata and manifest
+files. Delta Lake keeps an ordered transaction log, periodically summarized
+into checkpoints. Apache Hudi is another example.
+
+== Costs
+
+Frequent small writes leave many small files and old versions behind, so tables
+need regular compaction and clean-up. Concurrent writers can conflict and have
+to retry. A shared *catalog* is needed to say where the current version of
+each table is.
+
+Open table formats are the main enabler of the xref:data-lakehouse.adoc[*data lakehouse*].
+
+== See also
+
+* xref:data-lake.adoc[*Data lakes*]

@@ -1,0 +1,36 @@
+= Cumulative table design
+
+*Cumulative table design* is a pattern in which each period's table is built by
+combining the previous period's table with only the new period's data, so that
+history accumulates without being re-scanned.
+
+It is a deliberate form of xref:denormalization.adoc[*denormalization*]. The
+problem it addresses is a question such as how many users were active in the
+last 30 days. Answering it from raw events means reading 30 days of data every
+day, almost all of which was read the day before.
+
+It works like this. Each day, the new events are first aggregated to one row
+per entity, such as a user. That result is combined with yesterday's cumulative
+table using a *full outer join*, so that new entities are added and inactive
+ones are not lost. Recent history is held in each row, typically as an array
+with one element per day, trimmed to the longest window needed.
+
+Questions about the last 7 or 30 days then become calculations over the array
+in a single partition.
+
+== Trade-offs
+
+Queries are fast and cheap, and the intermediate aggregations need no repeated
+shuffling of raw events.
+
+Each day depends on the one before, so a xref:data-pipeline.adoc[*data pipeline*]
+using this design must run in date order. That makes xref:backfilling.adoc[*backfilling*]
+slow, because days cannot be processed in parallel.
+
+Rows for entities that have gone quiet pile up unless they are retired. And
+removing a person's data means dealing with every copy.
+
+== See also
+
+* xref:dimensional-modeling.adoc[*Dimensional modeling*]
+* xref:materialized-view.adoc[*Materialized view*]

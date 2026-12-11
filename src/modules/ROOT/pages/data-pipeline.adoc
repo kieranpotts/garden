@@ -1,0 +1,42 @@
+= Data pipeline
+
+A *data pipeline* is a series of automated steps that moves data from where it
+is produced to where it is used, transforming it along the way.
+
+Each step reads the output of earlier ones, so the steps and their dependencies
+form a xref:directed-acyclic-graph.adoc[*directed acyclic graph*]. The idea is
+a larger-scale relative of the xref:pipe-and-filter.adoc[*pipe-and-filter*]
+pattern.
+
+== Kinds of pipeline
+
+Pipelines differ in when they run. xref:batch-processing.adoc[*Batch*]
+pipelines process a bounded set of data on a schedule, while
+xref:stream-processing-system.adoc[*streaming*] pipelines
+process records as they arrive.
+
+They also differ in what they do. xref:etl.adoc[*ETL*] is the classic shape,
+and xref:change-data-capture.adoc[*change data capture*] is a common way
+to feed one from a database.
+
+== Operating a pipeline
+
+* Steps will fail, so each should be xref:idempotent.adoc[*idempotent*]
+  and safe to xref:retry.adoc[*retry*].
+
+* An orchestrator, a specialized kind of
+  xref:workflow-management-system.adoc[*workflow management system*],
+  schedules steps in dependency order and records what ran.
+
+* History sometimes has to be reprocessed, which is
+  xref:backfilling.adoc[*backfilling*].
+
+* A successful run does not mean correct output, so pipelines need checks
+  on xref:data-quality.adoc[*data quality*] and alerts on stale data.
+
+* xref:data-lineage.adoc[*Data lineage*] shows what is affected when
+  a step breaks or changes.
+
+== See also
+
+* xref:data-engineering.adoc[*Data engineering*]

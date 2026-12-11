@@ -1,0 +1,44 @@
+= Data quality
+
+*Data quality* is the degree to which data is fit for use by the people and
+systems that consume it.
+
+Fitness depends on the use. Figures that are good enough to show a trend may be
+unacceptable for billing a customer.
+
+== Dimensions
+
+Quality is usually assessed along several dimensions.
+
+* *Accuracy.* Values reflect reality.
+
+* *Completeness.* Expected records and fields are present.
+
+* *Consistency.* The same fact agrees across datasets.
+
+* *Timeliness.* Data is recent enough for its purpose.
+
+* *Validity.* Values conform to the expected types, formats, and ranges.
+
+* *Uniqueness.* Each thing is recorded once.
+
+== Checking quality
+
+Checks can be written as assertions that run inside a
+xref:data-pipeline.adoc[*data pipeline*], eg. that a key is
+unique, a column is never null, or today's row count is close to the usual.
+A useful pattern is *write, audit, publish* — load new data somewhere
+consumers cannot see, check it, and release it only if it passes.
+
+Failures are cheaper to fix near the source. Agreements with producers about
+the structure and meaning of what they publish, sometimes called
+xref:data-contract.adoc[*data contracts*], move problems upstream.
+
+Data quality overlaps with xref:data-integrity.adoc[*data integrity*], which
+is about keeping data correct and unaltered. Data can have perfect integrity
+and still be wrong, if it was wrong when it was captured.
+
+== See also
+
+* xref:data-lineage.adoc[*Data lineage*]
+* xref:governance.adoc[*Governance*]

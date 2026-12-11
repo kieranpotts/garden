@@ -1,0 +1,41 @@
+= Windowing
+
+*Windowing* is the division of an unbounded stream of data into finite slices,
+so that aggregations such as counts and sums can produce results.
+
+It is a core technique of xref:stream-processing-system.adoc[*stream processing*].
+A stream never ends, so "the total" is undefined. But "the total for each five
+minutes" is not undefined.
+
+== Window types
+
+* *Tumbling* windows have a fixed size and do not overlap. Each record falls
+  into exactly one window.
+
+* *Sliding* (or *hopping*) windows have a fixed size and start at regular
+  intervals shorter than that size, so they overlap, eg. the last hour's total,
+  updated every minute.
+
+* *Session* windows group records separated by less than a set gap of inactivity.
+  Their length varies.
+
+* *Global* windows hold everything for a key, and need a custom rule for when
+  to emit results.
+
+Windows can also be defined by a count of records rather than by time.
+
+== Time and completeness
+
+Time windows may use *processing time* or *event time*. Event time gives
+repeatable results but means records can arrive after their window seemed
+finished. A xref:watermark.adoc[*watermark*] tells the system when to treat a
+window as complete.
+
+Three decisions follow: when to emit a result, how long to accept late records,
+and whether a later result replaces or adds to an earlier one. Early results
+give lower xref:latency.adoc[*latency*] at the cost of revisions, and waiting
+longer keeps state in memory for longer.
+
+== See also
+
+* xref:aggregation.adoc[*Aggregation*]

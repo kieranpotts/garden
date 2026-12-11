@@ -1,0 +1,38 @@
+= Watermark
+
+In xref:stream-processing-system.adoc[*stream processing*], a *watermark* is a
+marker that tracks progress through *event time*, asserting that no more records
+with a timestamp earlier than a given point are expected.
+
+Records arrive late and out of order. A *stream processor* cannot know for
+certain that it has seen everything from a period, yet at some point it must
+produce an answer.
+
+The watermark is that judgment, and it is what allows a xref:windowing.adoc[*window*]
+to close.
+
+== Generating watermarks
+
+A common heuristic is to take the largest timestamp seen so far and subtract an
+allowance for disorder. With an allowance of two minutes, seeing a record
+stamped 12:07 moves the watermark to 12:05.
+
+Where a step reads several inputs, its watermark is the slowest of theirs. One
+quiet or lagging input can therefore stall results, so systems offer ways to
+mark inputs as idle.
+
+== The trade-off
+
+A watermark that advances quickly gives prompt results but treats more records
+as late. A cautious one catches more of them, at the price of higher
+xref:latency.adoc[*latency*] and more state held in memory.
+
+== Late records
+
+Records that arrive behind the watermark can be dropped, used to revise the
+earlier result within an *allowed lateness*, or diverted to a separate output
+to be handled later, perhaps by xref:backfilling.adoc[*backfilling*].
+
+== See also
+
+* xref:event-stream.adoc[*Event streams*]

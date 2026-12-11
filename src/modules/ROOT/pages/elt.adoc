@@ -1,0 +1,37 @@
+= Extract, load, transform (ELT)
+
+*Extract, load, transform (ELT)* is a data integration process that copies raw
+data from source systems into the target store first, and transforms it there.
+
+It reorders the steps of xref:etl.adoc[*ETL*], where data is transformed before
+it is loaded. The target is usually a cloud xref:data-warehouse.adoc[*data warehouse*]
+or xref:data-lakehouse.adoc[*lakehouse*] with enough compute to do the transforming,
+often expressed in xref:sql.adoc[*SQL*].
+
+== Why it is used
+
+* Raw data is kept, so a transformation can be corrected or added later and
+  re-run without going back to the sources.
+
+* Loading is simple and generic, so new sources can be brought in quickly.
+
+* Analysts who know SQL can own the transformations.
+
+* The target's capacity scales with the work.
+
+== Costs
+
+More data is stored, including some that is never used. The body of
+transformations grows and needs version control, testing, and ownership like
+any other code. Compute costs rise with inefficient queries. Sensitive data
+arrives in the target before it has been masked or removed, which can be a
+compliance problem.
+
+ETL remains the better fit where data must be cleansed or restricted before it
+is stored. Many platforms mix the two. A xref:medallion-architecture.adoc[*medallion architecture*]
+is one way to organize the layers that ELT produces.
+
+== See also
+
+* xref:data-pipeline.adoc[*Data pipeline*]
+* xref:data-lake.adoc[*Data lake*]

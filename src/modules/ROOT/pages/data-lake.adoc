@@ -1,0 +1,33 @@
+= Data lake
+
+A *data lake* is a single store for large volumes of raw data, kept in whatever
+form each source provides it, for analysis whose needs may not yet be known.
+
+Lakes are usually built from files in xref:object-storage.adoc[*object storage*]
+or a xref:distributed-file-system.adoc[*distributed file system*]. Structured
+tables, logs, documents, images, and audio can sit side-by-side.
+
+== Schema-on-read
+
+A xref:data-warehouse.adoc[*data warehouse*] requires data to fit a structure
+before it is loaded. A lake defers that decision. Each consumer applies a
+structure when reading, which is called *schema-on-read*. Loading becomes
+cheap and nothing has to be discarded, but the work of understanding and
+cleaning the data moves to whoever consumes it.
+
+== Pitfalls
+
+Without cataloging, ownership, and checks on xref:data-quality.adoc[*data quality*],
+a lake degrades into a *data swamp* — plenty of data that nobody can find or
+trust. Plain files also offer no transactions, so readers can see half-written
+results and updating individual records is awkward.
+
+A common remedy is to organize the lake into stages of refinement, as in a
+xref:medallion-architecture.adoc[*medallion architecture*]. Adding an
+xref:open-table-format.adoc[*open table format*] over the files supplies
+the missing table semantics, which turns the lake into a
+xref:data-lakehouse.adoc[*data lakehouse*].
+
+== See also
+
+* xref:big-data.adoc[*Big data*]

@@ -1,0 +1,42 @@
+= Online analytical processing (OLAP)
+
+*Online analytical processing (OLAP)* is a class of computing workload in which
+users interactively summarize and explore large volumes of data across several
+dimensions.
+
+A typical question is how sales varied by region, product, and quarter.
+Answering it reads many records, uses few of their columns, and returns a
+small result. This contrasts with
+xref:online-transaction-processing.adoc[*online transaction processing*].
+
+== Operations
+
+Data is often pictured as a **data cube**: measures indexed by dimensions.
+The common ways of navigating it are:
+
+* *Roll up* to a coarser level, eg. from days to months.
+
+* *Drill down* to a finer level.
+
+* *Slice* by fixing one dimension to a single value.
+
+* *Dice* by selecting a range of values on several dimensions.
+
+* *Pivot* to swap which dimensions are shown as rows and columns.
+
+== Implementations
+
+*Relational OLAP* (ROLAP) answers queries from relational tables, usually
+designed with xref:dimensional-modeling.adoc[*dimensional modeling*].
+*Multidimensional OLAP* (MOLAP) precomputes aggregates into cube structures,
+which is fast to query but costly to build and refresh as dimensions multiply.
+*Hybrid OLAP* combines the two.
+
+Modern xref:analytical-database.adoc[*analytical databases*], helped by
+xref:columnar-storage.adoc[*columnar storage*], are often fast enough to
+aggregate on demand, with xref:materialized-view.adoc[*materialized views*]
+covering the most frequent queries.
+
+== See also
+
+* xref:data-warehouse.adoc[*Data warehouse*]

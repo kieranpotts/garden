@@ -1,0 +1,40 @@
+= Columnar storage
+
+*Columnar storage* is a layout that keeps the values of each column of a table
+together, instead of keeping the values of each row together. A query that
+totals one column of a very wide table then reads only that column, rather than
+every field of every row. This suits
+xref:online-analytical-processing.adoc[*analytical processing*].
+
+Columnar storage is not the same as a xref:wide-column-store.adoc[*wide-column store*],
+which is a kind of NoSQL database that groups data by row key and column family.
+
+== Benefits
+
+Values within a column share a type and often repeat, so
+xref:data-compression.adoc[*data compression*] is very effective.
+
+*Dictionary encoding* replaces repeated values with short codes, and
+*run-length encoding* stores a value once with a count of its repeats. Engines
+can often filter and aggregate the encoded values directly, and process them
+in batches.
+
+== Costs
+
+Inserting or updating a single record touches many separate places, and
+reassembling whole rows takes extra work. Columnar systems therefore favor bulk
+appends, and often buffer recent writes in a row-oriented form before
+reorganizing them.
+
+== In practice
+
+Many formats divide a table into groups of rows and store each group column by
+column, keeping statistics such as minimum and maximum values so that whole
+groups can be skipped. Apache Parquet and Apache ORC are widely used file
+formats of this kind. Many xref:analytical-database.adoc[*analytical databases*]
+use their own columnar formats.
+
+== See also
+
+* xref:data-lake.adoc[*Data lakes*]
+* xref:online-transaction-processing.adoc[*Online transaction processing (OLTP)*]

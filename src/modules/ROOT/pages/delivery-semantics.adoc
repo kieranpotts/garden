@@ -1,0 +1,41 @@
+= Delivery semantics
+
+*Delivery semantics* are the guarantees a messaging system makes about how many
+times a message reaches its consumer when failures occur.
+
+The difficulty is that a sender which receives no acknowledgment cannot tell
+whether the message was lost or only the reply was.
+
+== The three guarantees
+
+* *At-most-once.* Messages may be lost but are never redelivered. The sender
+  does not resend, or the consumer records its progress before doing the work.
+  Suitable where an occasional gap is acceptable, such as some
+  xref:metrics.adoc[*metrics*].
+
+* *At-least-once.* Messages are not lost but may be redelivered. The sender
+  resends until acknowledged, and the consumer records progress after doing
+  the work. This is a common default.
+
+* *Exactly-once.* Each message takes effect once.
+
+== Exactly-once in practice
+
+Exactly-once delivery cannot be had from resending alone. What can be achieved
+is exactly-once *effect*, by combining at-least-once delivery with a way of
+neutralizing duplicates: xref:idempotent.adoc[*idempotent*] operations, tracking
+of message identifiers already handled, or transactions that commit the output
+and the consumer's position together.
+
+xref:kafka.adoc[*Kafka*], for example, provides idempotent producers and
+transactions. These guarantees hold within the system that offers them. Writing
+to an outside database or calling an outside service needs that system to cooperate.
+
+Where a message must be processed, the usual approach is to assume duplicates
+will happen and design consumers to tolerate them.
+
+== See also
+
+* xref:message-queue.adoc[*Message queues*]
+* xref:message-broker.adoc[*Message brokers*]
+* xref:retry.adoc[*Retry*]

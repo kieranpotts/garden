@@ -1,0 +1,42 @@
+= Dimensional modeling
+
+*Dimensional modeling* is a way of designing data for analysis that separates
+the measurements of a business process from the context that describes them. It
+is closely associated with Ralph Kimball.
+
+It is a form of xref:data-modeling.adoc[*data modeling*] that favors ease of
+understanding and fast queries over the removal of redundancy.
+
+== Facts and dimensions
+
+A xref:fact-table.adoc[*fact table*] holds measurements, such as the quantity
+and value of each line of a sale. A xref:dimension-table.adoc[*dimension table*]
+holds the descriptive context used to filter and group them, such as the date,
+product, store, and customer. Fact tables are long and narrow, dimension tables
+comparatively short and wide.
+
+Arranged with the facts in the middle and the dimensions around them, they form
+a xref:star-schema.adoc[*star schema*]. Splitting dimensions into further
+normalized tables gives a xref:snowflake-schema.adoc[*snowflake schema*].
+
+== Design process
+
+Kimball's approach has four steps: choose the business process, declare the
+*grain* (exactly what one row of the fact table represents), identify the
+dimensions, then identify the facts. Declaring the grain early matters,
+because mixing levels of detail in one table leads to double counting.
+
+== Change over time
+
+Descriptive attributes change: a customer moves house, a product is recategorized.
+Each such xref:slowly-changing-dimension.adoc[*slowly changing dimension*] needs
+a decision about whether to keep history.
+
+Dimensions shared between fact tables, called *conformed dimensions*, let
+results from different business processes be compared.
+
+== See also
+
+* xref:analytical-database.adoc[*Analytical databases*]
+* xref:denormalization.adoc[*Denormalization*]
+* xref:normalization.adoc[*Normalization*]

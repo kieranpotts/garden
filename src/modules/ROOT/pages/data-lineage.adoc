@@ -1,0 +1,43 @@
+= Data lineage
+
+:link-openlineage: https://openlineage.io/docs/
+
+*Data lineage* is the record of where data came from, what was done to it,
+and where it went.
+
+It is usually drawn as a graph linking datasets through the jobs that read
+and write them.
+
+== Uses
+
+* *Impact analysis.* Before changing a table, find what depends on it.
+
+* *Root-cause analysis.* When a figure looks wrong, trace it back to the step
+  or source that introduced the fault.
+
+* *Compliance.* Show where personal data flows, and which outputs were
+  derived from it.
+
+* *Clean-up.* Find datasets that nothing reads.
+
+== Granularity
+
+*Table-level* lineage shows which datasets feed which. *Column-level* lineage
+shows which input columns each output column depends on, which is more precise
+and harder to collect.
+
+== Collecting it
+
+Lineage can be derived by parsing queries, or reported by the tools as jobs
+run. Run-time reporting captures what actually happened, including which
+version of a job ran.
+
+{link-openlineage}[OpenLineage] is an open standard for this, describing datasets,
+jobs, and runs in a common form. Lineage maintained by hand in documents soon
+goes out-of-date.
+
+== See also
+
+* xref:data-pipeline.adoc[*Data pipeline*]
+* xref:data-quality.adoc[*Data quality*]
+* xref:governance.adoc[*Governance*]

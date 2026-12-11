@@ -1,0 +1,23 @@
+= Snowflake schema
+
+A *snowflake schema* is a variation of the xref:star-schema.adoc[*star schema*]
+in which the hierarchies within a xref:dimension-table.adoc[*dimension table*]
+are split out into further, related tables.
+
+Instead of repeating the category and department on every product row, a product
+table refers to a category table, which refers to a department table. The central
+xref:fact-table.adoc[*fact table*] is unchanged. Drawn out, the branching
+dimensions resemble a snowflake.
+
+It is the result of applying xref:normalization.adoc[*normalization*] to the
+dimensions of a xref:dimensional-modeling.adoc[*dimensional model*].
+
+== Trade-offs
+
+Each descriptive value is stored once, so it is easier to keep consistent, and
+the structure shows the hierarchy explicitly. The cost is more joins, more
+complex queries, and a model that business users find harder to navigate.
+
+The storage saved is usually small, because dimension tables are tiny compared
+with fact tables, and xref:columnar-storage.adoc[*columnar storage*] compresses
+repeated values well.

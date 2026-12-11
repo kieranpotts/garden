@@ -1,0 +1,39 @@
+= Data warehouse
+
+A *data warehouse* is a central store of data gathered from many systems and
+organized for reporting and analysis, rather than for running the applications that produce it.
+
+Bill Inmon, who popularized the term, described a warehouse as *subject-oriented*
+(organized around things such as customers and sales, not around applications),
+*integrated* (conflicting formats and identifiers are reconciled), *time-variant*
+(it keeps history), and *non-volatile* (data is added, not overwritten by
+day-to-day transactions).
+
+== How it is built
+
+Data is extracted from operational systems, usually
+xref:transactional-database.adoc[*transactional databases*], and brought
+in by xref:etl.adoc[*ETL*] or xref:elt.adoc[*ELT*].
+
+The warehouse itself generally runs on an xref:analytical-database.adoc[*analytical database*].
+It applies *schema-on-write*. Data must fit a defined structure before it can be
+loaded. xref:dimensional-modeling.adoc[*Dimensional modeling*] is a common way
+to design that structure.
+
+A xref:data-mart.adoc[*data mart*] is a smaller store serving one department
+or subject. It may be a slice of the warehouse or be built independently,
+though independent marts tend to disagree with one another.
+
+== Trade-offs
+
+A warehouse gives consistent, fast, governed answers to known questions. The
+price is the effort of agreeing definitions and modeling data before anyone
+can use it, and a poor fit for unstructured data such as images, audio, and
+free text. A xref:data-lake.adoc[*data lake*] relaxes those constraints, and a
+xref:data-lakehouse.adoc[*data lakehouse*] tries to get the benefits of both.
+
+== See also
+
+* xref:slowly-changing-dimension.adoc[*Slowly changing dimension*]
+* xref:management-information-systems.adoc[*Management information systems*]
+* xref:single-source-of-truth.adoc[*Single source of truth*]

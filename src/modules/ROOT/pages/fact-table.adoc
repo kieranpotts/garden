@@ -1,0 +1,43 @@
+= Fact table
+
+A *fact table* is the table in a dimensional model that holds the numeric
+measurements of a business process, with one row for each measurement at a
+chosen level of detail.
+
+Alongside its measures, each row carries foreign keys to the
+xref:dimension-table.adoc[*dimension tables*] that give the numbers their
+context. It sits at the center of a xref:star-schema.adoc[*star schema*].
+Fact tables usually grow far larger than the tables around them.
+
+== Grain
+
+The *grain* states exactly what one row represents, such as one line of one
+sales receipt. It is decided before anything else, because every measure and
+dimension in the table has to be true at that level. The finest practical grain
+keeps the most options open, since detail can be summed up later but not
+recovered from a summary.
+
+== Kinds of fact table
+
+* *Transaction* tables have a row per event.
+
+* *Periodic snapshot* tables have a row per period, such as each account's
+  balance at the end of each day.
+
+* *Accumulating snapshot* tables have a row per process instance, such as an
+  order, updated as it passes each milestone.
+
+A *factless* fact table records that something happened, or could have, with
+  no measure at all, eg. a student attending a class.
+
+== Additivity
+
+Measures differ in how they can safely be summed. *Additive* measures, such as
+sales value, sum across every dimension. *Semi-additive* measures, such as
+account balances, sum across some dimensions but not across time. *Non-additive*
+measures, such as ratios, cannot be summed, so it is better to store the
+numerator and denominator and divide after aggregating.
+
+== See also
+
+* xref:dimensional-modeling.adoc[*Dimensional modeling*]

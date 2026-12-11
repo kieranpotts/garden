@@ -1,0 +1,35 @@
+= Data mart
+
+A *data mart* is a store of analytical data serving one department, subject,
+or group of users, such as sales or finance.
+
+It is narrower than a xref:data-warehouse.adoc[*data warehouse*], which
+integrates data across the whole organization. A mart holds what its users
+need, in the terms they use, often as a xref:star-schema.adoc[*star schema*]
+or as summary tables.
+
+== Dependent and independent
+
+A *dependent* mart is fed from a central warehouse, so its figures agree with
+those of other marts. An *independent* mart is loaded straight from source
+systems. It is quicker to build, but marts built this way tend to define
+the same things differently and cannot easily be combined.
+
+== Two approaches to warehousing
+
+In Bill Inmon's approach, an integrated, normalized warehouse is built first
+and marts are derived from it. In Ralph Kimball's, the warehouse is the
+sum of dimensional marts that are built one business process at a time,
+held together by shared *conformed dimensions*. Both aim to avoid isolated
+stores.
+
+A mart need not be a separate database. It is often just a schema, or a set
+of views, within the warehouse.
+
+In a xref:medallion-architecture.adoc[*medallion architecture*], marts belong
+to the final, gold layer.
+
+== See also
+
+* xref:dimensional-modeling.adoc[*Dimensional modeling*]
+* xref:data-mesh.adoc[*Data mesh*]

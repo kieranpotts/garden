@@ -1,0 +1,36 @@
+= Star schema
+
+A *star schema* is a way of arranging tables for analysis, with a central table
+of measurements linked directly to a surrounding set of tables that describe
+them.
+
+It is the usual relational form of xref:dimensional-modeling.adoc[*dimensional modeling*].
+The central xref:fact-table.adoc[*fact table*] holds a foreign key for each
+xref:dimension-table.adoc[*dimension table*], such as date, product, store,
+and customer. Drawn out, the shape resembles a star.
+
+== Why this shape
+
+A typical query joins the fact table to a few dimensions, filters on their
+attributes, and groups the results, eg. total sales by product category for
+stores in one region. Every dimension is one join from the facts, so queries
+are simple to write and for engines to optimize, and the model is easy for
+business users to follow.
+
+Dimension tables are deliberately subject to xref:denormalization.adoc[*denormalization*].
+A product's category and department are repeated on every product row instead
+of being held in tables of their own.
+
+== Variations
+
+A xref:snowflake-schema.adoc[*snowflake schema*] normalizes the dimensions into
+further tables, removing some redundancy at the cost of more joins.
+
+Several fact tables that share dimensions are sometimes called a *galaxy* or
+*constellation*.
+
+== See also
+
+* xref:analytical-database.adoc[*Analytical databases*]
+* xref:online-analytical-processing.adoc[*Online analytical processing (OLAP)*]
+* xref:data-warehouse.adoc[*Data warehouse*]

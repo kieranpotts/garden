@@ -1,0 +1,46 @@
+= Slowly changing dimension
+
+A *slowly changing dimension* is a set of descriptive attributes in a data
+warehouse that changes occasionally and unpredictably, such that a decision is
+needed about what happens to the old values.
+
+A customer moves house, or a product is recategorized. The question is whether
+past sales should be reported under the old value or the new one. The idea
+belongs to xref:dimensional-modeling.adoc[*dimensional modeling*].
+
+== Common types
+
+The treatments are conventionally numbered, and are chosen attribute by
+attribute.
+
+* *Type 0: retain the original.* The value never changes.
+
+* *Type 1: overwrite.* Simple, but history is lost, and past reports change.
+  Suited to correcting errors.
+
+* *Type 2: add a new row.* Each version gets its own row and key, usually with
+  the dates between which it applied and a flag for the current one. History is
+  preserved exactly.
+
+* *Type 3: add a new column.* The previous value is kept beside the current one.
+  This supports comparing two views, but not a full history.
+
+Higher numbers combine these techniques.
+
+== Type 2 in practice
+
+Because one customer now has several rows, each needs a **surrogate key**,
+distinct from the identifier used by the source system. Each row of the
+xref:fact-table.adoc[*fact table*] points to the version that was in force
+when the event happened.
+
+Loading must detect changes, close the old row, and open the new one.
+Late-arriving data and xref:backfilling.adoc[*backfills*] need care, so that
+history is not joined to the wrong version. A simpler alternative is to store
+a full snapshot of the dimension for each day, which costs more storage but
+is easy to rebuild.
+
+== See also
+
+* xref:data-warehouse.adoc[*Data warehouse*]
+* xref:star-schema.adoc[*Star schema*]

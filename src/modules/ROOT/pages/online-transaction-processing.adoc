@@ -1,0 +1,40 @@
+= Online transaction processing (OLTP)
+
+*Online transaction processing (OLTP)* is a class of computing workload made up
+of many short operations that read and change a few records at a time, on behalf
+of users or other systems that are waiting for the result.
+
+Placing an order, transferring money, and updating a profile are typical
+examples. It is the workload behind most applications.
+
+== Characteristics
+
+* Many concurrent users, each doing a small amount of work.
+
+* A mix of reads and writes, usually locating records by key through a
+  xref:database-index.adoc[*database index*].
+
+* Low xref:latency.adoc[*latency*] matters more than the time to scan large
+  volumes.
+
+* Correctness under concurrency is essential, so related changes are grouped
+  into a xref:transaction.adoc[*transaction*], with the guarantees of the
+  xref:acid-principles.adoc[*ACID properties*].
+
+== Design
+
+OLTP is the job of xref:transactional-database.adoc[*transactional databases*].
+Their schemas tend to be shaped by xref:normalization.adoc[*normalization*], so
+that each fact is stored once and updated in one place. They usually store each
+record's values together, which suits reading and writing whole records.
+
+Heavy reporting queries run against the same database compete with this work.
+That is the main reason for copying data elsewhere for
+xref:online-analytical-processing.adoc[*online analytical processing*].
+Systems that try to serve both workloads are described as
+**hybrid transactional/analytical processing** (HTAP).
+
+== See also
+
+* xref:relational-database.adoc[*Relational database management systems*]
+* xref:change-data-capture.adoc[*Change data capture (CDC)*]

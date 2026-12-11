@@ -1,0 +1,43 @@
+= Data contract
+
+:link-odcs: https://bitol-io.github.io/open-data-contract-standard/latest/
+
+A *data contract* is an explicit agreement between the producer of a dataset
+and its consumers about what the data contains and what can be relied upon.
+
+Without one, consumers depend on whatever the producer happens to emit, and an
+innocent change to a source system can break reports far downstream.
+
+== Contents
+
+A contract typically states:
+
+* The *schema*: fields, types, and which are required.
+
+* The *meaning* of those fields.
+
+* *Expectations* of xref:data-quality.adoc[*data quality*], such as uniqueness
+  and permitted values.
+
+* *Service levels*, such as how fresh the data will be.
+
+* The *owner*, and how changes will be announced.
+
+== Enforcement
+
+A contract that is only a document soon drifts from reality. It is more useful
+when written in a machine-readable form and checked automatically: in the
+producer's build, to block a breaking change, and in the
+xref:data-pipeline.adoc[*data pipeline*], to stop bad records.
+
+The {link-odcs}[Open Data Contract Standard] defines a YAML format for this.
+
+Changes still happen, so a contract needs versioning and the compatibility
+rules of xref:schema-evolution.adoc[*schema evolution*].
+
+== Trade-offs
+
+Contracts move responsibility for quality to producers, who may gain little
+from the work themselves. They suit data that other teams depend on, and are
+excessive for exploratory datasets. In a xref:data-mesh.adoc[*data mesh*],
+they are a natural part of publishing data as a product.
