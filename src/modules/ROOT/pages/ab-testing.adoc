@@ -1,34 +1,168 @@
 = A/B testing
 
-// 📝 DRAFT
+An *A/B test* is a controlled experiment in which two variants of a unit of
+functionality are compared to determine which one performs better against a
+predefined xref:metrics.adoc[*metric*].
 
-A/B testing is a controlled experiment in which two variants of a unit of functionality are compared to determine which one performs better against a predefined xref:metrics.adoc[*metric*].
+*Split testing* is widely used as a synonym for A/B testing. Strictly, however,
+split testing is an umbrella term for controlled experiments that split users
+between multiple variants to compare outcomes, of which A/B testing is the
+two-variant form. See *generalizations*, below, for other forms of split
+testing.
 
-The two variants are conventionally labeled A (the *control*, the existing version) and B (the *variant* or *treatment*, the new version). Users are randomly assigned to one variant or the other, and their behavior is recorded as the experiment runs. At the end of the experiment the measured outcomes are compared, and the variant that performs best against the target metric is declared the winner.
+The two variants are conventionally labeled "A" (the *control*, the existing
+version) and "B" (the *variant* or *treatment*, the new version). Users are
+randomly assigned to one variant or the other, and their behavior is recorded
+as the experiment runs. At the end of the experiment the measured outcomes are
+compared, and the variant that performs best against the target metric is
+declared the winner.
 
-A/B testing is typically used to evaluate graphical user interfaces (GUIs) and user experience (UX) design, such as a web interface. In that setting it complements xref:usability-testing.adoc[*usability testing*]. Where usability testing is qualitative and observational, A/B testing is quantitative and statistical. The same strategy can also be used to evaluate the relative merits of different implementations of all sorts of software features, including algorithms and xref:machine-learning.adoc[*machine learning*] models.
+A/B testing is typically used to evaluate graphical user interfaces (GUIs) and
+user experience (UX) design, such as elements of a web interface. In that
+context A/B testing complements xref:usability-testing.adoc[*usability testing*].
+Where usability testing is qualitative and observational, A/B testing is
+quantitative and statistical.
 
-A/B testing is distinct from a xref:canary-deployment.adoc[*canary deployment*], although both split traffic between two versions. A canary deployment is a release strategy whose goal is to limit the blast radius of a new version by exposing it to a small fraction of users first. A/B testing is an experiment whose goal is to compare outcomes between variants, and the two variants may run for the full duration at equal traffic shares. The two techniques are often combined, with a canary rollout providing the traffic split that an A/B test then measures.
+Iteration on user interfaces is the best known use case for A/B testing, but it
+is not the only one. A/B testing can be used to evaluate the relative merits of
+different implementations of all sorts of software features, including
+algorithms and xref:machine-learning.adoc[*machine learning*] models.
 
-The implementation of A/B testing strategies may be supported by xref:feature-flag.adoc[*feature flag*] systems, which can route users to variants and toggle variants on or off without a new deployment.
+== Choosing what to measure
 
-== Statistical considerations
+An experiment usually tracks more than one measure.
 
-A valid A/B test depends on random assignment and a large enough sample to distinguish a real difference from chance variation. Before running the test, the experimenter fixes three quantities. The *significance level* is the false-positive rate they will accept. The *statistical power* is the probability of detecting a real effect of a given size. The *minimum detectable effect* is the smallest difference that would be worth acting on. Together these determine the sample size the test must reach. Calculating the required sample up front, rather than stopping when the result looks significant, is what makes the experiment valid.
+The *primary metric* is the one the decision rests on, ideally tied to a
+xref:key-performance-indicator.adoc[*key performance indicator (KPI)*] of the
+business.
 
-The result is typically assessed with a *hypothesis test* that yields a *p-value* or a confidence interval, and a difference is only acted on when it reaches the predetermined threshold of *statistical significance*. Statistical significance is not the same as practical significance, however. With a large enough sample, even a negligible difference becomes statistically significant, so the effect size must be large enough to justify the change.
-
-Several pitfalls can invalidate an experiment. *Peeking* at the results before the planned sample size is reached inflates the false-positive rate. *Novelty effects* can make a new variant perform better (or worse) for a short period that does not reflect long-term behavior. *Selection bias* arises when the assignment is not truly random, eg. when users on mobile devices are systematically routed to one variant. *Simpson's paradox* can even reverse the apparent direction of the result when subgroups are unevenly represented between variants.
-
-xref:metcalfes-law.adoc[*Network effects*] are a subtler threat. In products where users influence one another – social networks, marketplaces, ride-sharing – a user assigned to variant B may change the experience of users assigned to variant A, because the two populations interact. This violates the assumption that the variants are independent and can quietly corrupt the result. The usual remedy is to split by isolated clusters, eg. geographic regions or friend groups, rather than by individual user.
-
-Finally, the choice of target metric matters as much as the statistics. xref:goodharts-law.adoc[*Goodhart's law*] warns that a metric optimized as a target tends to be gamed. A variant that lifts a narrow proxy metric can regress the outcome it was meant to stand in for, so the metric under test should be one the business genuinely wants to improve.
+*Guardrail metrics*, such as latency, error rate, or unsubscribe rate, are
+things that must not get worse, however well the primary metric does.
 
 == Generalizations
 
-A/B testing generalizes to more than two variants. *A/B/n testing* compares several variants against a control simultaneously, useful when there are multiple ideas to screen. *Multivariate testing* goes further, varying several factors at once and measuring their interactions, at the cost of a much larger sample needed to disentangle the combinations. Both rest on the same randomization and hypothesis-testing foundation as the two-variant case.
+A/B testing generalizes to more than two variants. *A/B/n testing* compares
+several variants against a control simultaneously, which is useful when there
+are multiple ideas to screen.
 
-''''
+*Multivariate testing* goes further still, varying several factors at once and
+measuring their interactions, at the cost of a much larger sample needed to
+disentangle the combinations.
+
+All these techniques rest on the same randomization and hypothesis-testing
+foundation as the two-variant case.
+
+== Implementation
+
+The split between variants can be made at different layers of a system, from
+the user's device inward.
+
+* In *client-side testing*, code on the user's device, such as a script in a
+  web page or logic in a mobile app, chooses the variant and changes what the
+  user sees. This suits quick visual experiments, but on the web it can slow
+  the page and make the original content flicker before the variant replaces
+  it.
+
+* In *edge-side testing*, code running in a xref:content-delivery-network.adoc[*CDN*]
+  or xref:edge-proxy.adoc[*edge proxy*] chooses the variant and rewrites the
+  request or the response on its way through. This lets each variant's pages
+  still be cached.
+
+* In *infrastructure-level testing*, a xref:load-balancer.adoc[*load balancer*],
+  xref:reverse-proxy.adoc[*reverse proxy*], or xref:service-mesh.adoc[*service mesh*]
+  routes requests between separately deployed versions of a component, by weighted
+  rules or by a header or cookie. This is the same mechanism used for
+  xref:canary-deployment.adoc[*canary deployments*]. The variants need no
+  knowledge of the experiment, which suits comparing whole services or
+  wholesale redesigns.
+
+* In *server-side testing*, the application chooses the variant before it
+  responds. This avoids flicker and reaches behavior that the browser never
+  sees, such as ranking algorithms, at the cost of engineering work for each
+  experiment.
+
+*Split URL testing*, in which users are redirected to separately hosted
+versions of a page, each at its own URL, can be implemented at any of these
+layers.
+
+The implementation of A/B testing in client-side and server-side application
+code is commonly done using a xref:feature-flag.adoc[*feature flag*] system.
+This routes users to variants, and toggle variants on or off, without needing
+multiple variant deployments.
+
+Implemented at the infrastructure level, A/B tests are implemented similarly
+to *canary tests*. Both split traffic between two versions of a software
+component, but they differ in their objectives. A canary deployment is a release
+strategy whose goal is to limit the blast radius of a risky software update, by
+exposing it to a small fraction of users first. A/B testing is an experiment
+whose goal is to compare outcomes between variants, and the two variants may run
+for the full duration at equal traffic shares.
+
+Weighted xref:dns.adoc[*DNS*] records can split traffic too, but they are a
+poor fit for experiments. A resolver caches each answer and shares it with
+every client behind it, so the split is made per resolver rather than per user.
+A user can switch variants when the cache expires. DNS-level splits are better
+suited to shifting traffic gradually between deployments.
+
+Whatever the implementation methodology, a key constraint is that assignment of
+users to variants must be consistent, so that a returning user continues to see
+the same variant they were originally assigned. A common technique is to apply
+xref:hashing.adoc[*hashing*] to a user identifier, combined with an experiment
+identifier, and to map that onto the variants.
+
+== Statistical considerations
+
+A valid A/B test depends on random assignment and a large enough sample to
+distinguish a real difference from chance variation.
+
+Before running a test, the experimenter fixes three quantities.
+
+* The *significance level* is the false-positive rate they will accept.
+
+* The *statistical power* is the probability of detecting a real effect of a
+  given size.
+
+* The *minimum detectable effect* is the smallest difference that would be
+  worth acting on.
+
+Together these determine the sample size the test must reach. To make experiments
+value, these quantities should be calculated up-front — rather than stopping an
+experiment once the result looks significant.
+
+The result is typically assessed with a *hypothesis test* that yields a
+*p-value* or a confidence interval. A difference is only acted on when it
+reaches the predetermined threshold of *statistical significance*.
+
+Statistical significance is not the same as practical significance, however.
+With a large enough sample, even a negligible difference becomes statistically
+significant. So the effect size must be large enough to justify the change.
+
+Several pitfalls can invalidate an experiment. *Novelty effects* can make a new
+variant perform better (or worse) for a short period that does not reflect
+long-term behavior. *Selection bias* arises when the assignment is not truly
+random, eg. when users on mobile devices are systematically routed to one
+variant. And *Simpson's paradox* can even reverse the apparent direction of
+a result when user subgroups are unevenly represented between variants.
+
+xref:metcalfes-law.adoc[*Network effects*] are a subtler threat. In products
+where users influence one another — eg. social networks, marketplaces, and
+ride-sharing — a user assigned to variant B may change the experience of users
+assigned to variant A, because the two populations interact. This violates the
+assumption that the variants are independent. The usual remedy is to split by
+isolated clusters, eg. geographic regions or friend groups, rather than by
+individual user.
+
+Faults in the experiment's own machinery can be detected statistically too. In
+an *A/A test*, both groups receive the same version, so any significant
+difference beyond the expected false-positive rate points to a fault. Likewise,
+a *sample ratio mismatch*, where the observed group sizes deviate from the
+intended split by more than chance allows, signals that the results should not
+be trusted.
+
+Finally, the choice of target metric matters as much as the statistics.
+xref:goodharts-law.adoc[*Goodhart's law*] warns that a metric optimized as a
+target tends to be gamed. The metric-under-test should be one the business
+genuinely wants to improve.
 
 == See also
 
