@@ -38,6 +38,8 @@ Batch processing is less suitable when a response is needed within milliseconds 
 
 A batch is not inherently sequential. Large batches are usually split into partitions that are processed in xref:parallelism.adoc[*parallel*] across many workers, then combined. xref:map-reduce.adoc[*MapReduce*] and the wider *xref:big-data.adoc[big data*] ecosystem of frameworks such as Apache Hadoop and Apache Spark are built around this pattern: split the input, process each shard independently, then shuffle and reduce the partial results. The xref:bulk-synchronous-parallel.adoc[*bulk synchronous parallel*] model formalizes the same idea as a sequence of supersteps separated by global synchronization barriers.
 
+Engines of this kind are collected in my bookmarks: see xref:bookmarks::infrastructure/data-processing/index.adoc[*distributed data processing engines*].
+
 == Micro-batching
 
 A *micro-batch* is a compromise between batch and stream processing. Instead of waiting for a large window or a schedule, the system collects records for a short, fixed interval — seconds rather than hours — and processes each small batch in turn. Apache Spark Structured Streaming popularized this style. It trades some latency for simpler failure handling and higher throughput than a pure streaming pipeline, and it is one expression of the *natural batching* idea discussed under xref:mechanical-sympathy.adoc[*mechanical sympathy*].

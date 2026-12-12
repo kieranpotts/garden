@@ -10,6 +10,8 @@
 
 *Serialization formats.* Avro resolves differences by comparing the writer's and reader's schemas, and relies on defaults. Protobuf and Thrift use numbered field tags, so you must never reuse a tag number, and unknown fields are skipped. JSON has no enforced schema, which makes it flexible but fragile, so JSON Schema is often layered on top.
 
+The wider agreement between producers and consumers, of which schema is one part, is a xref:data-contract.adoc[*data contract*].
+
 *Schema registries.* Tools like Confluent Schema Registry store schema versions and enforce compatibility rules before producers can publish, which matters in Kafka-style streaming.
 
 *Databases.* In relational systems, evolution means *migrations*, using tools like Flyway, Liquibase, or Alembic. The *expand-and-contract* pattern, also called *parallel change*, is the common solution for *zero-downtime deploys* of data migrations. First, add the new column, then backfill and switch reads, then drop the old column. Also note that some DDL operations lock large tables. In data lakes, formats like Iceberg and Delta Lake support column adds and renames, and Iceberg tracks columns by ID rather than by name.

@@ -44,7 +44,7 @@ Normalization also tends to increase the number of tables and xref:entity-relati
 
 Normalize by default for operational workloads where writes matter and correctness is non-negotiable. Operational systems, xref:transactional-database.adoc[*transactional databases*], and any store of record should be normalized unless a measured read path says otherwise.
 
-Normalize less aggressively, or not at all, for analytical workloads. The star and snowflake schemas of xref:analytical-database.adoc[*analytical databases*] are deliberately denormalized because their queries aggregate across dimensions and would be crippled by the joins a fully normalized schema imposes.
+Normalize less aggressively, or not at all, for analytical workloads. The xref:star-schema.adoc[*star*] and xref:snowflake-schema.adoc[*snowflake*] schemas of xref:analytical-database.adoc[*analytical databases*] are deliberately denormalized because their queries aggregate across dimensions and would be crippled by the joins a fully normalized schema imposes.
 
 xref:nosql-database.adoc[*NoSQL stores*] generally abandon normalization at the storage level, embedding related data in a single document or wide row to serve reads in one trip. The integrity guarantees normalization provides then become the application's responsibility.
 

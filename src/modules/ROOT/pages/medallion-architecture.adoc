@@ -1,10 +1,12 @@
 = Medallion architecture
 
+// 📝 DRAFT
+
 :link-databricks: https://www.databricks.com/glossary/medallion-architecture
 :link-microsoft:  https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion
 
 *Medallion architecture* is a data design pattern that organizes the data in a
-*lakehouse* into successive layers, conventionally named *bronze* (raw), *silver*
+xref:data-lakehouse.adoc[*lakehouse*] into successive layers, conventionally named *bronze* (raw), *silver*
 (validated), and *gold* (enriched), with each layer more structured, more
 validated, and closer to business use than the one before. The pattern was
 popularized by Databricks, and is also called a *multi-hop architecture*, since
@@ -36,11 +38,11 @@ stage, and each layer is a durable, queryable checkpoint between stages.
 * *Gold.* Consumption-ready datasets shaped for particular uses: reporting,
   dashboards, and xref:machine-learning.adoc[*machine learning*] features.
   Gold tables are often xref:denormalization.adoc[*denormalized*] into
-  *star schemas* or *data marts*, and hold business-level aggregates,
+  xref:star-schema.adoc[*star schemas*] or xref:data-mart.adoc[*data marts*], and hold business-level aggregates,
   sometimes as xref:materialized-view.adoc[*materialized views*]. An
   organization may keep several gold layers, one per department or project.
 
-The layering follows an *ELT* (extract, load, transform) approach rather than
+The layering follows an xref:elt.adoc[*ELT*] (extract, load, transform) approach rather than
 classic xref:etl.adoc[*ETL*] (extract, transform, load). Data is loaded first
 and transformed in place, with only just-enough cleansing on the way into
 silver and the heavier business rules applied on the way into gold.
@@ -71,7 +73,7 @@ The three medal names are a convention, and real platforms often add layers —
 a landing zone ahead of bronze, say — or merge them. The underlying idea — of
 staging raw data, an integrated model, and presentation-ready marts — long
 predates the name of this pattern, and it will be familiar from traditional
-data warehouse design.
+xref:data-warehouse.adoc[*data warehouse*] design.
 
 == Disadvantages
 

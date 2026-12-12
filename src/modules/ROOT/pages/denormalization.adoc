@@ -12,7 +12,7 @@ The dominant cost in many read workloads is joining. A normalized order might sp
 
 The cost of joins is higher still when the data is xref:sharding.adoc[*sharded*], because a join across tables on different shard keys becomes a scatter-and-gather operation across the cluster. Denormalizing so that each shard holds everything a query needs is often the only practical way to keep reads local.
 
-The payoff is largest where the workload is read-heavy and the access patterns are stable and well understood. Reporting dashboards, list pages, and customer-facing screens that aggregate data from several entities are typical beneficiaries. It is also the default shape for analytical workloads, where the xref:analytical-database.adoc[*analytical databases*] serving OLAP queries are routinely built as star or snowflake schemas with deliberately denormalized dimension tables.
+The payoff is largest where the workload is read-heavy and the access patterns are stable and well understood. Reporting dashboards, list pages, and customer-facing screens that aggregate data from several entities are typical beneficiaries. It is also the default shape for analytical workloads, where the xref:analytical-database.adoc[*analytical databases*] serving OLAP queries are routinely built as xref:star-schema.adoc[*star*] or xref:snowflake-schema.adoc[*snowflake*] schemas of xref:dimensional-modeling.adoc[*dimensional modeling*] with deliberately denormalized dimension tables.
 
 == Common forms
 
@@ -44,6 +44,7 @@ image::normalized-vs-denormalized-data.svg[opts=inline]
 * xref:preprocessing.adoc[*Preprocessing*]
 * xref:relational-database.adoc[*Relational database management systems*]
 * xref:scalability.adoc[*Scalability*]
+* xref:cumulative-table-design.adoc[*Cumulative table design*]
 
 == References
 
