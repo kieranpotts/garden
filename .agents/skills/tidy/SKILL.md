@@ -106,10 +106,8 @@ user with an error message.
       and referenced inline as `{link-name}[link text]`. No bare
       `https://...[...]` in the body (except if in a `// TODO` comment).
 
-    - Line wraps — one line per paragraph, list item, and table cell,
-      however long, with no line-length limit (TS-28). The editor soft-wraps
-      for display. A line-break MUST NOT land inside an xref, link, bold,
-      italic, or code span.
+    - Line wraps — prose SHOULD be hard-wrapped at about 80 columns. A line break
+      MUST NOT land inside an xref, link, bold, italic, or code span.
 
     - Admonitions — used sparingly, and only for a genuinely secondary
       aside.
@@ -173,9 +171,8 @@ user with an error message.
     - Whether a capitalized heading is a formal proper noun or just a
       descriptive phrase that reads like one.
 
-    - A paragraph hard-wrapped across several source lines. Report it, but
-      don't reflow it: TS-28 says content MUST NOT be reflowed as a side
-      effect of an unrelated change.
+    - A paragraph not wrapped at ~80 columns. Report it, but don't reflow it as
+      a side effect of tidying.
 
 6.  Report what was checked, what was fixed, and what is flagged, grouped by
     style-guide section.

@@ -33,7 +33,16 @@ of this style guide.
 
 ## Line wrapping
 
-- Entries MUST be written with one line per paragraph, list item, and table cell, however long the line runs. Do not hard-wrap prose at a column. The editor soft-wraps at the viewport width, and there is no line-length limit. This follows [TS-28: AsciiDoc](https://kieranpotts.com/standards/028), and it means a wrap point can never land inside an `xref:`, link, bold, italic, or code span.
+- Prose SHOULD be hard-wrapped at about 80 columns, including list items.
+
+- A line break MUST NOT land inside an `xref:`, link, bold, italic, or code
+  span. A line MAY exceed 80 columns where that is needed to keep a span whole.
+
+- Titles, document attributes, comments, table rows, and the contents of
+  delimited blocks are exempt.
+
+- An existing entry that isn't wrapped this way SHOULD NOT be reflowed as a
+  side effect of an unrelated change.
 
 ## Bold text
 
