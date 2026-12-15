@@ -2,23 +2,50 @@
 
 // 📝 DRAFT
 
-Analytical databases are a family of database management systems that are often contrasted with xref:transactional-database.adoc[*transactional databases*].
+:link-column-stores: https://www.cs.umd.edu/~abadi/papers/abadi-sigmod08.pdf
+
+Analytical databases are a family of database management systems optimized for reading and summarizing large volumes of data. They are often contrasted with xref:transactional-database.adoc[*transactional databases*].
 
 Both analytical and transactional databases may be xref:nosql-database.adoc[*non-relational*] or xref:relational-database.adoc[*relational*] – which is another way to classify database management systems.
 
-Analytical databases are used for Online Analytics Processing (OLAP). Data warehouses may be used for this purpose, with the source data coming from the Online Transaction Processing (OLTP) done by xref:transactional-database.adoc[*transactional databases*], or other sources.
+Analytical databases serve xref:online-analytical-processing.adoc[*online analytical processing (OLAP)*]. A xref:data-warehouse.adoc[*data warehouse*] is typically built on one, with the source data coming from the xref:online-transaction-processing.adoc[*online transaction processing (OLTP)*] done by transactional databases, or from other sources.
 
 Analytical databases do not tend to be customer-facing. However, data may be moved from customer-facing databases into analytical databases via xref:etl.adoc[*ETL*] to feed xref:management-information-systems.adoc[*management information systems*] and other analytical workloads used for decision making.
 
-Compared to transactional databases, the transactions performed in analytics databases tend to be longer and involve more complex queries. That makes xref:database-query-optimization.adoc[*query optimization*] especially important for analytical workloads.
+== Workload
 
-Analytical schemas are typically denormalized. The star and snowflake schemas used in data warehousing deliberately duplicate dimensional data across fact table rows so that aggregate queries can be answered with few joins, trading xref:single-source-of-truth.adoc[*single source of truth*] for read speed. See xref:denormalization.adoc[*denormalization*] for the trade in general.
+A transactional workload is made of many short operations, each reading or writing a few whole records. An analytical workload is made of fewer, longer queries that scan many records but use only a few of their columns, eg. total sales by region for each month of the last three years. Data is mostly appended in bulk and rarely updated in place. That makes xref:database-query-optimization.adoc[*query optimization*] especially important, and it pushes analytical engines toward a different internal design.
 
-Examples of relational analytical databases include Amazon Redshift, Teradata, and HP Vertica. *SAP HANA* is a notable xref:in-memory-database.adoc[*in-memory*] analytical database. Examples of non-relational analytical databases include Amazon Elastic MapReduce (EMR) and other xref:map-reduce.adoc[*MapReduce*] databases.
+== Design techniques
 
-''''
+* xref:columnar-storage.adoc[*Columnar storage*] keeps the values of each column together, rather than the values of each row, so a query reads only the columns it names. The cost is that writing or reassembling a single record touches many places.
+
+* xref:data-compression.adoc[*Data compression*] works well on columns, because neighboring values share a type and often repeat. Some operations can run directly on the compressed form.
+
+* *Vectorized execution* processes values in batches rather than one row at a time, and *late materialization* delays reassembling rows until the filtering is done.
+
+* *Partitioning* and *data skipping* divide data into segments and record summaries, such as the minimum and maximum value of each, so that irrelevant segments are never read.
+
+* *Massively parallel processing (MPP)* splits a query across many machines to exploit xref:parallelism.adoc[*parallelism*]. Many cloud services also separate storage from compute, so that each can be scaled on its own.
+
+* xref:materialized-view.adoc[*Materialized views*] precompute common aggregates, trading storage and freshness for faster reads.
+
+These techniques depend on one another. Abadi, Madden, and Hachem found that arranging the tables of a row-oriented database to imitate columns does not reproduce the performance of a column-oriented one, because much of the gain comes from the query engine.
+
+== Schemas
+
+Analytical schemas are typically denormalized. In the xref:star-schema.adoc[*star schema*] of xref:dimensional-modeling.adoc[*dimensional modeling*], used in data warehousing, a central xref:fact-table.adoc[*fact table*] of measured events refers to surrounding xref:dimension-table.adoc[*dimension tables*], which describe them. Dimension tables deliberately repeat values so that queries can be answered with few joins, trading xref:single-source-of-truth.adoc[*single source of truth*] for read speed. A xref:snowflake-schema.adoc[*snowflake schema*] normalizes the dimensions back into further tables. See xref:denormalization.adoc[*denormalization*] for the trade in general.
+
+== Examples
+
+Examples of relational analytical databases include Amazon Redshift, Google BigQuery, Snowflake, Teradata, Vertica, ClickHouse, and DuckDB, the last of which runs embedded within an application. *SAP HANA* is a notable xref:in-memory-database.adoc[*in-memory*] example. Analysis of non-relational data is often done instead by processing frameworks, such as those implementing xref:map-reduce.adoc[*MapReduce*], which operate over files rather than managing a database of their own.
 
 == See also
 
+* xref:data-engineering.adoc[*Data engineering*]
 * xref:database.adoc[*Databases*]
+* xref:wide-column-store.adoc[*Wide-column stores*]
 
+== References
+
+* Abadi, Madden, and Hachem (2008). {link-column-stores}[_Column-stores vs. row-stores: how different are they really?_]. ACM SIGMOD International Conference on Management of Data.

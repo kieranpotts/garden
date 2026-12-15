@@ -2,7 +2,7 @@
 
 // 📝 DRAFT
 
-*Extract, transform, load (ETL)* is a data integration process that combines data from multiple sources into a single, consistent data store. Data is extracted from source systems, transformed into a usable format, and loaded into a target system, most often a data warehouse built on xref:analytical-database.adoc[*analytical databases*]. ETL is a foundational process in xref:big-data.adoc[*big data*] pipelines, feeding data warehouses and data lakes that in turn supply xref:management-information-systems.adoc[*management information systems*] and other analytical consumers.
+*Extract, transform, load (ETL)* is a data integration process that combines data from multiple sources into a single, consistent data store, and is a common form of xref:data-pipeline.adoc[*data pipeline*]. Data is extracted from source systems, transformed into a usable format, and loaded into a target system, most often a xref:data-warehouse.adoc[*data warehouse*] built on xref:analytical-database.adoc[*analytical databases*]. ETL is a foundational process in xref:big-data.adoc[*big data*] pipelines, feeding data warehouses and xref:data-lake.adoc[*data lakes*] that in turn supply xref:management-information-systems.adoc[*management information systems*] and other analytical consumers.
 
 == The three phases
 
@@ -14,6 +14,22 @@ ETL is conventionally described as three sequential phases, though in practice t
 
 * *Load.* The transformed data is written into the target store. Loads are either *full loads*, which replace the target dataset entirely, or *incremental loads*, which apply only the changes since the last run.
 
+== Transforming after loading
+
+xref:elt.adoc[*Extract, load, transform (ELT)*] reverses the last two steps, loading raw data into the target and transforming it there. This has become common with cloud warehouses.
+
+== Running pipelines over time
+
+A pipeline needs looking after long after it is first built.
+
+* *Reruns.* Jobs fail part way and get retried, so each run should be xref:idempotent.adoc[*idempotent*]. Overwriting the output for a given time period, or merging on a key, is safe to repeat. Blindly appending is not.
+
+* *Incremental state.* An incremental load must record how far it got, often as the latest timestamp or sequence number seen. Records that arrive late, with earlier values, are silently missed unless each run also re-reads an overlapping period.
+
+* xref:backfilling.adoc[*Backfills*]. A new or corrected transformation often has to be applied to history. This is much easier when each run is parameterized by the period it covers, instead of reading the current time.
+
+* *Upstream change.* Sources add, rename, and retype fields. Planning for xref:schema-evolution.adoc[*schema evolution*], and failing loudly on unexpected input, stops bad data from spreading downstream.
+
 == Batch ETL and streaming alternatives
 
 ETL is conventionally a xref:batch-processing.adoc[*batch processing*] workload. A scheduled job extracts a bounded snapshot from each source, transforms it, and loads the result on a fixed cadence. Batch ETL favors xref:throughput.adoc[throughput] over latency, so the target store can lag behind the source systems by hours.
@@ -22,6 +38,6 @@ Where fresher data is needed, xref:change-data-capture.adoc[*change data capture
 
 == See also
 
+* xref:data-engineering.adoc[*Data engineering*]
 * xref:data-mesh.adoc[*Data mesh*]
 * xref:medallion-architecture.adoc[*Medallion architecture*]
-

@@ -1,5 +1,7 @@
 = Data deduplication
 
+// 📝 DRAFT
+
 :link-disk-bottleneck: https://www.usenix.org/legacy/event/fast08/tech/full_papers/zhu/zhu.pdf
 
 Data deduplication is the elimination of duplicate copies of data in a storage system, keeping one physical copy and replacing the others with references to it.
@@ -26,13 +28,23 @@ Chunking strategy determines how much duplication is found.
 
 Deduplication may be run *inline*, before data is written, saving space and write bandwidth immediately, but adding latency to the write path. *Post-process* deduplication writes first and reclaims space later in the background, keeping writes fast but requiring temporary capacity for the non-deduplicated data. Deduplication may also run at the *source*, before data crosses the network, or at the *target*, where the storage system receives it.
 
+The saving is usually expressed as a *deduplication ratio*, the size of the data as written divided by the size actually stored. The ratio depends far more on the data than on the system. Repeated full backups of slowly changing files score well, and a single copy of varied data scores poorly. Deduplication is often paired with compression, applied to each unique chunk after duplicates have been removed.
+
 == Trade-offs
 
-The fingerprint index is the central cost. It must be consulted for every chunk, and at scale it grows too large for memory.
+The fingerprint index is the central cost. It must be consulted for every chunk, and at scale it grows too large for memory. Looking up each fingerprint on disk would limit throughput to the speed of random reads, so systems try to avoid most of those lookups. Zhu, Li, and Patterson describe three techniques used in the Data Domain file system, which together removed 99% of the disk accesses:
+
+* An in-memory xref:bloom-filter.adoc[*Bloom filter*] shows that a chunk is definitely new, with no need to search the index.
+
+* Chunks are laid out on disk in the order of the stream that wrote them, keeping neighbors together.
+
+* When one fingerprint is read from disk, those of its neighbors are cached with it, since duplicates tend to arrive in the same runs as before.
+
+xref:encryption.adoc[*Encryption*] works against deduplication, because identical data encrypted under different keys produces different output. Deriving the key from the content itself restores deduplication, but lets anyone who can guess a file's content confirm that it is stored. Deduplicating across users leaks information in a similar way, if a client can tell whether its upload was already present.
 
 Deduplication also concentrates risk, since one corrupted physical chunk damages every file that references it. That makes xref:replication.adoc[*replication*] or other xref:redundancy.adoc[*redundancy*] of the stored chunks more important.
 
-Finally, reads of deduplicated data can become scattered across the disk, as a file's chunks are spread among those of many other files. Deleting data requires tracking how many references each chunk has, so that a chunk is freed only when nothing points to it.
+Finally, reads of deduplicated data can become scattered across the disk, as a file's chunks are spread among those of many other files. Deleting data requires knowing whether anything still points to a chunk, either by keeping a reference count or by periodically running *garbage collection*, which marks the chunks still in use and reclaims the rest.
 
 == See also
 

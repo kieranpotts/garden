@@ -3,6 +3,7 @@
 // 📝 DRAFT
 
 :link-fowler-sbe: https://martinfowler.com/bliki/SpecificationByExample.html
+:link-adzic-sbe10: https://gojko.net/2020/03/17/sbe-10-years.html
 
 *Specification by example (SBE)* is a collaborative approach to defining software requirements and business-facing functional tests by capturing realistic examples of expected behavior, rather than abstract statements. It originated in the xref:agile.adoc[*agile software development*] community and is most closely associated with xref:behavior-driven-development.adoc[*behavior-driven development (BDD)*], which formalizes its principles into a specific process and tooling.
 
@@ -10,9 +11,9 @@ The approach goes by several names in the literature, including *example-driven 
 
 == Examples as a single source of truth
 
-The central idea of specification by example is that a small set of realistic examples can serve as a single source of truth about a required change. When business analysts maintain their own documents, developers their own documentation, and testers their own functional tests, the team must constantly coordinate and synchronize those separate versions of the truth. In a short xref:iterative-and-incremental-development.adoc[*iterative*] cycle this coordination may be needed every week or two.
+The central idea of specification by example is that a small set of realistic examples can serve as a xref:single-source-of-truth.adoc[*single source of truth*] about a required change. When business analysts maintain their own documents, developers their own documentation, and testers their own functional tests, the team must constantly coordinate and synchronize those separate versions of the truth. In a short xref:iterative-and-incremental-development.adoc[*iterative*] cycle this coordination may be needed every week or two.
 
-Specification by example collapses these artifacts into one. Different roles collaborate to produce a set of examples that captures everyone's understanding of the required behavior. The same examples then serve as the specification, as business-facing functional tests, and – once the change is delivered – as a record of how the system actually behaves. Because the examples are automated and exercised frequently, they stay aligned with the code in a way that traditional printed documentation does not. A complete set of such specifications is sometimes called *living documentation*.
+Specification by example collapses these artifacts into one. Different roles collaborate to produce a set of examples that captures everyone's understanding of the required behavior. The same examples then serve as the specification, as business-facing functional tests, and – once the change is delivered – as a record of how the system actually behaves. Because the examples are automated and exercised frequently, they stay aligned with the code in a way that traditional printed xref:documentation.adoc[*documentation*] does not. A complete set of such specifications is sometimes called *living documentation*.
 
 == Key practices
 
@@ -26,6 +27,25 @@ Teams that apply specification by example successfully tend to share a common se
 * *Validating frequently.* Running the automated examples as part of the build, so a change that violates the specification is caught immediately.
 * *Evolving living documentation.* Treating the resulting set of examples as the system's ongoing business documentation, not as a throwaway artifact.
 
+== Choosing and refining examples
+
+The aim of refinement is a small set of *key examples*, each of which shows something the others don't. A useful set covers the ordinary case, the boundaries where the outcome changes, and the exceptions the business cares about. Exhaustive combinations of inputs make the rule harder to see.
+
+Suppose the requirement is that orders of £50 or more qualify for free delivery, except for oversized items. Three examples are enough to pin down the threshold and the exception.
+
+.Free delivery
+[%header,cols="2,1,1"]
+|===
+| Order total | Oversized item? | Free delivery?
+| £49.99 | No | No
+| £50.00 | No | Yes
+| £50.00 | Yes | No
+|===
+
+Writing the examples tends to expose questions that the prose rule leaves open. Does the £50 threshold apply before or after discounts? Each answer refines the rule, and calls for examples of its own.
+
+Tables suit groups of examples with a repetitive structure, but are poor at describing flows, where a narrative scenario works better. Either way, an example should describe business behavior rather than the clicks and fields of a user interface, so that it survives changes to the implementation.
+
 == Example mapping
 
 *Example mapping* is a lightweight technique for structuring the conversation that produces the examples. A story is broken down into _rules_, each rule is illustrated with one or more concrete _examples_, and open questions are captured explicitly for follow-up. It is widely used in the BDD community to steer a short specification workshop toward a usable set of xref:acceptance-criteria.adoc[*acceptance criteria*].
@@ -38,11 +58,28 @@ Behavior-driven development adds a semi-formal language for expressing the examp
 
 xref:test-driven-development.adoc[*Acceptance test-driven development (ATDD)*] scales the test-first discipline of test-driven development up to the feature level, using acceptance tests written in business terms to drive the implementation of whole xref:user-story.adoc[*user stories*]. The terms SBE, BDD, and ATDD are often used interchangeably, though practitioners draw nuanced distinctions between them.
 
+== Limitations
+
+Examples illustrate a rule without necessarily stating it. The reader has to infer the generalization, and an implementation can satisfy every example while still getting the rule wrong – in the extreme case, by hard-coding the expected outputs. This matters in xref:spec-driven-development.adoc[*spec-driven development*] too, where the reader of the examples is an AI agent. It helps to write each rule down in words next to the examples that illustrate it.
+
+Martin Fowler, who describes specification by example as perhaps the tool he uses most, warns that it must never be the only one. Tests are always incomplete, so they need to be backed by other mechanisms, such as regular conversation, domain modeling, and even some **design by contract**.
+
+The written and automated artifacts are also no substitute for the conversations that produce them. A team can adopt the Given-When-Then format, or a test tool, and still have no real collaboration with the business. As Liz Keogh has put it, having conversations is more important than capturing them, which is more important than automating them.
+
 == Applicability
 
 Specification by example pays off where the cost of miscommunication is high: problem domains with significant organizational and domain complexity, where stakeholders from different backgrounds must converge on a shared understanding. It has been documented in domains including investment banking, insurance, airline reservation, online gaming, and price comparison.
 
-It does not help with purely technical problems, or where the central difficulty is not understanding or communicating knowledge. Tests derived from shared examples sit in the business-facing quadrant of the agile testing quadrants – they confirm that the right product is being built. They complement, but do not replace, technology-facing tests such as unit and component tests that evaluate whether the product is built the right way.
+It does not help with purely technical problems, or where the central difficulty is not understanding or communicating knowledge. Tests derived from shared examples sit in the business-facing quadrant of the agile testing quadrants – they confirm that the right product is being built. They complement, but do not replace, technology-facing tests such as xref:unit-testing.adoc[*unit*] and component tests that evaluate whether the product is built the right way.
+
+== Adoption in practice
+
+In 2020, nine years after publishing a book on the subject, Gojko Adzic reported the results of {link-adzic-sbe10}[a survey] of 514 practitioners, 339 of whom used examples as acceptance criteria. The sample was drawn from Adzic's own followers and related communities, so it leans toward enthusiasts.
+
+* Teams using examples rated their product quality as great more often than teams that didn't (22% against 8%). This is a correlation, not proof of cause.
+* Given-When-Then had become the dominant format, used by 71%, against 9% for tables.
+* Automation was far from universal: 29% of teams using examples did not automate them.
+* Living documentation had largely lost out to task trackers, which 57% treated as the primary source of truth.
 
 == History
 
@@ -52,10 +89,13 @@ The earliest documented use of realistic examples as a combined specification an
 
 * xref:acceptance-testing.adoc[*Acceptance testing*]
 * xref:requirement.adoc[*Requirements*]
+* xref:requirements-engineering.adoc[*Requirements engineering*]
 * xref:testing.adoc[*Testing*]
 
 == References
 
 * Adzic, Gojko (2011). _Specification by Example: How Successful Teams Deliver the Right Software_. Manning.
+
+* Adzic, Gojko (2020). {link-adzic-sbe10}[_Specification by Example, 10 years later_]. gojko.net.
 
 * Fowler, Martin (2004). {link-fowler-sbe}[_Specification by Example_]. martinfowler.com.
