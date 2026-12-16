@@ -8,13 +8,18 @@ A data structure is defined by the relationship between its elements and the ope
 
 == Abstract data types and implementations
 
-A useful distinction separates the *abstract data type (ADT)* from the concrete data structure that implements it. An ADT specifies a contract. It defines which operations are available and what they promise, without fixing how the data is laid out. A *stack*, for example, promises `push`, `pop`, and `peek` with last-in, first-out semantics, but says nothing about whether it is backed by an array or a linked list. The same ADT can have several implementations, each with different performance and memory characteristics, and the choice between them is a separate decision from the choice of ADT itself.
+A useful distinction separates the *abstract data type (ADT)* from the concrete data structure that implements it. An ADT specifies a contract. It defines which operations are available and what they promise, without fixing how the data is laid out. A xref:stack.adoc[*stack*], for example, promises `push`, `pop`, and `peek` with last-in, first-out semantics, but says nothing about whether it is backed by an array or a linked list. The same ADT can have several implementations, each with different performance and memory characteristics, and the choice between them is a separate decision from the choice of ADT itself.
 
 This separation is what lets a data structure be reasoned about and reused independently of its embodiment in code, in the same way an algorithm can. It is also an instance of xref:abstraction.adoc[*abstraction*]. The contract is the interface, and the implementation is free to change as long as the contract still holds.
 
 == Relationship to algorithms
 
-Data structures and xref:algorithm.adoc[*algorithms*] (DSA) are foundational topics in xref:computer-science.adoc[*computer science*], and they are studied together because each shapes the other. An algorithm operates on data, and the way that data is organized determines which algorithms are practical. A sorted array makes binary search possible. A hash table makes average-case O(1) lookup possible. A graph makes traversal algorithms possible. Choosing the right structure often makes the algorithm self-evident.
+Data structures and xref:algorithm.adoc[*algorithms*] (DSA) are foundational topics in xref:computer-science.adoc[*computer science*], and they are studied together because each shapes the other. An algorithm operates on data, and the way that data is organized determines which algorithms are practical. A sorted array makes binary search possible. A hash table makes average-case O(1) lookup possible. A xref:graph.adoc[*graph*] makes traversal algorithms possible. Choosing the right structure often makes the algorithm self-evident.
+
+Even the order in which an algorithm takes work off a list matters.
+A xref:queue.adoc[*queue*] gives priority to work that has waited longest.
+A stack gives priority to the most recent addition. Both can hold exactly
+the same items and still lead a search down different paths.
 
 [quote, Rob Pike, Notes on Programming in C (1989)]
 ____
