@@ -1,0 +1,23 @@
+= Guarded suspension
+
+*Guarded suspension* manages an operation that can run only once some condition
+holds, and the condition may not hold at the moment it is called. The calling
+thread is suspended until the *guard* condition is true, and is then resumed to
+carry out the operation.
+
+The classic case is taking an item from a buffer that is empty. The consumer
+waits until a producer has put something there, and is woken when it does.
+A thread that waits like this does not use processor time while it is
+suspended.
+
+It is built on a xref:locking.adoc[*lock*] and a condition that threads can
+wait on and be signaled about. Two things need care. The condition has to be
+checked again after the wake-up, as it may have changed again in the meantime,
+and a waiter that is never woken blocks forever, which is a form of
+xref:deadlock.adoc[*deadlock*].
+
+Because the caller blocks, the pattern is used only where the wait is expected to
+be short and finite. For a wait that could be unbounded, the
+xref:balking-pattern.adoc[*balking pattern*], which gives up instead of waiting,
+may be preferred. A xref:queue.adoc[*queue*] that
+blocks when it is empty is guarded suspension in practice.
