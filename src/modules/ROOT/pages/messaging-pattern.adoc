@@ -1,0 +1,58 @@
+= Messaging pattern
+
+A *messaging pattern* describes how two parts of an application, or two
+different systems, connect and communicate with each other by exchanging
+messages. A *message exchange pattern* defines the flow of messages between the
+parties. The two basic forms are *request-response*, in which the sender expects
+a reply, and *one-way*, in which it does not.
+
+Messages might be sent directly to a named recipient, or through an
+intermediary such as a xref:message-queue.adoc[*message queue*] or a
+xref:message-broker.adoc[*message broker*]. Richer shapes, such as
+xref:publish-subscribe-pattern.adoc[*publish-subscribe*], are built on the same
+two forms. The parties must agree on the format of a message, which is the job
+of a protocol (see xref:messaging-protocol.adoc[*messaging protocols*]).
+
+The pattern is also a model for concurrency. Components that share no state
+and cooperate only by sending messages need no xref:locking.adoc[*locks*]. Each
+handles one message at a time from its own inbox, so the state it owns is
+protected. The xref:active-object.adoc[*active object*] and the actor model
+work this way. Message passing scales from threads on one machine to
+xref:distributed-system.adoc[*distributed systems*], since a message can cross
+a network as easily as it can cross between threads. The price is that delivery
+and ordering have to be thought about, and that errors are harder to trace than
+in a single sequence of calls.
+
+The *messaging design pattern (MDP)* proposed by Dave Sheppard applies the idea
+to distributed components, giving transparent access to remote components
+through messages.
+
+== Common patterns
+
+Several named patterns build on these basic forms.
+
+* xref:asynchronous-request-reply.adoc[*Asynchronous request-reply*]. The reply
+  to a request arrives later, over a separate exchange.
+
+* xref:publish-subscribe-pattern.adoc[*Publish-subscribe*]. Each message is
+  delivered to every subscriber of a topic.
+
+* xref:competing-consumers.adoc[*Competing consumers*]. Several consumers share
+  the messages in one queue, with each message handled by only one of them.
+
+* xref:claim-check.adoc[*Claim check*]. A large payload is stored externally,
+  and the message carries only a reference to it.
+
+* *Priority queue*. Messages are given priorities, and higher-priority messages
+  are delivered first. Some brokers support this natively, and the alternative
+  is to use a separate queue for each priority level. It's a messaging use of
+  the xref:priority-queue.adoc[*priority queue*] data structure.
+
+* xref:saga.adoc[*Saga*]. A long-running transaction across services is managed
+  as a sequence of local transactions, coordinated by exchanging messages.
+
+== See also
+
+* xref:communication-pattern.adoc[*Communication patterns*]
+* xref:synchronous-communication.adoc[*Synchronous communication*]
+* xref:asynchronous-communication.adoc[*Asynchronous communication*]
