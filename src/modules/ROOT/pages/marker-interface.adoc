@@ -1,0 +1,18 @@
+= Marker interface
+
+A *marker interface* is an xref:interface.adoc[*interface*] that declares no
+methods, and exists only to tag the classes that implement it. Code can then
+check whether an object carries the marker, and treat it differently if it
+does.
+
+The tag is visible to the *type system*, so a method can demand it in a
+parameter type, and the compiler enforces it. This is the difference from
+using a naming convention. Java's `Serializable` is a well-known example, which
+signals that instances may be converted to a byte stream.
+
+Some languages offer *annotations* or *attributes* for the same job, and these
+are often preferred because they can carry parameters. A marker interface
+remains useful where the tag has to take part in type checking.
+
+A weakness of the pattern is that a class cannot remove a marker it inherits,
+and that the marker says nothing about what the class is expected to do.
