@@ -1,0 +1,60 @@
+= Database partitioning
+
+*Database partitioning* splits a large table, or an index, into smaller pieces
+called partitions, which the database manages as parts of one logical table.
+Queries and applications still address the table by its name, and the database
+decides which partitions to read or write.
+
+Partitioning is usually done within a single database server. This distinguishes
+it from xref:sharding.adoc[*sharding*], which spreads data across multiple
+servers, and is visible to the application or its routing layer. The two can be
+combined — each shard may partition its own tables.
+
+== Kinds of partitioning
+
+*Horizontal partitioning* divides a table by rows, so that each partition holds
+a subset of the rows with the same columns. The rows are assigned to partitions
+by a partition key, using one of three common methods.
+
+* *Range.* Each partition holds a contiguous range of key values, such as one
+  month of orders per partition. This is the usual choice for time-ordered data.
+
+* *List.* Each partition holds an explicit set of key values, such as the rows
+  for a given region or tenant.
+
+* *Hash.* A hash of the key decides the partition, which spreads rows evenly
+  when there's no natural range or list.
+
+*Vertical partitioning* divides a table by columns. Rarely used or very large
+columns, such as blobs or long text, move to a separate table, leaving a
+narrower and faster main table for the frequently read columns.
+
+== Benefits
+
+* *Partition pruning.* If a query filters on the partition key, the optimizer
+  skips the partitions that can't contain matching rows, so it scans less data.
+  This is a form of xref:database-query-optimization.adoc[*query optimization*].
+
+* *Cheaper maintenance.* Indexes are built per partition, so they're smaller,
+  and can be rebuilt or vacuumed one partition at a time. Old data can be
+  archived or deleted by detaching or dropping a whole partition, which is far
+  faster than deleting millions of rows individually.
+
+* *Parallelism and placement.* Partitions can be scanned in parallel, and
+  different partitions can be stored on different disks or storage tiers, with
+  recent data on fast storage and older data on cheaper storage.
+
+== Trade-offs
+
+Partitioning only helps queries that include the partition key. Queries that
+don't have to visit every partition, which can be slower than a single
+unpartitioned table. Choosing a poor key can leave partitions unevenly sized
+(skewed), and a table with very many partitions adds planning overhead. Unique
+constraints and xref:foreign-key.adoc[*foreign keys*] across partitions are
+often restricted by the database. The set of partitions, such as next month's
+range, must also be created and managed over time.
+
+== See also
+
+* xref:database-index.adoc[*Database indexes*]
+* xref:database.adoc[*Databases*]
