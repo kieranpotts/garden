@@ -1,0 +1,19 @@
+= Priority queue
+
+A *priority queue* is a xref:data-structure.adoc[*data structure*] like a
+regular xref:queue.adoc[*queue*] or xref:stack.adoc[*stack*], except that every
+item also carries a priority. Items with a higher priority are served before
+items with a lower priority, regardless of the order in which they were added.
+Items of equal priority are usually served in the order they arrived.
+
+The abstract contract is small: insert an item with a priority, read the item
+with the highest priority, and remove it.
+
+It is most often implemented as a xref:heap.adoc[*heap*], which makes insertion
+and removal logarithmic. A sorted xref:list.adoc[*list*] or a xref:map.adoc[*map*]
+keyed by priority would also satisfy the contract, at a different cost.
+
+Priority queues are used for scheduling work, for event simulation, and in
+graph algorithms that always expand the most promising node next. At the level
+of a system, many xref:message-queue.adoc[*message queues*] and
+xref:task-queue.adoc[*task queues*] offer priorities as a feature.

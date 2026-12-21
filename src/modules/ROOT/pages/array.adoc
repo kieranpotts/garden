@@ -1,0 +1,26 @@
+= Array
+
+An *array* is a xref:data-structure.adoc[*data structure*] that stores a
+fixed number of items of the same kind in one contiguous block of memory, each
+identified by its position, or *index*.
+
+Because the address of any item can be computed from the address of the first
+and the index, reading or writing an item by index takes constant time.
+
+The layout is also friendly to the processor cache, since neighboring items sit
+together in memory. That makes arrays fast to scan in order.
+
+The drawbacks are that inserting or removing an item in the middle means moving
+all the items after it, and that the size is fixed when the array is created.
+
+A *dynamic array* removes that second limit by allocating a larger block when it
+fills up and copying the items across. Adding to the end is then constant time on
+average.  Most languages' default xref:list.adoc[*list*] type is a dynamic array.
+
+Arrays are the basis for many other structures, such as the xref:heap.adoc[*heap*]
+and the xref:hash-table.adoc[*hash table*], and they often back the
+xref:stack.adoc[*stack*] and xref:queue.adoc[*queue*] in many implementations.
+
+== See also
+
+* xref:memory-allocation.adoc[*Memory allocation*]

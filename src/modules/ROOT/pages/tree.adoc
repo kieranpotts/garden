@@ -1,0 +1,28 @@
+= Tree
+
+A *tree* is a hierarchical data structure made up of *nodes* joined by links.
+One node, the *root*, has no parent. Every other node has exactly one parent,
+and may have any number of *children*. A node with no children is a *leaf*.
+There are no cycles, so a tree is a xref:graph.adoc[*graph*] of a restricted
+kind.
+
+Trees model anything that is nested, such as a file system, the document tree of
+a web page, the structure of an organization, or the parse of a program by a
+compiler.
+
+A xref:directed-acyclic-graph.adoc[*directed acyclic graph*] loosens the
+rule that a node has exactly one parent.
+
+A *binary tree* limits each node to two children. A *binary search tree*
+keeps the values in each node's left subtree smaller, and those in its right
+subtree larger, so that a value can be found by repeatedly choosing a side. This
+takes time proportional to the height of the tree. If the tree is unbalanced, the
+height can be as great as the number of nodes. *Self-balancing* variants, such as
+red-black trees, keep the height logarithmic, which gives lookups, insertions and
+removals in logarithmic time, in sorted order. A *B-tree* has many children per
+node, which suits data on disk, and is the usual structure of a
+xref:database-index.adoc[*database index*]. A xref:heap.adoc[*heap*] is a tree
+with a different ordering rule.
+
+Trees are searched with xref:depth-first-search.adoc[*depth-first*] or
+xref:breadth-first-search.adoc[*breadth-first*] traversals.
