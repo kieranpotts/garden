@@ -1,0 +1,29 @@
+= Balking pattern
+
+The *balking pattern* has an object refuse to carry out an action if it is not
+in a suitable state for it. Rather than wait for the state to change, the call
+returns immediately, or signals an error, and the caller must try again later
+if it still wants the action.
+
+A typical example is a file that is being saved. If a save is requested
+while one is already under way, there is no point in queueing another, so the
+second request balks. Another example is a resource that has already been
+initialized and must not be initialized twice.
+
+The state check and the action must be made together, under a xref:locking.adoc[*lock*],
+or the state could change between them.
+
+The pattern is the counterpart of xref:guarded-suspension.adoc[*guarded suspension*],
+which waits for the right state rather than giving up. Balking is the better fit
+where the object may stay in the wrong state for an unknown length of time, so that
+waiting could block the caller indefinitely. Where the wait is known to be short,
+guarded suspension is preferred.
+
+Some practitioners regard balking as more of an anti-pattern than a pattern. An
+object that cannot serve its own interface should instead start out in a sound
+state, and not be made available until it is in one.
+
+== See also
+
+* xref:concurrency.adoc[*Concurrency*]
+* xref:thread-safety.adoc[*Thread safety*]
