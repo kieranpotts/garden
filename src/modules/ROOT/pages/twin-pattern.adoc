@@ -1,0 +1,24 @@
+= Twin pattern
+
+The *twin pattern* is a way to model multiple inheritance in a language that
+supports only single inheritance. Where a class would need to inherit from two
+parents, it is split into two *twin* classes. Each extends one of the parents,
+and each holds a reference to the other, so that the pair together act as one
+object.
+
+A call on a twin that belongs to the other parent is forwarded across the
+reference. The twins are a form of xref:composition.adoc[*composition*], which
+stands in for the missing language feature.
+
+The pattern is rarely needed in practice. Where a language has interfaces,
+sharing behavior through them and through composition usually leads to a simpler
+design than twins that must be kept in step with each other.
+
+The pattern was described by Hanspeter Mössenböck, for languages such as Java,
+Modula-3 and Oberon-2. It is not identical to multiple inheritance. The twins
+refer to each other, which creates a circular reference, and calls forwarded
+between them add some overhead.
+
+== See also
+
+* xref:inheritance.adoc[*Inheritance*]
