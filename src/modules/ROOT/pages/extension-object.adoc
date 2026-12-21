@@ -1,0 +1,31 @@
+= Extension object
+
+:link-gamma: https://ecs.syr.edu/faculty/fawcett/Handouts/CSE776/PatternPDFs/ExtensionObject.pdf
+
+The *extension object* *pattern* lets functionality be added to a class without
+changing it. The class exposes a way to ask an object for an *extension*,
+a separate object that implements an interface for the added behavior. A client
+asks for the extension it needs, and uses it if the object provides one.
+
+The pattern is used where a class is widely depended upon, or where the
+interfaces needed cannot be known in advance. Different clients can then extend
+the same object in different ways, with no change to its own interface, in the
+spirit of the xref:open-closed-principle.adoc[*open-closed principle*].
+
+It differs from the xref:decorator.adoc[*decorator*] in that an extension is a
+distinct object that is looked up by its type, rather than a wrapper that
+stands in for the original. It also keeps new behavior out of an
+xref:inheritance.adoc[*inheritance*] hierarchy, favoring
+xref:composition.adoc[*composition*].
+
+== See also
+
+* xref:extensibility.adoc[*Extensibility*]
+* xref:visitor.adoc[*Visitor*]
+
+== References
+
+* Gamma, E (1997).
+  {link-gamma}[_Extension object_] (PDF).
+  In _Pattern Languages of Program Design 3_.
+  Addison-Wesley.
