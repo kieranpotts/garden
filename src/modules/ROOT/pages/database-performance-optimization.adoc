@@ -1,0 +1,78 @@
+= Database performance optimization
+
+*Database performance optimization* is the practice of making a database answer
+queries faster and handle more concurrent work.
+
+It spans several layers, from the queries and schema, through the database's
+configuration, to the hardware and the architecture around it.
+
+It's a specialization of xref:performance.adoc[*performance*] work.
+
+As with all optimization, measure first. Slow-query logs, the database's own
+statistics, and xref:profiling.adoc[*profiling*] tools show where the time
+actually goes, and avoid the cost of
+xref:premature-optimization.adoc[*premature optimization*].
+
+The techniques below are listed roughly in the order they're usually worth
+trying, from cheapest to most disruptive.
+
+== Queries and indexes
+
+* Tune the queries themselves, starting with the slowest and most frequent.
+  Read their execution plans, and fix the patterns that defeat indexes. See
+  xref:database-query-optimization.adoc[*database query optimization*].
+
+* Index the columns that appear in filters, joins, and sort orders, but no more
+  than needed, because every index slows writes and uses storage. Keep the
+  optimizer's statistics up to date. See
+  xref:database-index.adoc[*database indexes*].
+
+* Process large volumes of work in xref:batch-processing.adoc[*batches*], to
+  avoid per-statement and per-transaction overhead.
+
+== Schema and data
+
+* Choose the smallest data type that fits each column, to save space, memory,
+  and I/O.
+
+* xref:normalization.adoc[*Normalize*] to reduce redundancy and keep the data
+  consistent, then selectively xref:denormalization.adoc[*denormalize*] hot read
+  paths, accepting duplicated data in exchange for fewer joins.
+
+* Precompute expensive aggregations as
+  xref:materialized-view.adoc[*materialized views*].
+
+* Split big tables with xref:database-partitioning.adoc[*partitioning*], and
+  move rarely accessed historical data out of the active tables into an archive,
+  so that the working set stays small.
+
+== Configuration and maintenance
+
+* Size memory settings, such as the buffer pool, to the workload, so that the
+  hot data is served from memory rather than disk.
+
+* Reuse connections instead of opening one per request. See
+  xref:connection-pooling.adoc[*connection pooling*].
+
+* Schedule routine maintenance, including index rebuilds, statistics refreshes,
+  and backups, for quiet periods, and use xref:monitoring.adoc[*monitoring*] to
+  spot problems and trends early.
+
+== Hardware and architecture
+
+* Give the database adequate CPU, memory, and fast storage such as solid-state
+  drives, and a low-latency network between it and its clients. Adding these to
+  one machine is xref:vertical-scaling.adoc[*vertical scaling*].
+
+* xref:caching.adoc[*Cache*] results so that repeated reads don't reach the
+  database at all.
+
+* Add read capacity with xref:replication.adoc[*replication*], by directing
+  reads to replicas, and spread both reads and writes across servers with
+  xref:sharding.adoc[*sharding*]. These are the most complex options, so they
+  usually come last.
+
+== See also
+
+* xref:api-performance-optimization.adoc[*API performance optimization*]
+* xref:database.adoc[*Databases*]
