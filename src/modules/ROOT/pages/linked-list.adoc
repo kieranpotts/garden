@@ -1,0 +1,20 @@
+= Linked list
+
+A *linked list* is a xref:data-structure.adoc[*data structure*] that holds a
+sequence of items in *nodes*, where each node contains an item and a reference,
+or *link*, to the next node. The nodes need not be next to one another in
+memory. In a *doubly linked list* each node also links back to the previous one.
+
+Once the position is known, inserting or removing a node means changing a
+couple of links, and takes constant time, with no need to move the items that
+follow, as an xref:array.adoc[*array*] would. The cost is that reaching the
+nth item means following the links from the start, which takes time in
+proportion to n. Each node also carries the overhead of its links, and the
+scattered nodes are unkind to the processor cache, so that on modern hardware an
+array often beats a linked list even where the textbook cost suggests otherwise.
+
+A linked list is one implementation of the xref:list.adoc[*list*] abstract data
+type, and it is often used to build the xref:stack.adoc[*stack*], the
+xref:queue.adoc[*queue*] and the xref:deque.adoc[*deque*]. A
+xref:tree.adoc[*tree*] or a xref:graph.adoc[*graph*] is, in effect, a
+generalization in which a node can link to more than one other.
