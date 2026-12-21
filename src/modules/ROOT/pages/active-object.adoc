@@ -1,0 +1,28 @@
+= Active object
+
+The *active object* pattern decouples the calling of a method from its
+execution. Each active object has its own thread of control. A call to it does
+not run the method in the caller's thread. It is turned into a request that is
+placed on a queue, and the caller carries on, usually holding a *future* that
+will later hold the result.
+
+The object's own thread, driven by a xref:scheduler-pattern.adoc[*scheduler*],
+takes requests off the queue and runs them one at a time. Because only that
+thread ever touches the object's state, there is no need for the callers to
+use xref:locking.adoc[*locks*]. The calls are made asynchronously, and the object
+is made xref:thread-safety.adoc[*thread-safe*] at the same time.
+
+The pattern has six parts: a proxy that offers the public methods to clients, an
+interface that defines a method request, a list of pending requests, a scheduler
+that picks the next request, the implementation of the methods, and a callback or
+variable through which the client receives the result.
+
+The costs are the overhead of queuing each call, and the complexity of
+handling results that arrive later. The pattern is the basis of *actor*
+systems, which are a form of xref:messaging-pattern.adoc[*message passing*].
+
+== See also
+
+* xref:asynchronous-programming.adoc[*Asynchronous programming*]
+* xref:command.adoc[*Command*]
+* xref:concurrency.adoc[*Concurrency*]
