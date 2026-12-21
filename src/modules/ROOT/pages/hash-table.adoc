@@ -1,0 +1,23 @@
+= Hash table
+
+A *hash table* is a xref:data-structure.adoc[*data structure*] that implements a
+xref:map.adoc[*map*] by using xref:hashing.adoc[*hashing*]. A *hash function*
+turns a key into a number, which is used as an index into an
+xref:array.adoc[*array*] of *buckets*. The value is stored at, or looked up from,
+that position, so a lookup does not have to search through the entries.
+
+Two different keys may hash to the same bucket, which is called a *collision*.
+Common remedies are *chaining*, in which each bucket holds a small list of
+entries, and *open addressing*, in which a colliding entry is placed in another
+free slot. As the table fills, collisions become more frequent, so the table is
+resized when its *load factor* reaches a threshold, and the entries are
+redistributed.
+
+With a good hash function and enough buckets, lookups, insertions and deletions
+take constant time on average. In the worst case, when many keys collide, they
+take time in proportion to the number of entries. Entries are not kept in any
+useful order. The cost of resizing is spread over many insertions. Hash tables
+are the most common implementation of maps and of xref:set.adoc[*sets*], and they
+are used in caches, symbol tables and indexes. A
+xref:consistent-hashing.adoc[*consistent hashing*] scheme extends the idea to
+spread keys over many servers.
