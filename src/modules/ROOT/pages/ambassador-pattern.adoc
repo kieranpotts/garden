@@ -1,0 +1,45 @@
+= Ambassador pattern
+
+The *ambassador pattern* places a helper proxy next to a client application,
+which makes outbound network requests to remote services on the application's
+behalf. The proxy takes over connectivity concerns, such as routing, retries,
+and monitoring, so the application itself can make simple calls to what looks
+like a local service.
+
+It's a specialized form of the xref:sidecar-pattern.adoc[*sidecar pattern*].
+Both deploy a helper process alongside the application, on the same host or in
+the same pod. But a sidecar can provide any supporting capability, while an
+ambassador is specifically the client's representative to the outside world,
+handling its outgoing traffic.
+
+Typical responsibilities of an ambassador include the following.
+
+* Retrying failed requests, and applying a
+  xref:circuit-breaker.adoc[*circuit breaker*], so that failures don't cascade.
+
+* Routing and xref:load-balancing.adoc[*load balancing*], including locating
+  the remote service through xref:service-discovery.adoc[*service discovery*].
+
+* Securing connections, for example by terminating mutual TLS.
+
+* Logging, metrics, and tracing of every outbound call, as part of
+  xref:observability.adoc[*observability*].
+
+An ambassador is most useful when these concerns must be added to a client that
+can't be easily changed, such as a legacy application, or an application in a
+language that lacks good client libraries. It also lets a team write the
+connectivity logic once and apply it consistently to clients written in
+different languages, rather than maintain a library for each.
+
+The costs are those of any sidecar. There's an extra process to deploy and an
+extra network hop, and the added latency can matter for performance-sensitive
+calls. Where only one or two clients need the behavior, a client library may be
+simpler.
+
+An ambassador isn't the same as an xref:api-gateway.adoc[*API gateway*]. A
+gateway sits on the server side as the entry point to a group of services, while
+an ambassador sits on the client side, one per client instance.
+
+== See also
+
+* xref:service-mesh.adoc[*Service mesh*]
