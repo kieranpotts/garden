@@ -1,0 +1,56 @@
+= Logical clock
+
+A *logical clock* is a mechanism for ordering events in a
+xref:distributed-system.adoc[*distributed system*] without relying on physical
+time. The clocks of different machines drift apart and can never be synchronised
+perfectly, even with a protocol such as xref:ntp.adoc[*NTP*], so timestamps from
+the wall clock cannot reliably say which of two events happened first. A logical
+clock replaces time with counters that capture only what matters, which is
+cause and effect.
+
+The idea comes from Leslie Lamport's 1978 paper,
+_Time, clocks, and the ordering of events in a distributed system_. It
+defines the *happens-before* relation, written `A` → `B`. An event happens
+before another if it came earlier in the same process, if it is the sending of
+a message that the other event received, or if the two are linked by a chain
+of such steps. Events with no such chain between them are *concurrent*. Logical
+clocks are the practical means of tracking this relation, which underpins
+xref:causal-consistency.adoc[*causal consistency*].
+
+== Lamport clocks
+
+Each node keeps a single counter. It increments the counter before every event,
+and stamps each outgoing message with it. On receiving a message, a node sets
+its counter to one more than the larger of its own value and the one in the
+message.
+
+If `A` → `B` then the timestamp of `A` is lower than the timestamp of `B`. The
+reverse does not hold, so a lower timestamp does not prove an event came first,
+since the two may be concurrent. Ties between equal timestamps can be broken by
+node identifier, to give a consistent total order across the cluster.
+
+== Vector clocks
+
+A *vector clock* gives each node a counter of its own, and every event carries
+the whole vector of the counters the node has seen. Comparing two vectors tells
+you whether one event happened before the other, or whether they were concurrent,
+which a Lamport timestamp cannot do. Detecting concurrency is how a
+xref:replication.adoc[*replicated*] store spots conflicting writes to the same
+item, so they can be reconciled, for example by a xref:crdt.adoc[*CRDT*],
+rather than one silently overwriting the other. *Version vectors* apply the
+same technique to the versions of a single data item. The cost is that the
+vector grows with the number of nodes.
+
+== Hybrid clocks
+
+A *hybrid logical clock* pairs a physical timestamp with a logical counter.
+It orders events causally like a Lamport clock, but its values stay close to
+real time, which makes them useful for timestamps that people read and for
+queries over a time range. Some databases take another approach and bound the
+uncertainty of physical clocks directly, then wait it out before committing,
+as Google's Spanner does with its TrueTime API.
+
+== See also
+
+* xref:synchronization.adoc[*Synchronization*]
+* xref:eventual-consistency.adoc[*Eventual consistency*]
