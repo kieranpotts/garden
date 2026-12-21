@@ -1,0 +1,64 @@
+= Cache stampede
+
+A *cache stampede*, also called a *thundering herd* or *dogpile*, is a
+*failure mode* in which many concurrent requests all miss the same missing
+*cache* entry and all go to the source of truth at once to rebuild it.
+
+A cache exists to shield the source from load, so while a popular entry is
+absent, that protection is gone, and a sudden burst of identical expensive
+queries can overload the source.
+
+If the source slows down, the cache is repopulated even more slowly, which
+prolongs the stampede.
+
+== Causes
+
+* *Simultaneous expiry.* Many entries given the same time to live, such as keys
+  loaded together after a deployment, all expire at the same moment.
+
+* *Hot key expiry.* A single entry that accounts for a large proportion of all
+  requests expires, and every in-flight request for it misses before any one of
+  them can refill it. This is sometimes distinguished as *cache breakdown*.
+
+* *Cold start.* A cache that starts empty, after a restart or failover, has no
+  entries at all until requests refill it. Cache warming, which preloads
+  essential data before the system takes traffic, reduces the impact.
+
+* *Eviction.* A hot entry removed under a
+  xref:cache-eviction-policy.adoc[*cache eviction policy*] has the same
+  effect as an expired one.
+
+== Mitigations
+
+* *Add jitter to expiry times.* A small random offset spreads the expiry of
+  entries that were created together, so they do not all expire at once.
+
+* *Coalesce requests.* Allow only one caller to rebuild an entry, using a lock
+  or *single-flight* deduplication, while others wait for its result or
+  briefly serve a fallback. This is the usual remedy in a
+  xref:lazy-loading.adoc[*cache-aside*] design, where each caller would
+  otherwise race to load the same value.
+
+* *Serve stale data while refreshing.* Keep returning the expired value
+  while a single background request fetches a new one. HTTP caches support
+  this directly through the `stale-while-revalidate` cache directive.
+
+* *Refresh early.* Rewrite entries shortly before they expire, either on a
+  schedule or probabilistically, with the chance of an early refresh rising
+  as the expiry approaches. For a known hot key, remove its expiry altogether
+  and keep it up to date by pre-fetching.
+
+* *Add a cache tier in front of the source.* A
+  xref:content-delivery-network.adoc[*CDN's*] origin shield fetches each
+  missing object from the origin once on behalf of all of the edge locations,
+  so that the origin sees a single request.
+
+* *Protect the source.* xref:rate-limiting.adoc[*Rate limiting*] and a
+  xref:circuit-breaker.adoc[*circuit breaker*] limit the damage if a stampede
+  happens anyway, and clients that xref:retry.adoc[*retry*] failed requests
+  should add jitter to their delays so their retries do not form a stampede
+  of their own.
+
+A stampede is a hazard in particular for
+xref:distributed-caching.adoc[*distributed caches*], where the loss of
+a node removes a share of the entries at once.
