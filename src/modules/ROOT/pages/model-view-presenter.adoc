@@ -1,0 +1,31 @@
+= Model-view-presenter (MVP)
+
+*Model-view-presenter (MVP)* is a variation of
+xref:model-view-controller.adoc[*model-view-controller*] for building user
+interfaces. It has three parts. The *model* holds the data and the business
+logic. The *view* displays the data and passes the user's actions on. The
+*presenter* sits between the two. It takes data from the model, prepares it, and
+tells the view what to display.
+
+The difference from MVC is that the view and the model do not communicate with
+each other. All of the interaction goes through the presenter. In its passive form
+the view is kept as thin as possible, with no logic of its own, and the presenter
+updates it explicitly, so there is little in the view that needs to be tested.
+The presenter depends on an xref:interface.adoc[*interface*] of the view and not
+on a concrete one, so that a test can supply a fake view and the presenter's logic
+can be tested without a user interface. This is a way of avoiding the
+xref:smart-ui.adoc[*smart UI*] anti-pattern.
+
+The pattern originated in the early 1990s at Taligent, a joint venture of Apple,
+IBM and Hewlett-Packard, and was later adapted for Dolphin Smalltalk's user
+interface framework. Microsoft began to document it for .NET in 2006. In
+xref:model-view-viewmodel.adoc[*model-view-viewmodel*], the presenter's role is
+taken by a view model, and the view is kept in step by data binding rather than by
+explicit calls. A presenter is also a middle layer, as in the
+xref:presentation-abstraction-control.adoc[*presentation-abstraction-control*]
+pattern.
+
+== See also
+
+* xref:model-view-update.adoc[*Model-view-update*]
+* xref:user-interface.adoc[*User interface*]
