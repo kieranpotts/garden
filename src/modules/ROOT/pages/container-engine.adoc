@@ -1,0 +1,61 @@
+= Container engine
+
+// TODO: https://opencontainers.org/ — flesh out the OCI image and runtime specifications.
+
+A container engine is the software that builds, runs, and manages
+xref:container.adoc[*containers*] on a host.
+
+It is the counterpart in xref:containerization.adoc[*containerization*] of the
+xref:hypervisor.adoc[*hypervisor*] in xref:virtualization.adoc[*virtualization*].
+But the two differ in what they abstract away. A hypervisor abstracts the hardware,
+so that each virtual machine can run a complete operating system. A container
+engine abstracts the operating system, so that each container can run an
+application on a kernel it shares with its siblings.
+
+== Responsibilities
+
+A container engine takes a container image and turns it into an isolated,
+running process. To do this it:
+
+* Pulls images from a registry, and stores them locally as stacked filesystem
+  layers.
+
+* Asks the host's kernel to create the isolation: a set of namespaces to limit
+  what the process can see, and control groups to limit what it can consume.
+
+* Mounts the image's filesystem, wires up networking and storage volumes, and
+  starts the container's main process.
+
+* Exposes a command-line interface, and usually an API, for managing the
+  lifecycle of containers: start, stop, inspect, and remove.
+
+== Layers of tooling
+
+"Container engine" is used loosely, because the work is split across several
+components, each at a different level:
+
+* High-level engines, such as the engine inside xref:docker.adoc[*Docker*] and
+  Podman, provide the developer-facing experience: building images, managing
+  local storage, and a friendly CLI.
+
+* Container managers, such as containerd and CRI-O, handle the lifecycle of
+  containers and the pulling and storage of images. They are the components that
+  xref:kubernetes.adoc[*Kubernetes*] talks to on each node, through its Container
+  Runtime Interface.
+
+* Low-level runtimes, such as runc and crun, do the final job of creating the
+  namespaces and control groups and starting the process.
+
+The pieces interoperate because of standards published by the
+*Open Container Initiative (OCI)*, which define the format of container images
+and how a runtime must start a container from one.
+
+An engine can only run containers that are compatible with the kernel it is
+running on. On macOS and Windows, a container engine therefore runs inside a
+lightweight Linux xref:virtual-machine.adoc[*virtual machine*] in order to
+provide the shared Linux kernel that Linux containers need.
+
+== See also
+
+* xref:container-orchestration.adoc[*Container orchestration*]
+* xref:linux.adoc[*Linux*]
