@@ -1,0 +1,125 @@
+= API performance optimization
+
+:link-sre:     https://sre.google/sre-book/monitoring-distributed-systems/
+
+*API performance optimization* is the practice of reducing the
+xref:latency.adoc[*latency*] of API calls, increasing
+xref:throughput.adoc[*throughput*], or using fewer resources to do the same
+work.
+
+It applies as much to a library function called within a process as to a
+xref:remote-procedure-call.adoc[*remote procedure call*] or a request to an
+xref:http-api.adoc[*HTTP API*].
+
+The unit of work matters. A smaller page of results might make each request
+faster. But if the caller needs the whole collection, the extra
+xref:rtt.adoc[*round-trip time*] can actually make the overall operation
+slower.
+
+== Measure before optimizing
+
+To avoid xref:premature-optimization.adoc[*premature optimization*], start with
+a target for an operation the caller cares about. For example, at 200 requests
+per second, the 95th xref:percentile.adoc[*percentile*] (p95) of the time to
+list a customer's orders should be under 150 ms.
+
+Establish a baseline with representative inputs and a realistic level of
+xref:concurrency.adoc[*concurrency*]. Record successful calls and failures
+separately. A service that starts rejecting requests quickly can look faster
+on average.
+
+Use xref:profiling.adoc[*profiling*] to find where the implementation spends
+CPU time or allocates memory. For calls that cross process boundaries,
+xref:tracing.adoc[*tracing*] shows which operations the caller waits for and
+which overlap. Change one thing, then repeat the same test. Check that the
+results are still correct and that the gain holds under load.
+
+The figures in the following two examples are illustrative.
+
+=== A library allocates a buffer for every call
+
+Suppose a program decodes 10,000 records. A CPU profile shows it spends a
+third of its time allocating and clearing memory. A breakdown of
+xref:memory-allocation.adoc[*memory allocation*] by function points to the
+decoder, which allocates a 4 KiB *scratch buffer* for each record. That's
+about 39 MiB of allocations over the run, even though the decoder only needs
+one buffer at a time.
+
+Let the caller supply a buffer and reuse it across successive calls. First
+check that no decoded record still refers to the buffer when the next call
+overwrites it. A second profile should show just 4 KiB allocated for scratch
+space over the whole run. Time the full run again to see how much of that
+saving translates into faster decoding.
+
+=== An HTTP API makes a query for every order
+
+Suppose the order list has a p95 of 240 ms. In a trace of one slow request,
+the service fetches 50 orders in 10 ms, then fetches the line items for each
+order in turn. At 4 ms each, those 50 queries add 200 ms to that request.
+This is the xref:n-plus-one-query-problem.adoc[*N+1 query problem*].
+
+Fetch the line items for all 50 orders in a second query and group them by
+order ID. If that query takes 15 ms, the database time in a comparable trace
+falls from 210 ms to 25 ms. Repeat the xref:load-testing.adoc[*load test*] at
+200 requests per second to check whether p95 now meets the 150 ms target.
+A single trace can't answer that question.
+
+== Do less work per call
+
+* *Reuse results.* With xref:memoization.adoc[*memoization*], a function can
+  skip a computation it's already done for the same inputs. In a network
+  service, xref:caching.adoc[*caching*] can save a trip to a database or
+  another service. Set the cache lifetime according to how long the caller
+  can tolerate stale data.
+
+* *Return only what's needed.* Let callers select fields and
+  xref:pagination.adoc[*paginate*] large collections.
+  xref:graphql.adoc[*GraphQL*] lets a client request related data in one
+  operation, though the server can still make a separate query per item.
+
+* *Fix inefficient queries.* If one query dominates the trace, inspect its
+  execution plan. See
+  xref:database-query-optimization.adoc[*database query optimization*].
+
+== Move work off the request path
+
+* *Defer work.* A service can put a confirmation email on a
+  xref:task-queue.adoc[*task queue*] once it has accepted an order. If the
+  caller needs the result of the deferred work, as when generating a report,
+  use xref:asynchronous-request-reply.adoc[*asynchronous request-reply*].
+  Measure both the time to acknowledge the request and the time until the
+  result is ready.
+
+* *Answer closer to the caller.* An xref:api-gateway.adoc[*API gateway*] can
+  serve a cached response without calling the service behind it. A
+  xref:content-delivery-network.adoc[*content delivery network*] can serve
+  static assets from a location near the caller.
+
+== Use resources efficiently
+
+* *Reuse connections.* If callers spend time opening connections, try
+  xref:connection-pooling.adoc[*connection pooling*]. Measure how long callers
+  wait for a free connection as concurrency rises.
+
+* *Reduce transfer size.* If bandwidth limits throughput, compare
+  xref:data-compression.adoc[*compression*] and compact encodings against
+  the current format. A binary format such as
+  xref:protocol-buffers.adoc[*Protocol Buffers*] can take fewer bytes
+  than xref:json.adoc[*JSON*]. Include the CPU cost of encoding and
+  decoding representative messages in the comparison.
+
+* *Spread the load.* If some servers are busy while others sit idle, a
+  xref:load-balancer.adoc[*load balancer*] can distribute requests more evenly.
+  Adding servers won't help if they're all waiting on the same saturated
+  database.
+
+== See also
+
+* xref:asynchronous-processing.adoc[*Asynchronous processing*]
+* xref:database-performance-optimization.adoc[*Database performance optimization*]
+* xref:performance.adoc[*Performance*]
+
+== References
+
+* Ewaschuk, R. {link-sre}[_Monitoring Distributed Systems_].
+  _Site Reliability Engineering_. O'Reilly Media.
