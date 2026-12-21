@@ -1,0 +1,55 @@
+= Leader election
+
+*Leader election* is the process by which the nodes of a
+xref:distributed-system.adoc[*distributed system*] choose one of themselves to
+act as the leader, also called the primary or coordinator. The leader serialises
+writes, assigns work, or makes decisions on behalf of the group. If it fails,
+the remaining nodes elect a new one.
+
+Funnelling decisions through a single node is simpler than coordinating every
+node with every other, and it is the basis of leader-follower
+xref:replication.adoc[*replication*]. The cost is that the election itself must
+be reliable. If two nodes both believe they are the leader, the cluster is in
+a state of xref:split-brain.adoc[*split brain*] and its data can diverge.
+
+== How elections work
+
+A leader election typically has three parts:
+
+1.  *Failure detection.* Followers learn the leader is gone when its periodic
+    xref:heartbeat.adoc[*heartbeats*] stop arriving within a
+    xref:timeout.adoc[*timeout*]. Because a network delay is indistinguishable
+    from a crash, the detection is only ever a suspicion, and a healthy leader
+    may be wrongly deposed.
+
+2.  *Voting.* A candidate asks the other nodes for their votes, and wins only
+    if it gets a majority, or xref:quorum.adoc[*quorum*]. Since two majorities
+    always overlap, and each node votes once per term, at most one candidate
+    can win a given term. Raft staggers the timeouts at random so that nodes
+    rarely become candidates at the same moment and split the vote.
+
+3.  *Announcement.* The winner tells the others, who recognise its authority
+    and resume normal operation.
+
+Simpler algorithms exist, such as the *bully algorithm*, in which the live node
+with the highest identifier always wins. They are easier to follow but are not
+safe against network partitions.
+
+== Implementation
+
+Systems rarely implement elections from scratch. Some embed a
+xref:consensus-algorithm.adoc[*consensus algorithm*], as Raft does, which
+treats election as part of its core protocol. Others delegate it to an external
+coordination service, such as ZooKeeper or etcd. Candidates compete to create
+a key, or to take a time-limited *lease*, and whoever succeeds is the leader.
+This is the same mechanism as xref:distributed-locking.adoc[*distributed locking*],
+applied for the long term.
+
+A deposed leader may not realise it has been replaced, for example after a
+long pause. Leases and *fencing tokens*, which are monotonically increasing
+numbers attached to each leadership term, let other components reject stale
+instructions from a former leader.
+
+== See also
+
+* xref:single-point-of-failure.adoc[*Single point of failure*]
