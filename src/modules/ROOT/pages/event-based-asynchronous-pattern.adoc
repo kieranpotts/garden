@@ -1,0 +1,33 @@
+= Event-based asynchronous pattern (EAP)
+
+:link-microsoft: https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/event-based-asynchronous-pattern-eap
+
+The *event-based asynchronous pattern (EAP)* is a way to expose an operation that
+takes a long time so that it does not block the caller. The caller starts the
+operation, which returns at once, and the caller is later notified by an *event*
+when the operation has finished, with the result (or an error) in the event
+data.
+
+The pattern is typically a method that starts the work, an event raised on
+completion, and often a way to cancel the work or report progress. The handler
+for completion is run on the thread that started the operation, which makes it
+easy to use in a user interface, where only one thread may touch the controls.
+
+The style was used widely in the .NET Framework. Microsoft now recommends
+the task-based asynchronous pattern, which uses `async` and `await` and is
+supported from .NET Framework 4. Designs based on futures and promises compose
+better than a set of callbacks.
+
+The idea underlies all of
+xref:asynchronous-programming.adoc[*asynchronous programming*] and the
+xref:observer-pattern.adoc[*observer pattern*], and it is the style of an
+xref:event-based-system.adoc[*event-based system*] at small scale.
+
+== See also
+
+* xref:event-loop.adoc[*Event loop*]
+
+== References
+
+* {link-microsoft}[_Event-based asynchronous pattern (EAP)_].
+  Microsoft Learn.
