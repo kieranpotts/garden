@@ -1,0 +1,68 @@
+= Connection pooling
+
+A *connection pool* keeps a set of already-open connections to a database or
+other remote service, and lends them to callers one at a time, instead of
+opening a new connection for every request.
+
+It's an application of the xref:object-pool.adoc[*object pool*] pattern to
+network connections.
+
+Opening a network connection is slow relative to using it. It takes a
+xref:tcp.adoc[*TCP*] handshake, usually a
+xref:transport-layer-security.adoc[*TLS*] negotiation, and often authentication
+and session setup on top. A pool pays that cost once and spreads it over many
+requests, which cuts xref:latency.adoc[*latency*] and the load placed on the
+server.
+
+A pool also caps the number of concurrent connections. Servers can only hold so
+many, and each one costs memory, so the cap protects the server from being
+overwhelmed by a burst of clients.
+
+== Configuration
+
+Most pool implementations expose the same handful of settings.
+
+* *Minimum and maximum size.* The pool keeps a few connections warm, and grows
+  up to the maximum under load. A larger pool isn't a faster one: past the point
+  where the server's CPU and disks are saturated, extra connections only add
+  contention.
+
+* *Acquisition timeout.* How long a caller waits for a free connection before
+  it fails with a xref:timeout.adoc[*timeout*]. Without a limit, a busy pool
+  turns into a queue with no upper bound on waiting time.
+
+* *Idle timeout and maximum lifetime.* Connections are retired after sitting
+  unused, or after a fixed age, so the pool doesn't hold on to connections that
+  a firewall, load balancer, or server has silently dropped.
+
+* *Validation.* A connection may be tested before it's lent out, for example
+  with a trivial query, and discarded if it fails.
+
+== Pitfalls
+
+* *Leaks.* A caller that doesn't return its connection eventually exhausts the
+  pool, and every later caller blocks. Connections should be released in a
+  `finally` block or its equivalent.
+
+* *Stale connections.* A connection can break while idle. Validation and
+  maximum lifetime settings exist to catch this.
+
+* *Multiplied pools.* Each application instance keeps its own pool, so total
+  connections are the pool size times the number of instances. Under
+  xref:horizontal-scaling.adoc[*horizontal scaling*] this can exceed the
+  database's connection limit. An external pooler, such as PgBouncer for
+  PostgreSQL, sits between the instances and the database to share a smaller set
+  of connections.
+
+* *Leftover session state.* Transaction state, temporary tables, or session
+  variables set by one borrower can leak to the next unless the pool resets
+  them.
+
+HTTP clients do the same thing with persistent (keep-alive) connections, reusing
+a TCP connection for many requests to the same host, as supported by
+xref:http.adoc[*HTTP*].
+
+== See also
+
+* xref:bulkhead.adoc[*Bulkhead*]
+* xref:thread-pool-pattern.adoc[*Thread pool pattern*]
