@@ -1,0 +1,25 @@
+= Monad
+
+A *monad* is a *design pattern* for describing a computation as a series of
+steps, in which each step's result is wrapped in a context that handles some
+concern on the programmer's behalf. The concern might be a value that may be
+missing, a computation that may fail, a result that arrives later, or a side
+effect.
+
+A monad has two parts. One wraps an ordinary value into the context. The other,
+usually called a *bind* or *flat map*, takes a wrapped value and a function that
+returns another wrapped value, and chains them together, applying the function
+only if the context allows it. Chaining steps this way keeps the plumbing, such
+as checking for missing values after every call, out of the main logic.
+
+The design is related to the xref:pipeline.adoc[*pipeline*], in which the output
+of each step feeds the next.
+
+Monads are used extensively in purely *functional* languages, where they are the
+means of managing *side effects* such as input and output without giving up
+purity. They also appear in *multi-paradigm* languages to manage complexity.
+Examples are optional values and results that are either a success or an error.
+
+JavaScript's promises sequence asynchronous steps in a similar way, though they
+are not a strict monad, as `then` flattens nested promises automatically, which
+breaks one of the monad laws.
