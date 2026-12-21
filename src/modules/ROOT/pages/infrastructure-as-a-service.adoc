@@ -1,0 +1,41 @@
+= Infrastructure-as-a-service (IaaS)
+
+*Infrastructure as a service (IaaS)** is the lowest layer of the
+xref:cloud-computing.adoc[*cloud computing*] service models. The provider supplies
+virtualized compute, storage, and networking over the internet, on demand and
+billed by use. The customer rents these building blocks and is responsible for
+everything above them: the operating system, middleware, runtime, application,
+and data.
+
+Typical IaaS resources include virtual machines (such as Amazon EC2), block and
+xref:object-storage.adoc[*object storage*], virtual networks and load balancers,
+and IP addresses and firewalls. Behind them, the provider runs the physical data
+centers, hardware, and the xref:hypervisor.adoc[*hypervisor*] layer that makes
+xref:virtualization.adoc[*virtualization*] possible, and it handles hardware
+maintenance and physical security.
+
+Everything is requested through APIs or a web console, which is what allows IaaS
+to be driven by xref:infrastructure-as-code.adoc[*infrastructure as code*] and
+expanded or shrunk automatically through xref:auto-scaling.adoc[*auto-scaling*].
+
+image::cloud-service-models.svg[opts=inline]
+
+== Compared with other models
+
+IaaS gives the most control, and the most responsibility. A team using IaaS must
+patch operating systems, configure networking, and design for failure itself.
+xref:platform-as-a-service.adoc[*PaaS*] takes over the operating system and
+runtime, leaving only the application and its data. xref:software-as-a-service.adoc[*SaaS*]
+leaves nothing to manage.
+
+IaaS suits workloads that need custom operating system configuration, or that
+are being moved from on-premises servers with few changes (sometimes called
+"lift and shift"). Under the cloud's *shared responsibility model*, the provider
+secures the infrastructure itself, while the customer secures what they run on
+it. A misconfigured storage bucket or an unpatched instance is the customer's
+fault, not the provider's.
+
+== See also
+
+* xref:cloud-service-providers.adoc[*Cloud service providers*]
+* xref:managed-hosting.adoc[*Managed hosting*]
