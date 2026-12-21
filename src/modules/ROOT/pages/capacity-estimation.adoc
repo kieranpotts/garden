@@ -1,0 +1,63 @@
+= Capacity estimation
+
+*Capacity estimation*, often called *back-of-the-envelope estimation*, is the
+practice of using rough arithmetic to work out how much traffic, storage,
+memory, and network bandwidth a system will need.
+
+The aim is order-of-magnitude answers, such as whether a design needs one
+database server or a hundred, so that infeasible designs can be ruled out
+before any effort goes into building or benchmarking them.
+
+It is a routine step in xref:system-design.adoc[*system design*], and it is
+how requirements are turned into a sizing for a xref:capacity.adoc[*capacity*]
+target.
+
+== Method
+
+Estimates are built from a few assumptions about usage, each stated plainly
+so it can be challenged.
+
+1.  *Users and activity.* Start with the number of daily active users, and
+    how many actions each performs per day.
+
+2.  *Request rate.* Divide by the number of seconds in a day, which is close to
+    100,000 (86,400, rounded for easy arithmetic). That gives the average
+    queries per second (QPS). Traffic is bursty, so peak load is typically
+    taken as a multiple of the average, commonly two to three times.
+
+3.  *Read-to-write ratio.* Many systems read far more than they write, which
+    determines where to invest in xref:caching.adoc[*caching*] and replicas,
+    and where write capacity is the constraint.
+
+4.  *Storage.* Multiply the number of records written per day by their size,
+    the retention period, and the replication factor.
+
+5.  *Bandwidth.* Multiply QPS by the size of each request or response.
+
+6.  *Memory for caching.* Access is usually skewed, with a small share of the
+    data serving most of the reads. A common rule of thumb is that caching the
+    hottest 20% of each day's data will serve about 80% of requests.
+
+For example, 10 million daily users who each make 10 requests per day produce
+100 million requests per day, which is about 1,000 requests per second on
+average, and perhaps 3,000 at peak.
+
+== Reference numbers
+
+Good estimates depend on knowing the rough cost of basic operations. The
+commonly quoted figures are that reading from main memory takes about 100
+nanoseconds, a random read from an SSD about 150 microseconds, and a round trip
+within a data center about 500 microseconds. Every cache layer is justified by
+gaps this large. Powers of two, for converting between bytes, kilobytes,
+megabytes, and so on, are also worth memorising.
+
+Estimates are only as good as their assumptions. They exist to find which
+resource will limit the design first, such as xref:throughput.adoc[*throughput*],
+storage, or memory, so that attention goes to the right place, and they should
+be revisited against measurements once the system runs under real
+xref:load.adoc[*load*].
+
+== See also
+
+* xref:scalability.adoc[*Scalability*]
+* xref:system-design-interview.adoc[*System design interview*]
