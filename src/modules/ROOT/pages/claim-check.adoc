@@ -1,0 +1,59 @@
+= Claim check
+
+The *claim check* is a *messaging pattern* for handling payloads that are too
+large to send through a xref:message-broker.adoc[*message broker*] efficiently.
+The sender stores the payload in an external data store and sends a small
+message that holds only a reference to it, the "claim check". The receiver uses
+the reference to retrieve the payload.
+
+The name comes from the coat check, where a small ticket stands in for a bulky
+item.
+
+== Why use it
+
+Brokers are designed for large numbers of small messages. Most impose a maximum
+message size, and even where large messages are allowed, they consume memory and
+network bandwidth in the broker, slow down delivery of every other message, and
+increase cost where pricing is per byte transferred. Keeping the payload out of
+the broker avoids these problems, and lets the payload live in storage that is
+better suited to bulk data, such as xref:object-storage.adoc[*object storage*].
+
+It's also useful where only some of the consumers need the payload, because the
+others can read the lightweight message and skip the download, and where the
+payload contains sensitive data that mustn't pass through the broker, which can
+instead hold just a reference protected by the store's own access controls.
+
+== How it works
+
+1.  The sender writes the payload to the data store, which returns a unique
+    identifier or URL.
+
+2.  The sender publishes a message containing the reference, and any metadata
+    that consumers need in order to route the message.
+
+3.  The consumer receives the message, and reads the payload from the data
+    store using the reference.
+
+4.  Once the payload is no longer needed, it's deleted, either by the consumer
+    or by a lifecycle rule, such as a time-to-live on the stored object.
+
+The payload must be fully written before the message is sent, otherwise a
+consumer might follow a reference to data that doesn't exist yet.
+
+== Trade-offs
+
+* The data store is an additional component that must be operated, secured, and
+  kept available. If it's unavailable, the message can't be fully processed even
+  though it was delivered.
+
+* Fetching the payload adds a round trip, so latency is higher for small
+  payloads. Many implementations only use a claim check when a message exceeds a
+  size threshold.
+
+* The broker and data store are not updated atomically, so a failure can leave
+  orphaned payloads that are never claimed. Expiry rules are needed to clean
+  them up.
+
+== See also
+
+* xref:messaging-pattern.adoc[*Messaging patterns*]
