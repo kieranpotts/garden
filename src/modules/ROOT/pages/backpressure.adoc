@@ -1,0 +1,59 @@
+= Backpressure
+
+*Backpressure* is the mechanism by which a component that cannot keep up with
+its workload pushes back on the component feeding it, so that the producer slows
+down rather than burying the consumer.
+
+When a producer emits faster than a consumer can process, the excess has to go
+somewhere, and without backpressure that is usually an unbounded buffer that
+eventually exhausts memory.
+
+An unbounded xref:queue.adoc[*queue*] only hides an overload. It keeps accepting
+work while xref:latency.adoc[*latency*] climbs, until every request waits so
+long that the results are no longer useful, or the process runs out of memory.
+Making the overload visible early, and propagating it back towards the source,
+keeps a system stable under load.
+
+== Strategies
+
+When a consumer is saturated, the available responses are limited.
+
+* *Block or slow the producer.* The producer waits until the consumer is ready.
+  A bounded queue does this when it fills up, as in the
+  xref:thread-pool-pattern.adoc[*thread pool pattern*]. TCP does it with
+  its flow-control window, which tells the sender how much data the
+  receiver can take.
+
+* *Signal demand.* In a xref:pull-architecture.adoc[*pull*] design the consumer
+  asks for work at its own pace, so the producer cannot overwhelm it. Some
+  streaming protocols formalise this with credit-based demand, in which the
+  consumer tells the producer how many more items it can receive. This is the
+  central concern of xref:reactive-programming.adoc[*reactive programming*].
+
+* *Buffer, within limits.* Absorbing a short burst is fine, so long as
+  the buffer is bounded.
+
+* *Drop.* Discard excess work, choosing the newest, the oldest, or the least
+  important. This is acceptable for data that goes stale quickly, such as
+  telemetry samples.
+
+* *Reject.* Refuse new work with an error, such as an HTTP 503 or 429 response,
+  and let the client retry later with xref:retry.adoc[*exponential backoff*].
+  Deliberately rejecting work to protect the rest of the system is called
+  **load shedding**.
+
+== Backpressure and rate limiting
+
+xref:rate-limiting.adoc[*Rate limiting*] applies a fixed ceiling to what each
+client may send, regardless of how the server is doing. Backpressure is a
+response to the observed state of the consumer, and so adapts as capacity
+changes. The two are complementary.
+
+Backpressure is difficult to maintain across a chain of services, because it
+only works if every hop passes the signal back to the one before it. Where a
+transport has no built-in flow control, such as
+xref:server-sent-events.adoc[*server-sent events*], the application has
+to provide its own.
+
+In a xref:push-architecture.adoc[*push architecture*], where the producer
+decides the pace, it is a design concern that must be dealt with explicitly.
