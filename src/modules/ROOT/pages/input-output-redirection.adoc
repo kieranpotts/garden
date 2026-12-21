@@ -1,0 +1,72 @@
+= Input/output redirection
+
+*Input/output redirection* is the mechanism by which a Unix xref:shell.adoc[*shell*]
+connects a program's input and output to files or to other programs, without the
+program needing to know. It is the foundation of the composability that the
+xref:unix-philosophy.adoc[*Unix philosophy*] values, and it works the same way in
+xref:bash.adoc[*Bash*] and other POSIX-style shells.
+
+== Standard streams
+
+Every process starts with three open channels, each identified by a *file
+descriptor* number:
+
+* `0`, *standard input* (stdin), by default the keyboard;
+* `1`, *standard output* (stdout), by default the terminal;
+* `2`, *standard error* (stderr), also the terminal by default, but kept separate
+  from stdout so that diagnostics can be separated from results.
+
+Because each is just a file descriptor, the shell can point it at something else
+before the program starts.
+
+== Redirection operators
+
+[cols="1,3"]
+|===
+| Operator | Effect
+
+| `> file`   | Write stdout to `file`, replacing its contents.
+| `>> file`  | Append stdout to `file`.
+| `< file`   | Read stdin from `file`.
+| `2> file`  | Write stderr to `file`.
+| `2>&1`     | Send stderr to wherever stdout currently points.
+| `&> file`  | Bash shorthand for sending both stdout and stderr to `file`.
+| `\| `      | Pipe stdout of one command into stdin of the next.
+|===
+
+The meaning of `2>&1` is "make file descriptor 2 a copy of descriptor 1". Order
+matters. `cmd > out.txt 2>&1` sends both streams to the file, because stdout is
+redirected first and stderr then follows it. Written the other way round, as
+`cmd 2>&1 > out.txt`, stderr is copied to the terminal first, and only stdout
+goes to the file. Output that is not wanted can be sent to `/dev/null`, which
+discards everything written to it.
+
+== Pipes and filters
+
+A *pipe* connects the standard output of one process directly to the standard
+input of the next, so data streams between them without a temporary file. A chain
+of commands joined this way is a *pipeline*, an instance of the
+xref:pipe-and-filter.adoc[*pipe and filter*] pattern, and the programs that read
+stdin, transform it, and write stdout are called *filters*, for example `grep`,
+`sort`, `cut`, `awk`, and `wc`.
+
+[source,sh]
+----
+# count how many log lines mention a failure
+grep -i "error" app.log | wc -l
+
+# find files and delete them, passing the list as arguments
+find /tmp -type f -name '*.tmp' | xargs rm
+
+# show output and keep a copy
+make 2>&1 | tee build.log
+----
+
+`tee` copies its input both to stdout and to a file, like a T-junction in a pipe,
+and `xargs` converts lines from stdin into command-line arguments for another
+command.
+
+== See also
+
+* xref:inter-process-communication.adoc[*Inter-process communication*]
+* xref:unix.adoc[*Unix*]
