@@ -1,0 +1,27 @@
+= Join pattern
+
+The *join pattern* provides a way to write concurrent programs in which an
+action is run only when several messages or events, which may arrive from
+different threads or at different times, have all been received. A *join*
+declares the set of things to wait for, and the body to run when they have all
+turned up.
+
+For example, a body might need both a request and a free resource. Declaring the
+join as "request and resource" lets the system run the body when both are
+available, and no other code needs to track which has arrived. This replaces
+the explicit use of xref:locking.adoc[*locks*] and condition variables, which is
+error-prone. The idea comes from the *join calculus*, a formal model of
+concurrency and distributed computing.
+
+The join calculus was developed at INRIA. Implementations include Join Java,
+Polyphonic C#, Cω and JoCaml, an extension of OCaml.
+
+The pattern is part of the family of
+xref:messaging-pattern.adoc[*messaging patterns*], and has been added to
+languages and libraries as an alternative to thread-based synchronization. The
+term also appears in a related but different sense in fork-join parallelism,
+where a parent task waits for the child tasks that it has started to finish.
+
+== See also
+
+* xref:synchronization.adoc[*Synchronization*]
