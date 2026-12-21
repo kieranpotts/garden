@@ -1,0 +1,70 @@
+= Cache eviction policy
+
+A *cache eviction policy* is the rule a xref:caching.adoc[*cache*] uses to
+decide which entries to discard when it is full and a new entry needs the space.
+
+A cache is typically smaller than the data behind it, so it can only ever hold
+a fraction of that data. The eviction policy determines which fraction, and
+therefore the cache's *hit rate*, which in turn determines how much latency
+and load the cache saves.
+
+Eviction is distinct from expiry and invalidation. *Expiry* removes an entry
+once its *time-to-live* has elapsed. *Invalidation* removes an entry because
+the source data changed. Both are about the freshness of the data. Eviction
+is triggered by a shortage of space, and removes entries that may be
+perfectly fresh.
+
+== Common policies
+
+* *Least recently used (LRU).* Evicts the entry that has gone unused for the
+  longest time. It assumes that data used recently will be used again soon,
+  which holds for most workloads, and it is the usual default. A simple
+  implementation pairs a xref:hash-table.adoc[*hash table*] for lookup with a
+  xref:linked-list.adoc[*linked list*] that keeps entries in order of use, so
+  that every operation takes constant time.
+
+* *Least frequently used (LFU).* Evicts the entry with the fewest accesses. It
+  protects consistently popular entries from being pushed out by a burst of
+  one-off requests, but entries that were once popular can linger after their
+  popularity fades, unless counts decay over time.
+
+* *First in, first out (FIFO).* Evicts the oldest entry, regardless of how
+  often it has been used. It is cheap but ignores access patterns altogether.
+
+* *Last in, first out (LIFO).* Evicts the most recently added entry.
+
+* *Most recently used (MRU).* Evicts the most recently accessed entry. It suits
+  scans that read each item once and are unlikely to read it again soon, when
+  older entries are the more likely ones to be needed.
+
+* *Random replacement (RR).* Evicts an arbitrary entry. It needs no bookkeeping
+  at all and performs better than might be expected, but it is unpredictable.
+
+* *Time to live (TTL).* Entries are removed after a predefined lifetime. This
+  is strictly an expiry mechanism, but it is commonly combined with the others,
+  so that stale entries leave the cache even when there is space.
+
+More sophisticated policies combine recency and frequency. For example, the
+Caffeine caching library for Java uses *W-TinyLFU*, which admits a new entry
+only if it appears more popular than the entry it would displace.
+
+== In practice
+
+Exact LRU requires updating shared bookkeeping on every read, which becomes a
+contention point in a busy cache, so many caches approximate it.
+xref:redis.adoc[*Redis*], for example, samples a few keys at random and evicts
+the least recently used among them. Redis lets the policy be configured,
+applying it either to all keys or only to keys that have an expiry set, and it
+can instead refuse writes when memory is full.
+
+An xref:in-memory-database.adoc[*in-memory database*] has the same problem when
+its dataset outgrows memory, and so do memoized function results, which is why
+a xref:memoization.adoc[*memoization*] cache is usually bounded.
+
+The right policy depends on the xref:access-pattern.adoc[*access pattern*].
+Policies that favor recency suit workloads in which interest shifts over time,
+and policies that favor frequency suit workloads with a stable set of hot items.
+
+A cache that is too small for the working set will thrash under any policy,
+evicting entries just before they are needed again — so sizing the cache matters
+just as much as choosing its eviction policy.
