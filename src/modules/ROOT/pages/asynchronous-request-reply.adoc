@@ -1,0 +1,66 @@
+= Asynchronous request-reply
+
+*Asynchronous request-reply* is a messaging pattern for operations that take too
+long to complete within a single xref:request-response.adoc[*request-response*]
+exchange.
+
+The client sends a request and gets an immediate acknowledgement, instead of
+the result, and carries on with other work. The result is delivered later, once
+it's ready, over a separate exchange.
+
+The pattern decouples the request from the response, so that the client isn't
+blocked, and doesn't hit a timeout while the work is in progress.
+
+== Over HTTP
+
+The usual implementation over an xref:http-api.adoc[*HTTP API*] is a polling
+loop.
+
+1.  The client sends the request, for example with `POST`.
+
+2.  The server validates the request, queues the work for background processing,
+    and replies straight away with `202 Accepted`. A `Location` header holds the
+    URL of a status endpoint.
+
+3.  The client polls the status endpoint with `GET`. While the work is in
+    progress, it returns `200 OK` with a status such as "pending", and often a
+    `Retry-After` header to say when to ask again.
+
+4.  When the work finishes, the status endpoint redirects the client, with
+    `302 Found` or `303 See Other`, to the URL of the finished resource, and the
+    client fetches the result with a final `GET`.
+
+The server needs somewhere to store the state of each job, so that it can answer
+status requests. Jobs that finish may also need to be expired after some time.
+
+Polling can be replaced by a push mechanism. The client can supply a callback
+URL for a xref:webhook.adoc[*webhook*], or it can hold open a
+xref:websockets.adoc[*WebSocket*] or a stream of
+xref:server-sent-events.adoc[*server-sent events*] to be notified when the work
+is complete. Both avoid repeated status requests, but they need the client to be
+reachable, or to keep a connection open.
+
+== Over a message queue
+
+The same pattern applies when the request travels over a
+xref:message-queue.adoc[*message queue*]. The requester sends a message that
+carries a *reply-to* address, which is a queue on which it is listening, and a
+*correlation ID*. The worker processes the request, then sends the result to the
+reply-to address, with the same correlation ID, so that the requester can match
+each reply to its request.
+
+== Trade-offs
+
+This pattern is desirable for long-running back-end work, such as generating a
+report, processing a video, or provisioning infrastructure, and in any case
+where the client can't be left waiting.
+
+The cost is more complexity for both client and server than a synchronous call,
+and a result that arrives only eventually.
+
+See also xref:asynchronous-processing.adoc[*asynchronous processing*].
+
+== See also
+
+* xref:messaging-pattern.adoc[*Messaging patterns*]
+* xref:long-polling.adoc[*Long polling*]
