@@ -1,0 +1,26 @@
+= Set
+
+A *set* is an abstract data type that holds a collection of distinct values,
+with no duplicates and, in the general case, no particular order. The core
+operations are to add a value, remove a value, and test whether a value is a
+member. Most implementations add the operations of mathematical sets, such as
+*union*, *intersection* and *difference*.
+
+A set is much like a xref:map.adoc[*map*] that has keys and no values, and it is
+commonly implemented in the same ways. A xref:hash-table.adoc[*hash table*] gives
+membership tests that take constant time on average, with no order. A
+balanced xref:tree.adoc[*tree*] gives slower tests, but keeps the values in
+order. Where the values come from a small range, a *bit set* uses one bit per
+possible value, and the operations on whole sets become fast bitwise ones.
+
+Sets are used to remove duplicates, to test membership quickly, and to work with
+groups of items, such as the permissions of a user.
+
+A  xref:bloom-filter.adoc[*bloom filter*] is a compact, probabilistic kind of
+set, which can give false positives but never false negatives. A *multiset*,
+or *bag*, is a variant that allows duplicates and tracks how many times each
+value occurs.
+
+== See also
+
+* xref:list.adoc[*List*]
