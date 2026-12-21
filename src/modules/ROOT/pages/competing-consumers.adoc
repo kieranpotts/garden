@@ -1,0 +1,59 @@
+= Competing consumers
+
+In the *competing consumers* *pattern*, several consumers read from the same
+xref:message-queue.adoc[*message queue*], or the same subscription, and compete
+for its messages. Each message is delivered to just one of the consumers, so the
+work in the queue is shared between them, and processed concurrently.
+
+== Benefits
+
+* *Throughput.* If a single consumer can't keep up with the rate at which
+  messages arrive, more consumers can be added, which is a form of
+  xref:horizontal-scaling.adoc[*horizontal scaling*]. Consumers can be added
+  and removed as the queue grows and shrinks, for example using
+  xref:auto-scaling.adoc[*auto-scaling*].
+
+* *Availability.* If one consumer fails while processing a message, the broker
+  makes the message available again, and another consumer picks it up. The
+  failure of one consumer doesn't stop the work.
+
+* *Load leveling.* The queue absorbs bursts of messages, and the pool of
+  consumers drains them at a steady rate, protecting downstream systems from
+  sudden spikes.
+
+* *Simplicity.* Consumers don't need to coordinate with each other. The broker
+  is the arbiter of who gets which message.
+
+== Requirements
+
+Messages must be independent of each other, because consumers process them
+concurrently and in no guaranteed order. Where order matters, messages that must
+stay in sequence need to be routed to the same consumer, for example by
+partitioning on a key, which limits parallelism to the number of partitions.
+
+Delivery is typically at-least-once. A consumer acknowledges a message after
+processing it. If the acknowledgement doesn't arrive, perhaps because the
+consumer crashed, or took longer than the broker's visibility timeout, the
+message is redelivered, and may be processed twice. Consumers should therefore
+be xref:idempotent.adoc[*idempotent*]. See
+xref:delivery-semantics.adoc[*delivery semantics*].
+
+A message that repeatedly causes consumers to fail, a poison message, would
+otherwise be retried forever, so after a limited number of attempts it should be
+moved to a xref:dead-letter-queue.adoc[*dead letter queue*].
+
+== In practice
+
+Work queues in xref:rabbitmq.adoc[*RabbitMQ*] and ActiveMQ, and cloud queues
+such as Amazon SQS, work this way by default. In xref:kafka.adoc[*Kafka*],
+a consumer group is a set of competing consumers, with each partition of a
+topic assigned to just one consumer in the group. A
+xref:task-queue.adoc[*task queue*] is a common application of the pattern.
+
+It differs from xref:publish-subscribe-pattern.adoc[*publish-subscribe*], in
+which every subscriber receives a copy of each message. The two are often
+combined, with each subscriber being a group of competing consumers.
+
+== See also
+
+* xref:messaging-pattern.adoc[*Messaging patterns*]
