@@ -1,0 +1,29 @@
+= Dynamic dispatch
+
+*Dynamic dispatch* is the process of selecting which implementation of an
+operation to run at run time, based on the actual type of the object (or
+objects) it is called on, rather than fixing the choice when the program is
+compiled. The alternative, where the target is resolved before the program runs,
+is called *static dispatch*.
+
+Dynamic dispatch is the mechanism that makes xref:polymorphism.adoc[*polymorphism*]
+work in xref:object-oriented-programming.adoc[*object-oriented*] languages. The
+caller holds a reference to an xref:interface.adoc[*interface*] or base type and
+calls a method on it. Which concrete method runs depends on the object behind
+the reference. Many languages implement this with a per-type table of method
+pointers, often called a *virtual method table*, which is consulted at each
+call. That costs an extra indirection and can prevent the compiler from inlining
+the call.
+
+Dynamic dispatch is what lets patterns such as the
+xref:strategy-pattern.adoc[*strategy pattern*] and the
+xref:visitor.adoc[*visitor*] swap behavior without
+changing the code that uses it. In a variation of the
+xref:chain-of-responsibility.adoc[*chain of responsibility*], some
+handlers act as dispatchers that route each request down one of
+several branches, forming a tree of responsibility.
+
+== See also
+
+* xref:abstraction.adoc[*Abstraction*]
+* xref:inheritance.adoc[*Inheritance*]
