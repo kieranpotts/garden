@@ -1,0 +1,27 @@
+= Master-slave pattern
+
+In the *master-slave pattern*, one component, the master, distributes work among
+a number of identical, isolated components, the slaves, and then computes a
+final result from the results that they return. The slaves share no state with
+one another.
+
+The terms *leader-follower* and *primary-replica* are now widely preferred to
+describe the same idea, due to the origins of the master-slave metaphor.
+
+The pattern is a way to trade speed for capacity. Because the slaves run
+independently, work can be spread across as many of them as are available, in
+the manner of xref:horizontal-scaling.adoc[*horizontal scaling*]. The master is
+a coordinator, and is a single point of failure unless a replacement can be
+elected.
+
+The best-known application is database xref:replication.adoc[*replication*]. A
+primary database is the authoritative source of truth for writes, and replicas
+are synchronized with it and take on read traffic, spreading the load.
+
+Because synchronization takes time, the replicas may briefly lag behind, which
+is an instance of xref:eventual-consistency.adoc[*eventual consistency*]. The
+latency inherent in the master's communication with the slaves can be an issue,
+especially in real-time systems.
+
+It differs from xref:peer-to-peer-architecture.adoc[*peer-to-peer*]
+architecture, in which no component has a special role.
