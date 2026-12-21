@@ -1,0 +1,83 @@
+= File permissions
+
+*File permissions* are the access controls that a *Unix* or Unix-like operating
+system attaches to every file and directory. They determine who may read, modify,
+or execute it, and they are the most basic form of
+xref:authorization.adoc[*authorization*] on xref:linux.adoc[*Linux*] and other
+xref:unix.adoc[*Unix*] systems. The model is defined by xref:posix.adoc[*POSIX*].
+
+== The permission model
+
+Each file has an owner and an owning group, and three permissions that can be set
+independently for three classes of user:
+
+* *user* (`u`), the file's owner;
+* *group* (`g`), members of the file's owning group;
+* *other* (`o`), everyone else.
+
+The permissions are *read* (`r`), *write* (`w`), and *execute* (`x`). On a file,
+they allow reading its contents, changing them, and running it as a program. On a
+directory, `r` allows listing its names, `w` allows creating, renaming, and
+deleting entries in it, and `x` allows entering it and accessing the entries
+inside. Note that deleting a file depends on write permission over its
+directory, not over the file itself.
+
+image::file-permissions.svg[opts=inline]
+
+The long listing `ls -l` shows the permissions as ten characters. The first
+identifies the type of entry: `-` for a regular file, `d` for a directory, `l`
+for a symbolic link, and `b`, `c`, `s`, and `p` for block devices, character
+devices, sockets, and named pipes. The next nine are the `rwx` triplets for user,
+group, and other, with `-` for a permission that is not granted.
+
+== Octal notation
+
+Each permission has a numeric value: read is 4, write is 2, and execute is 1.
+The values are summed for each class, giving one octal digit each. So `rwxr-xr-x`
+is 7 (4+2+1), 5 (4+1), 5, and is written `755`. The common modes are:
+
+* `755`: the owner has full access, and everyone else can read and execute. This
+  is typical for programs and directories.
+  
+* `644`: the owner can read and write, and everyone else can only read. This is
+  typical for ordinary files.
+  
+* `600` or `400`: private to the owner, with `400` also read-only. SSH private keys
+  must be `600` or stricter, or SSH will refuse to use them.
+
+The `chmod` command changes permissions, either numerically, as in `chmod 755
+script.sh`, or symbolically, as in `chmod u+x script.sh` or `chmod go-w file`. A
+common reason that a newly written shell script does nothing when invoked is that
+it lacks the execute bit, which `chmod +x` fixes. `chown` changes the owner and
+group.
+
+== Special bits
+
+Three extra mode bits modify how execution and directories work:
+
+* *setuid* makes an executable run with the privileges of its owner rather than
+  the user who launched it. The `passwd` command uses this to update a protected
+  password file. It is a classic target for privilege escalation, so setuid
+  programs owned by root need careful scrutiny.
+  
+* *setgid* does the same for the group. On a directory, it makes new files
+  inherit the directory's group.
+  
+* The *sticky bit*, shown as `t` in the listing, on a directory restricts
+  deletion, so that only a file's owner, the directory's owner, or root can delete
+  or rename the files in it, even if others have write permission. It is set on
+  `/tmp` for this reason.
+
+== Least privilege
+
+Setting permissions well is an application of the
+xref:principle-of-least-privilege.adoc[*principle of least privilege*]: files
+should be writable and executable only by those who need to. More expressive
+rules, such as granting access to several named users, need an
+xref:access-control-list.adoc[*access control list*], which most systems layer on
+top of the basic model. The default permissions given to newly created files are
+controlled by the process's `umask`.
+
+== See also
+
+* xref:role-based-access-control.adoc[*Role-based access control*]
