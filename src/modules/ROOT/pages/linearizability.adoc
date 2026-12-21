@@ -1,0 +1,65 @@
+= Linearizability
+
+:link-herlihy-wing: https://cs.brown.edu/people/mph/HerlihyW90/p463-herlihy.pdf
+
+*Linearizability* is the formal model usually meant by
+xref:strong-consistency.adoc[*strong consistency*]. It was defined by
+{link-herlihy-wing}[Herlihy and Wing in 1990]. It requires that every operation
+on an object appears to take effect atomically at a single instant, somewhere
+between the moment it was invoked and the moment it returned, and that all
+clients agree on the order of those instants.
+
+In practice, this means that a replicated object behaves as if there were only
+one copy of it. If a write completes before a read begins, the read must return
+that write or a later one. Once any client has seen a new value, no client may
+ever again see an older one, even if it is talking to a different replica.
+
+== A recency guarantee on single objects
+
+Linearizability is a guarantee about *recency*, applied to one object at a time.
+This distinguishes it from related ideas.
+
+* *Serializability* is a property of xref:transaction.adoc[*transactions*] that
+  touch several objects. It requires that the outcome be equivalent to some
+  serial order of the transactions, but that order need not match real time.
+  A database that provides both is said to offer *strict serializability*, and
+  that is the behavior most people expect of a single-node database with
+  xref:acid-principles.adoc[*ACID*] transactions.
+
+* *Sequential consistency* requires that all clients see operations in the same
+  order, and that each client's own operations stay in the order it issued
+  them, but it does not tie that order to real time. A read may return an old
+  value for a while, so long as everyone agrees on the sequence.
+
+* xref:causal-consistency.adoc[*Causal consistency*] only orders operations
+  that are causally related, and is weaker still.
+
+== Achieving it
+
+Linearizability needs writes to be coordinated before they are acknowledged. The
+usual approaches are synchronous single-leader xref:replication.adoc[*replication*]
+with reads served by the leader, or a xref:consensus-algorithm.adoc[*consensus algorithm*]
+that gets replicas to agree on a single ordered log. Reading and writing
+overlapping majorities, a xref:quorum.adoc[*quorum*], is not sufficient on
+its own. Concurrent writes, sloppy quorums, and conflict resolution that relies
+on clocks can all still return stale results.
+
+== Cost and use
+
+A linearizable system cannot remain available to every node during a network
+partition, which is the consistency side of the xref:cap-theorem.adoc[*CAP theorem*].
+Even without a partition it needs round trips between nodes, so it pays in
+latency, and more so across regions.
+
+It is worth paying for where a stale answer is a correctness failure, such as
+uniqueness constraints, account balances, xref:leader-election.adoc[*leader election*],
+and xref:distributed-locking.adoc[*distributed locks*]. Elsewhere, weaker models
+are usually a better fit. Linearizability is hard to get right, so
+implementations are commonly checked by recording the histories of real
+operations and testing them against the model, as the Jepsen test suite does.
+
+== References
+
+* Herlihy and Wing (1990).
+  {link-herlihy-wing}[_Linearizability: a correctness condition for concurrent objects_].
+  ACM Transactions on Programming Languages and Systems.
