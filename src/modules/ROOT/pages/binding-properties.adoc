@@ -1,0 +1,27 @@
+= Binding properties
+
+The *binding properties* pattern combines several
+xref:observer-pattern.adoc[*observers*] so that properties of different
+objects are kept synchronized. A property of one object is *bound* to a
+property of another. When the source changes, the change is propagated
+to the target.
+
+Binding may be one-way, from a source to a target, which suits a target that is
+read-only. It is two-way where either property can be changed, and each must
+follow the other. Properties of different types can be bound by converting the
+value as it passes across, and a transformation can be treated as a conversion.
+
+The main hazard is an infinite loop, in which each change triggers the other. It
+is avoided by blocking the signal while a bound property is being updated, by
+comparing the new value with the current one before assigning, or by skipping
+assignments that would change nothing. Watching for changes also uses
+resources.
+
+The idea is familiar from *data binding* in user interfaces, where a field on
+screen is bound to a property of the model. Designs such as
+xref:model-view-viewmodel.adoc[*model-view-viewmodel*] rely on it. In concurrent
+code, care is needed over which thread runs the handlers for a change.
+
+== See also
+
+* xref:model-view-controller.adoc[*Model-view-controller*]
