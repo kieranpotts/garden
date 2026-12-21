@@ -1,0 +1,52 @@
+= Log-structured merge-tree (LSM-tree)
+
+A *log-structured merge-tree* (LSM-tree) is a storage structure that turns
+random writes into sequential ones. It never modifies data on disk in place.
+Instead, writes accumulate in memory and are periodically written out as new
+immutable sorted files, which a background process merges. It trades read cost
+and background work for very high write throughput.
+
+It is one of the two *storage designs* that dominate *database indexes*. The other
+is the *B-tree*, which updates pages in place. The two are compared in
+xref:database-index.adoc[*database indexes*].
+
+== How it works
+
+* A write is first appended to a xref:write-ahead-log.adoc[*write-ahead log*]
+  on disk, so that it survives a crash, and then added to an in-memory sorted
+  structure called the *memtable*.
+
+* When the memtable reaches a size limit, it is flushed to disk as an immutable
+  sorted file, called a *sorted string table* (SSTable), and the log it
+  replaced is discarded.
+
+* A read checks the memtable first, and then the on-disk files from the newest
+  to the oldest, and returns the first match. A xref:bloom-filter.adoc[*Bloom filter*]
+  held for each file lets the engine skip files that cannot contain the key.
+
+* An update is simply a newer entry for the same key, and a delete is a special
+  marker called a *tombstone*. The older versions remain on disk until they are
+  cleaned up.
+
+* *Compaction* is the background process that merges files, keeping only the
+  newest version of each key, dropping entries shadowed by tombstones, and
+  keeping the number of files bounded. Two broad strategies exist. *Size-tiered*
+  compaction merges files of similar size, which favors write throughput.
+  *Leveled* compaction organizes files into levels of growing size with
+  non-overlapping key ranges, which favors reads and uses less space.
+
+== Trade-offs
+
+Writes are sequential and fast, and immutable files
+xref:data-compression.adoc[*compress*] well. The costs are in three
+kinds of amplification: *write amplification*, since each piece of data
+is rewritten several times as it moves through compaction, *read amplification*,
+since a read may check several files, and *space amplification*, since obsolete
+versions persist until compaction removes them. Compaction also competes with
+foreground reads and writes for disk bandwidth, and a store that cannot keep
+up with compaction will see its read performance degrade or its writes throttled.
+
+LSM-trees suit write-heavy workloads and high ingest rates. They underlie
+xref:wide-column-store.adoc[*wide-column stores*] such as Cassandra and HBase,
+many xref:key-value-store.adoc[*key-value stores*] such as RocksDB and LevelDB,
+and write-heavy xref:time-series-database.adoc[*time series databases*].
