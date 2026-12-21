@@ -1,0 +1,34 @@
+= Microkernel architecture
+
+A *microkernel architecture*, also called a *plug-in architecture*, splits a
+system into a small *core* that holds only the minimum functionality, and a set
+of independent components that add the rest. The core provides the means to
+load, connect and run the components, and the components provide features.
+
+The name comes from operating systems. A microkernel keeps only the essentials,
+such as scheduling, memory management and message passing between processes, in
+the privileged kernel. Services such as file systems and device drivers run
+outside it as separate processes. A fault in one of these services need not bring
+down the whole system, and services can be replaced without changing the kernel.
+The cost is the overhead of communication between the parts, which is a
+xref:trade-off.adoc[*trade-off*] against a monolithic kernel.
+
+The same idea has been applied to application software. Browsers, build tools,
+and integrated development environments tend to have a small core and extensions
+supplied as xref:plugin-pattern.adoc[*plugins*], each of which implements a
+contract defined by the core. The result is high
+xref:extensibility.adoc[*extensibility*] and the ability for third parties to
+add features.
+
+Core and plugins are xref:coupling.adoc[*loosely coupled*], and the core can
+stay stable while the features around it change.
+
+The system as a whole can be hard to reason about, and performance depends on
+how the core and plugins communicate. The design resembles a
+xref:modular-monolith.adoc[*modular monolith*] in which the modules
+can be added at run time.
+
+== See also
+
+* xref:monolith.adoc[*Monolith*]
+* xref:software-architecture.adoc[*Software architecture*]
