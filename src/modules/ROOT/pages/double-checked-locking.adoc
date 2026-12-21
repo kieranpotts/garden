@@ -1,0 +1,23 @@
+= Double-checked locking
+
+*Double-checked locking* is a way to cut the cost of locking when initializing a
+shared resource lazily. The code checks whether the resource has been created
+before taking the xref:locking.adoc[*lock*]. If it has, it is used without any
+locking. If it has not, the lock is taken, and the check is made again, because
+another thread could have created the resource while this one waited for the
+lock. Only then is the resource created.
+
+It is most often seen when creating a xref:singleton.adoc[*singleton*] with
+xref:lazy-loading.adoc[*lazy initialization*]. Taking a lock on every access
+would be wasteful, as it is needed only once.
+
+The pattern is notorious for being easy to get wrong. Without the right
+guarantees from the language and the processor, a thread can see the reference
+to the object before it can see the object's fields as fully set. Optimization
+by the compiler or the hardware can reorder the writes. It is correct only where
+the shared variable has the necessary memory-ordering semantics, such as
+`volatile` in Java 5 and later, or atomic operations. Many languages provide
+safer ways to do the same thing, such as initialization on class load, or
+a library type for one-time initialization, and these are generally preferable.
+An xref:atomic-operation.adoc[*atomic operation*] is part of the safe
+implementations.
