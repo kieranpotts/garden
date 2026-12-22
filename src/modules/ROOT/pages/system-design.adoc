@@ -1,18 +1,158 @@
 = System design
 
-// 📝 DRAFT
+*System design* is the process of defining the architecture, *interfaces*, and
+data for a *distributed system*.
 
-System design is the process of defining the architecture, interfaces, and data for a *distributed system*.
+It is closely related to xref:software-design.adoc[*software design*] and is
+widely used as a synonym for xref:software-architecture.adoc[*software architecture*].
 
-It is closely related to xref:software-design.adoc[*software design*] and is widely used as a synonym for xref:software-architecture.adoc[*software architecture*].
+The key distinction between these terms is that system design is concerned with
+how you assemble services, while software design is concerned with how you
+assemble lines of code within a single codebase. Software architecture
+sits above both.
 
-The key distinction between these terms is that system design is concerned with how you assemble services, while software design is concerned with how you assemble lines of code within a single codebase. Software architecture sits above both.
+== The design process
+
+System design is usually worked through in stages, which are revisited as
+understanding improves.
+
+1.  Gather the functional and non-functional requirements.
+    See xref:requirements-engineering.adoc[*requirements engineering*].
+
+2.  Sketch the major components and how they interact, in a
+    xref:high-level-design.adoc[*high-level design*].
+
+3.  Detail each component's interfaces, data structures, and algorithms,
+    in a xref:low-level-design.adoc[*low-level design*].
+
+4.  Implement, test, and deploy.
+
+5.  Operate and maintain the system, as its load and requirements change.
+
+The guiding advice is to start simple and iterate. Add complexity, such as
+caching, sharding, or more services, only when measurements or requirements
+show it's needed. See xref:do-the-simplest-thing.adoc[*do the simplest thing*].
+
+== Key design considerations
+
+The central concerns that a design has to balance are listed below. They're
+largely xref:quality-attribute.adoc[*quality attributes*], and improving one
+often costs another. See xref:trade-off.adoc[*trade-offs*].
+
+* *Scalability.* The ability to handle growing traffic and data. The techniques
+  are xref:horizontal-scaling.adoc[*horizontal scaling*] (adding machines) and
+  xref:vertical-scaling.adoc[*vertical scaling*] (adding resources to existing
+  machines), making components xref:stateless.adoc[*stateless*],
+  xref:caching.adoc[*caching*], and
+  xref:load-balancing.adoc[*load balancing*].
+
+* *Reliability.* The ability to keep working correctly when parts fail. The
+  techniques are xref:redundancy.adoc[*redundancy*],
+  xref:fault-tolerance.adoc[*fault tolerance*], and
+  xref:monitoring.adoc[*monitoring*].
+
+* *Performance.* Minimizing xref:latency.adoc[*latency*], maximizing
+  xref:throughput.adoc[*throughput*], and using resources efficiently,
+  through efficient algorithms, caching, and
+  xref:asynchronous-processing.adoc[*asynchronous processing*].
+
+* *Security.* Protecting the system and its data from unauthorized access
+  and attack, through xref:authentication.adoc[*authentication*],
+  xref:authorization.adoc[*authorization*], xref:encryption.adoc[*encryption*],
+  and xref:input-validation.adoc[*input validation*].
+
+* *Maintainability.* How easily the system can be understood, changed,
+  and operated over its lifetime.
+
+== Building blocks
+
+The following components are the usual vocabulary of a system design,
+grouped by concern.
+
+* *Networking.*
+  xref:dns.adoc[*DNS*],
+  xref:load-balancer.adoc[*load balancers*],
+  xref:content-delivery-network.adoc[*content delivery networks*],
+  xref:proxy-server.adoc[*forward proxies*] and
+  xref:reverse-proxy.adoc[*reverse proxies*],
+  xref:virtual-private-network.adoc[*virtual private networks*],
+  xref:firewall.adoc[*firewalls*], and
+  xref:gateway.adoc[*gateways*].
+  Network address translation (*NAT*) maps
+  private addresses to public ones,
+  and routers direct traffic between networks.
+
+* *Storage.*
+  xref:relational-database.adoc[*Relational*] and
+  xref:nosql-database.adoc[*NoSQL*] databases,
+  including xref:document-oriented-database.adoc[*document stores*],
+  xref:wide-column-store.adoc[*wide-column stores*], and
+  xref:graph-database.adoc[*graph databases*], plus
+  xref:object-storage.adoc[*object storage*],
+  xref:block-storage.adoc[*block storage*],
+  xref:file-storage.adoc[*file storage*], and
+  xref:distributed-file-system.adoc[*distributed file systems*].
+  Caches such as xref:redis.adoc[*Redis*] sit in front of these.
+
+* *Compute.*
+  Servers, including virtual machines,
+  xref:container.adoc[*containers*] managed by
+  xref:container-orchestration.adoc[*orchestrators*] such as
+  xref:kubernetes.adoc[*Kubernetes*], and
+  xref:serverless-computing.adoc[*serverless*] platforms offering
+  xref:function-as-a-service.adoc[*function-as-a-service*] and
+  xref:platform-as-a-service.adoc[*platform-as-a-service*].
+
+* *Communication.*
+  xref:http-api.adoc[*APIs*] built using
+  xref:rest.adoc[*REST*],
+  xref:graphql.adoc[*GraphQL*],
+  xref:soap.adoc[*SOAP*], or
+  xref:grpc.adoc[*gRPC*],
+  xref:websockets.adoc[*WebSockets*] for real-time duplex communication,
+  xref:message-queue.adoc[*message queues*],
+  xref:remote-procedure-call.adoc[*remote procedure calls*],
+  the xref:publish-subscribe-pattern.adoc[*publish-subscribe*] pattern,
+  and the xref:service-mesh.adoc[*service mesh*].
+
+* *Architectural patterns.*
+  xref:microservices.adoc[*Microservices*],
+  xref:monolith.adoc[*monoliths*],
+  xref:event-driven-architecture.adoc[*event-driven architecture*],
+  xref:cqrs.adoc[*CQRS*], and
+  xref:domain-driven-design.adoc[*domain-driven design*].
+
+* *Scalability and reliability.*
+  xref:replication.adoc[*Replication*],
+  xref:sharding.adoc[*sharding*],
+  xref:graceful-degradation.adoc[*graceful degradation*], the
+  xref:circuit-breaker.adoc[*circuit breaker*], and
+  xref:disaster-recovery.adoc[*disaster recovery*].
+
+* *Security.*
+  xref:multi-factor-authentication.adoc[*Multi-factor authentication*],
+  xref:single-sign-on.adoc[*single sign-on*],
+  xref:role-based-access-control.adoc[*role-based access control*],
+  and protocols such as xref:transport-layer-security.adoc[*TLS*] and
+  xref:ssh.adoc[*SSH*].
+  A *web application firewall* (WAF) filters malicious web requests,
+  and an *intrusion detection system* (IDS) identifies suspicious activity.
+
+* *Observability.*
+  xref:logging.adoc[*Logging*],
+  xref:metrics.adoc[*metrics*],
+  distributed xref:tracing.adoc[*tracing*],
+  and xref:application-performance-management.adoc[*application performance management*],
+  which together make up xref:observability.adoc[*observability*].
+
+* *Delivery.*
+  xref:infrastructure-as-code.adoc[*Infrastructure as code*] tools such as Terraform and CloudFormation.
 
 == See also
 
 * xref:bottom-up-design.adoc[*Bottom-up design*]
+* xref:capacity-estimation.adoc[*Capacity estimation*]
 * xref:design-pattern.adoc[*Design patterns*]
 * xref:distributed-system.adoc[*Distributed system*]
 * xref:scalability.adoc[*Scalability*]
 * xref:top-down-design.adoc[*Top-down design*]
-
