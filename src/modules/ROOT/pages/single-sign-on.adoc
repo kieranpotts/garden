@@ -1,0 +1,90 @@
+= Single sign-on (SSO)
+
+*Single sign-on (SSO)* is an xref:authentication.adoc[*authentication*]
+arrangement in which a user logs in once, with a central service, and is then
+granted access to many separate applications, without having to log in to each
+one. For example, an employee who signs in with their Google Workspace account
+can then open Slack and other workplace tools, which accept that sign-in instead
+of asking for a separate username and password.
+
+SSO relies on *federation*. An application agrees to trust the identity claims
+made by an external identity provider, which is usually run by the user's
+organization.
+
+== Roles
+
+* The *identity provider* (IdP) authenticates users and vouches for their
+  identity. Examples include Google Workspace, Microsoft Entra ID, and Okta.
+
+* The *service provider* (SP), also called the relying party, is the
+  application that the user wants to use. It never sees the user's credentials.
+  It trusts the IdP's assertion.
+
+== How it works
+
+The most common flow starts at the service provider.
+
+image::single-sign-on.svg[opts=inline]
+
+1.  The user tries to access the service provider, for example by choosing
+    "Sign in with Google" on Slack.
+
+2.  The service provider doesn't recognize the user, and redirects the browser
+    to the identity provider, with a request for authentication.
+
+3.  The identity provider authenticates the user, by asking for their
+    credentials — unless the user already has a session with the IdP from an
+    earlier login, in which case this step may be skipped. That's what makes the
+    sign-in "single". The IdP may also require
+    xref:multi-factor-authentication.adoc[*multi-factor authentication*].
+
+4.  The identity provider issues a digitally signed assertion, or *token*,
+    stating who the user is and, optionally, attributes such as their email
+    address and groups.
+
+5.  The browser delivers the assertion to the service provider.
+
+6.  The service provider verifies the signature, using the IdP's public key
+    which it obtained when the two were configured to trust each other, and
+    checks that the assertion is valid and meant for it. It then creates its
+    own session for the user, and grants access, applying its own
+    xref:authorization.adoc[*authorization*] rules, such as
+    xref:role-based-access-control.adoc[*role-based access control*], using the
+    attributes in the assertion.
+
+== Protocols
+
+* *SAML 2.0* (Security Assertion Markup Language) exchanges XML assertions, and
+  is common in enterprise and older SaaS applications.
+
+* *OpenID Connect (OIDC)* is an identity layer built on top of OAuth 2.0. It
+  conveys identity in an ID token, which is a xref:jwt.adoc[*JWT*], and is
+  common in newer web and mobile applications. OAuth 2.0 on its own is a
+  framework for delegated authorization, and doesn't say how to authenticate
+  a user, so OIDC adds that.
+
+* Older, mostly on-premises environments use *Kerberos*, often via Active
+  Directory.
+
+SSO covers signing in only. Creating and removing user accounts in each
+application is handled separately, commonly by SCIM (System for Cross-domain
+Identity Management), which lets the IdP provision and deprovision accounts
+automatically.
+
+== Benefits and risks
+
+For users, there are fewer passwords to remember and fewer logins. For
+organizations, authentication policy, such as password rules and multi-factor
+authentication, is enforced in one place, and access can be revoked for all
+applications at once when someone leaves, and audit logs of sign-ins are
+centralized.
+
+The trade-off is concentration of risk. The identity provider becomes a
+xref:single-point-of-failure.adoc[*single point of failure*]. If it's service
+is down, nobody can sign in to anything. And it's a high-value target, because
+compromising one account opens every connected application.
+
+Mitigations include strong multi-factor authentication, short session lifetimes,
+device trust policies, and monitoring of sign-in activity. Logging out is also
+harder than logging in, since ending the IdP session doesn't automatically end
+the sessions that service providers have already created.
