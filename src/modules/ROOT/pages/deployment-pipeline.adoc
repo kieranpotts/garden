@@ -3,48 +3,47 @@
 :link-minimum-cd: https://minimumcd.org/
 
 A *deployment pipeline*, also known as an *application pipeline*, is a sequence
-of tools and programs that automate everything around the deployment of new
-versions of a service or application to various environments, including
-production. It forms the automation backbone of xref:ci-cd.adoc[*CI/CD*].
+of tools and programs that automate the deployment of new versions of a service
+or application to various environments, including production. It forms the
+automation backbone of xref:ci-cd.adoc[*CI/CD*].
 
-The purpose of the deployment pipeline is to hide a lot of the complexity
-associated with releasing updates, such as database migrations, running tests
-(eg. xref:smoke-testing.adoc[*smoke tests*] as a build verification gate),
-creating and destroying containers, updating load balancers, etc.
+A pipeline is typically defined as code and run by a tool such as Jenkins.
+It hides much of the complexity of releasing updates by automating tasks such
+as migrating databases, running xref:smoke-testing.adoc[*smoke tests*] to
+verify a build, creating and destroying containers, and updating load balancers.
 
-The xref:deployment-strategy.adoc[*deployment strategy*] chosen determines
-how updates are rolled out — for example a
-xref:rolling-deployment.adoc[*rolling deployment*] that
-replaces instances incrementally behind a load balancer.
+The pipeline breaks the path from commit to production into stages. Each stage
+provides feedback before the change moves on. If a stage fails, the pipeline
+stops and notifies the developer.
 
-A pipeline breaks the path from commit to production into stages, each of
-which gives feedback before the change moves on to the next. The first stage
-compiles the code and packages it into an artifact, which is built once and
-then promoted, unchanged, through each later stage. Stages that follow run
-automated tests of increasing cost, and then perhaps performance tests,
-security scans, and usability checks, before deploying to a staging
-environment and finally to production. If any stage fails, the change
-goes no further and the developer is notified.
+The first stage compiles the code and packages it into an artifact. The
+pipeline builds the artifact once and promotes it unchanged through each
+subsequent stage. Later stages run increasingly costly automated tests and
+may also include performance tests, security scans, and usability checks.
+The pipeline then deploys the artifact to staging and finally to production.
 
 image::deployment-pipeline.svg[opts=inline]
 
 The pipeline deploys the application's configuration alongside the artifact.
-For example, staging and production might use different database addresses.
-The pipeline supplies the appropriate address for each environment while
-deploying the same unmodified binary to both. Recording the configuration
-version alongside the build number makes it possible to identify exactly
-what ran in each environment.
+For example, it might deploy the same binary to staging and production but
+supply a different database address for each. Recording the configuration
+version alongside the build number identifies exactly what ran in each
+environment.
 
-A pipeline is typically defined as code and run by a tool such as Jenkins.
+The xref:deployment-strategy.adoc[*deployment strategy*] determines how
+updates are rolled out. For example, a
+xref:rolling-deployment.adoc[*rolling deployment*] replaces instances
+incrementally behind a load balancer.
 
-A delivery pipeline speeds up xref:continuous-delivery.adoc[*continuous delivery*]
-and reduces the risk of human error. It is also what makes
-xref:continuous-deployment.adoc[*continuous deployment*] practical,
-releasing every passing change to production automatically.
+A deployment pipeline speeds up
+xref:continuous-delivery.adoc[*continuous delivery*]
+and reduces the risk of human error. It also makes
+xref:continuous-deployment.adoc[*continuous deployment*]
+practical by automatically releasing each change to
+production once it passes all checks.
 
-Other advantages include reduced overheads for the business, because
-operations staff don't need to work in shifts outside of normal office
-hours to provide support for complex releases.
+Automation also reduces overheads because operations staff no longer need
+to work shifts outside normal office hours to support complex releases.
 
 == See also
 
