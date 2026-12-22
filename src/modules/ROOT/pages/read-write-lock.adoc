@@ -1,0 +1,26 @@
+= Read-write lock
+
+A *read-write lock* is a xref:locking.adoc[*lock*] that can be held in one of
+two modes. Any number of threads may hold it for *reading* at the same time, but
+a thread that holds it for *writing* has it exclusively, with no readers and no
+other writers.
+
+Reading shared data does not change it, so readers cannot interfere
+with one another. Allowing them to proceed together gives more
+xref:parallelism.adoc[*parallelism*] than a plain lock, which would
+force them to queue. The gain is greatest when reads far outnumber
+writes and each read takes some time.
+
+There are policies to settle when readers and writers are both waiting. If
+readers are always favored, a steady stream of them can starve a writer. If
+writers are favored, readers may wait for long.
+
+Some implementations let a reader upgrade to a writer, which is a common cause
+of xref:deadlock.adoc[*deadlock*]. The bookkeeping makes the lock slower than a
+plain one, so it does not pay off for brief critical sections or for mostly
+write workloads.
+
+== See also
+
+* xref:monitor-object.adoc[*Monitor object*]
+* xref:thread-safety.adoc[*Thread safety*]
