@@ -1,0 +1,22 @@
+= Thread-specific storage
+
+*Thread-specific storage*, also called *thread-local storage*, gives each
+xref:thread.adoc[*thread*] its own private copy of a variable, though the code
+refers to it by one name, as if it were global. A thread reads and writes only
+its own copy.
+
+Because the copies are not shared, there is nothing to protect with
+xref:locking.adoc[*locks*], and code that uses them is
+xref:thread-safety.adoc[*thread-safe*] without any synchronization.
+
+It is a way to make code that was written for a single thread work in several,
+as with the error number of the C library, and it is used to hold the context
+of the request that a thread is handling, such as the current user or a trace
+identifier.
+
+Pitfalls are that it is a form of hidden global state, which makes code harder
+to follow and test. It also fits poorly with the xref:event-loop.adoc[*event loop*]
+and with tasks that move between threads, where the data does not follow the
+task. Languages with that style of work offer a related idea, such as
+context objects that travel with the task. A *thread pool* must clear the storage
+between tasks, or one task can see what another left behind.
