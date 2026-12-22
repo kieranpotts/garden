@@ -5,63 +5,38 @@
 :link-proxmox:    https://www.proxmox.com/
 :link-hyper-v:    https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/hyper-v-overview
 
-In computing, virtualization – sometimes abbreviated *v12n* – refers to a
-collection of software technologies that allows multiple applications to run
-on a single physical machine with such a high degree of isolation from one
-another that they might as well be running on separate physical machines.
+Virtualization – sometimes abbreviated *v12n* – lets multiple workloads
+share a physical machine while running in isolation from one another.
 
-The earliest forms of virtualization existed in research computing systems in
-the late 1960s. Virtualization first appeared commercially in the IBM System/370
-in 1972. Virtualization lost some attention by the late 1970s as *microcomputers*
-became commoditized and innovation moved away from *mainframes* and toward
-*distributed computing*. Interest in virtualization returned with the rise of
-xref:cloud-computing.adoc[*cloud computing*] data centres, solving requirements
-for more efficient use of xref:hardware.adoc[*hardware*] resources, and for fast
-and highly scalable deployments of applications.
+The earliest forms of virtualization appeared in research systems in the
+late 1960s. IBM introduced commercial virtualization on the System/370 in
+1972. Interest waned as *microcomputers* became cheaper and attention
+shifted from *mainframes* to *distributed computing*.
 
-The problem virtualization solves is that physical servers are time-consuming
-and expensive to provision and maintain, and they are difficult to scale. They
-are also inefficient to run. A server has to be sized with spare capacity to
-absorb spikes in demand, so only a fraction of its capacity is normally in use
-– while it draws power all the same. Virtualization lets many workloads share
-one physical machine, so that more of its capacity does useful work.
+The rise of xref:cloud-computing.adoc[*cloud computing*] renewed interest
+in virtualization. Physical servers are slow and expensive to provision.
+A server sized for peak demand draws power even when much of its
+xref:hardware.adoc[*hardware*] sits idle. Sharing a server among workloads
+makes better use of that spare capacity.
 
-Virtualization depends on a technology called a xref:hypervisor.adoc[*hypervisor*].
-A hypervisor manages the access of multiple operating systems to the same
-physical hardware. Each operating system runs in its own
-xref:virtual-machine.adoc[*virtual machine*], supplied by the hypervisor,
-and is unaware of neighboring operating systems running on the same hardware.
+== Hardware virtualization
+
+A xref:hypervisor.adoc[*hypervisor*] gives each
+xref:virtual-machine.adoc[*virtual machine*] (VM) a share of the host's
+CPU, memory, and storage. Each VM runs its own operating system.
 
 image::virtualized-infrastructure.svg[opts=inline]
 
-The hypervisor abstracts the hardware and hands each VM a share of virtual
-compute resources – CPU, memory, and storage. A VM bundles an application with
-the operating system and libraries it depends on, which makes the application
-more portable between hosts, and lets one host use more of its resources. The
-trade-off is that every VM carries a complete guest operating system, so a
-host running many VMs duplicates a lot of operating-system overhead. Removing
-that duplication is the motivation for containerization.
+Products such as {link-vmware}[VMware] Workstation and
+{link-virtualbox}[VirtualBox] run as applications on a host operating
+system. Platforms such as {link-proxmox}[Proxmox] and
+{link-hyper-v}[Hyper-V] use native hypervisors.
 
-Virtualization may be implemented using applications like {link-vmware}[VMWare]
-and {link-virtualbox}[VirtualBox], which run in a standard OS like any other
-regular application. Alternatively, virtualization may be implemented at the
-hardware level, using features built-in to modern CPUs. Hypervisors that utilize
-native virtualization include {link-proxmox}[Proxmox] and {link-hyper-v}[Hyper-V].
+A VM bundles an application with its libraries and operating system,
+making it easier to move between hosts. The trade-off is the overhead
+of running a complete guest operating system for each VM.
 
-Application code running in a virtual machine provided by a native hypervisor
-runs at the native speed of the real CPU. Code running in a native hypervisor
-will typically run within 2% of the speed it would without the virtualization
-layer.
+== Operating-system virtualization
 
-Containers offer even more impressive performance.
-xref:containerization.adoc[*Containerization*] is a lightweight
-form of virtualization that relies on features of the host operating system
-to create an equivalent degree of isolation between running processes.
-Containerization can be thought of as a third type of virtualization, one
-that is implemented at the operating system level and in which the kernel
-of the host OS is shared by the guest OSes. However, because the two
-technologies are quite distinct, containerization and virtualization are
-more commonly discussed as separate concepts.
-
- See xref:containerization.adoc[*containerization*] for more discussion
- on the differences between the two.
+xref:containerization.adoc[*Containerization*] reduces that overhead by
+using the host operating system's kernel to isolate groups of processes.
