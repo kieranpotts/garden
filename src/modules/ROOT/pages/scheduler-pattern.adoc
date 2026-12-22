@@ -1,0 +1,25 @@
+= Scheduler pattern
+
+The *scheduler pattern* separates the policy for deciding *when* and
+*in what order* waiting work is run from the work itself. A *scheduler* object holds the
+queue of waiting tasks, picks the next, and gives it a resource, such as a
+thread or a processor, to run on.
+
+Because the policy is held in one place, it can be changed without changing the
+tasks. Common policies include *first in, first out*, by priority, round robin
+(in which each task takes a turn for a time slice), and earliest deadline first.
+
+A xref:priority-queue.adoc[*priority queue*] is often used to hold the waiting
+tasks.
+
+The pattern also lets the use of a resource be controlled, so that two tasks do
+not use it at once. It is the same idea as the scheduler in an operating system,
+and in the runtimes of languages that have lightweight threads.
+
+At the level of a system it shows up in the xref:task-queue.adoc[*task queue*]
+and the xref:container-orchestration.adoc[*container orchestrator*]. The
+xref:active-object.adoc[*active object*] uses one, and so does a
+xref:thread-pool-pattern.adoc[*thread pool*].
+
+The pattern is an application of the xref:strategy-pattern.adoc[*strategy pattern*],
+in which the policy is swappable.
