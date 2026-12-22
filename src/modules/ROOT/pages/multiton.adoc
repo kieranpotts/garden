@@ -1,0 +1,21 @@
+= Multiton
+
+The *multiton* *pattern* generalizes the xref:singleton.adoc[*singleton*]. Where
+a singleton allows exactly one instance of a class, a multiton keeps a
+xref:map.adoc[*map*] of named instances, and creates each one the first time its
+key is requested. Later requests for the same key return the same instance.
+
+It is used where there is a fixed or bounded set of shared objects, each
+identified by a key. Examples are one connection per database, or one logger per
+subsystem.
+
+It is not one of the patterns in _Design Patterns_ by the Gang of Four, though
+that book describes a registry of singletons, which is much the same thing.
+Unlike a plain shared map, a multiton does not let clients add mappings
+themselves, as it alone creates the instances.
+
+It shares the weaknesses of the singleton. The instances are in effect global
+state, which hides dependencies and makes testing harder. And where threads
+are involved the creation of an instance must be made safe. Passing the
+instances in with xref:dependency-injection.adoc[*dependency injection*], or
+creating them lazily in a xref:factory.adoc[*factory*], is often better.
