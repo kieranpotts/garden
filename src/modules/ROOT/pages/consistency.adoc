@@ -31,7 +31,7 @@ Supporting techniques include xref:chaos-engineering.adoc[*chaos engineering*] (
 
 A *consistency model* is a contract between a data store and its clients about which values a read may return. The models form a spectrum. Stronger ones are easier to program against but cost more in latency and availability, and weaker ones are cheaper and faster but push complexity onto the application.
 
-* xref:strong-consistency.adoc[*Strong consistency*] (linearizability) makes a replicated store behave as if it held a single copy. Every read sees the latest completed write, at the price of coordination on every write and reduced availability during network partitions.
+* xref:strong-consistency.adoc[*Strong consistency*] (xref:linearizability.adoc[*linearizability*]) makes a replicated store behave as if it held a single copy. Every read sees the latest completed write, at the price of coordination on every write and reduced availability during network partitions.
 
 * xref:causal-consistency.adoc[*Causal consistency*] guarantees that causally related operations are seen in the same order everywhere, while unrelated operations may be seen in any order. It rules out the most confusing anomalies, such as a reply appearing without the message it answers, and can still be offered during a partition.
 

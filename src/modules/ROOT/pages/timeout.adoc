@@ -14,7 +14,7 @@ A timeout that is too long fails to protect the caller. One that is too short pr
 
 Distinct timeouts are commonly set for distinct phases of a call. A _connection timeout_ bounds the time to establish a connection, and a _read timeout_ bounds the time spent waiting for a response once connected. In a chain of calls, a _deadline_ passed down from the original caller lets every downstream service know how much time is left, so that none of them keep working on a request whose caller has already given up.
 
-A timeout tells the caller only that it stopped waiting, not whether the operation succeeded. The operation may still complete on the other side. Any retry after a timeout must therefore be safe to repeat – see xref:idempotent.adoc[*idempotent*] operations.
+A timeout tells the caller only that it stopped waiting, not whether the operation succeeded. The operation may still complete on the other side. Any retry after a timeout must therefore be safe to repeat – see xref:idempotent.adoc[*idempotent*] operations. Timeouts exist because the network is not reliable, the first of the xref:fallacies-of-distributed-computing.adoc[*fallacies of distributed computing*].
 
 == Role in resilience
 

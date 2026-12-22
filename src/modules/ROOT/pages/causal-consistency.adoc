@@ -24,7 +24,7 @@ Concurrent operations, such as two unrelated users posting new comments at the s
 
 == Implementation
 
-Systems cannot rely on wall-clock timestamps to implement causal ordering, since clocks on different nodes drift and cannot establish the real order of events. They must instead use logical metadata. There are a few options. One option is dependency tracking, in which each write captures the identifiers of the preceding writes that it depends on.
+Systems cannot rely on wall-clock timestamps to implement causal ordering, since clocks on different nodes drift and cannot establish the real order of events. They must instead use logical metadata, such as xref:logical-clock.adoc[*logical clocks*]. There are a few options. One option is dependency tracking, in which each write captures the identifiers of the preceding writes that it depends on.
 
 When concurrent writes to the same item are detected, the system must resolve the conflict. This may be done using a last-writer-wins policy, or by using a xref:crdt.adoc[*CRDT*].
 

@@ -21,7 +21,7 @@ Memory is volatile. It loses its contents on power loss or process crash. This i
 Most systems address this with one or more of the following.
 
 * *Snapshotting.* Periodic point-in-time copies of the dataset are written to disk. Recovery loads the most recent snapshot, losing every write since.
-* *Write-ahead logging.* Every write is appended to an on-disk log before being acknowledged, so the log can be replayed on restart. How often the log is flushed tunes the durability/performance trade-off.
+* *Write-ahead logging.* Every write is appended to an on-disk xref:write-ahead-log.adoc[*log*] before being acknowledged, so the log can be replayed on restart. How often the log is flushed tunes the durability/performance trade-off.
 * *xref:replication.adoc[Replication].* Writes are shipped to one or more replicas, so the failure of one node does not lose the dataset. Replication protects against node loss but not, on its own, against a simultaneous power failure that takes down every replica.
 
 These mechanisms narrow the durability gap but do not close it entirely. Each adds work to the write path, eroding some of the latency advantage that motivated using memory in the first place.
@@ -30,7 +30,7 @@ These mechanisms narrow the durability gap but do not close it entirely. Each ad
 
 RAM is far more expensive per gigabyte than disk or SSD, and a dataset must fit in the available memory. This caps the size of dataset an in-memory database can hold economically, and it is the main reason in-memory storage is reserved for working sets that justify the cost.
 
-Techniques to stretch the cap include configurable eviction (dropping the least recently or least frequently used entries), tiering that keeps hot data in memory and cold data on disk, and sharding the dataset across a cluster of nodes. Each moves the ceiling upward at the price of more complexity.
+Techniques to stretch the cap include configurable xref:cache-eviction-policy.adoc[*eviction*] (dropping the least recently or least frequently used entries), tiering that keeps hot data in memory and cold data on disk, and sharding the dataset across a cluster of nodes. Each moves the ceiling upward at the price of more complexity.
 
 == In-memory databases versus caches
 

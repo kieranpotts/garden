@@ -18,7 +18,7 @@ Redis also stores data efficiently: small values are packed into compact memory 
 
 The trade-offs of in-memory storage are capacity and xref:durability.adoc[*durability*]. Dataset size is bounded by available RAM, and RAM is volatile – it loses data on process restart or crash. Redis addresses both:
 
-* *Eviction policies*: When memory is full, Redis can evict keys using configurable policies (Least Recently Used, Least Frequently Used, random, or TTL-based). Datasets can also be spread across a Redis Cluster.
+* *Eviction policies*: When memory is full, Redis can evict keys using configurable xref:cache-eviction-policy.adoc[*eviction policies*] (Least Recently Used, Least Frequently Used, random, or TTL-based). Datasets can also be spread across a Redis Cluster.
 * *Persistence*: Two optional mechanisms allow data to be written to disk without blocking the main thread. *RDB (Redis Database Snapshot)* takes point-in-time snapshots in a forked child process – good for backups or systems tolerant of some data loss. *AOF (Append-Only File)* logs every write operation to disk with configurable `fsync` behaviour (every write, every second, or never), offering a finer durability/performance trade-off.
 
 === 2. Single-threaded event loop

@@ -34,7 +34,7 @@ A distributed cache is itself a distributed system, and inherits its hazards.
 
 * *Network failures.* A cache node may be slow or unreachable, turning a fast cache read into a timeout. Clients must degrade gracefully, typically by falling back to the source-of-truth.
 
-* *Thundering herd and cold starts.* When many keys expire together or the cache starts empty, a surge of misses can overload the backing store. These failure modes and their mitigations are described in xref:caching.adoc[*caching*].
+* *Thundering herd and cold starts.* When many keys expire together or the cache starts empty, a surge of misses can overload the backing store. The first of these failure modes is described in xref:cache-stampede.adoc[*cache stampede*], and both are covered in xref:caching.adoc[*caching*].
 
 == Implementations
 

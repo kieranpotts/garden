@@ -30,7 +30,7 @@ Lazy loading appears across the stack, always expressing the same idea: defer th
 Lazy loading is not free. The cost of loading is not eliminated, only moved.
 
 * *First-access latency.* The consumer that triggers the load pays its full cost, producing a stall where an eager system would already have the data ready. Prefetching or background warming can smooth this out.
-* *Concurrency hazards.* If several callers request an unloaded resource at once, they may each trigger the load, racing to do duplicate work. The thundering-herd variant of this affects cache-aside populations. Guards such as locking or single-flight deduplication are needed in concurrent settings.
+* *Concurrency hazards.* If several callers request an unloaded resource at once, they may each trigger the load, racing to do duplicate work. The thundering-herd variant of this, a xref:cache-stampede.adoc[*cache stampede*], affects cache-aside populations. Guards such as locking or single-flight deduplication are needed in concurrent settings.
 * *Hidden cost and debuggability.* Because work is deferred and triggered by access, performance problems and unexpected side effects can surface far from the code that set them up, making failures harder to trace.
 * *Added complexity.* Every consumer must tolerate the not-yet-loaded state, and the loading trigger has to be wired in correctly.
 

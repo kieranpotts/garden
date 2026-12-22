@@ -77,7 +77,7 @@ Common status codes returned by the server in response to a client request inclu
 
 == The HTTP request/response cycle
 
-When a browser (or any HTTP client) makes a request to, say, `https://example.com/page`, the following sequence occurs:
+When a xref:web-browser.adoc[*browser*] (or any HTTP client) makes a request to, say, `https://example.com/page`, the following sequence occurs:
 
 === 1. DNS resolution
 
@@ -120,7 +120,7 @@ The server receives the request, processes it (routing it through application lo
 
 * *HTTP/1.1*: Connections are kept alive by default (`Connection: keep-alive`), allowing multiple requests to reuse the same TCP connection and avoid repeated handshakes. However, each request must complete before the next can begin (*head-of-line blocking*).
 * *HTTP/2*: Multiplexes multiple requests over a single connection simultaneously, eliminating head-of-line blocking at the HTTP layer.
-* *HTTP/3*: Uses QUIC (UDP-based) instead of TCP, which eliminates head-of-line blocking at the transport layer and reduces connection establishment overhead.
+* *HTTP/3*: Uses xref:quic.adoc[*QUIC*] (UDP-based) instead of TCP, which eliminates head-of-line blocking at the transport layer and reduces connection establishment overhead.
 
 The connection is eventually closed either by the client or server sending a `Connection: close` header or after an idle timeout.
 

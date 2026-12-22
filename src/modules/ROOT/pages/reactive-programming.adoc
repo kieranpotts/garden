@@ -27,7 +27,7 @@ A reactive program is built from *observables* – sources that emit a sequence 
 
 Observables are transformed and combined by *operators*, which form a declarative pipeline. Most operators are borrowed directly from functional programming: `map` transforms each value, `filter` keeps values that satisfy a predicate, `flatMap` flattens nested streams, and `scan` produces a running accumulation. Time-oriented operators such as `debounce`, `throttle`, and `buffer` shape the temporal behaviour of the stream. The behaviour of these operators is conventionally illustrated with *marble diagrams*, in which each input and output stream is drawn as a horizontal line of values flowing left to right.
 
-A fast producer can easily overwhelm a slow consumer in an asynchronous stream. *Backpressure* is the mechanism that lets a subscriber signal to its publisher how many more items it is ready to receive, so the publisher can hold off emitting – or apply a strategy such as dropping, buffering, or failing – rather than piling up unbounded work in memory. Backpressure is the central concern of the Reactive Streams specification (below) and is the main reason it exists.
+A fast producer can easily overwhelm a slow consumer in an asynchronous stream. xref:backpressure.adoc[*Backpressure*] is the mechanism that lets a subscriber signal to its publisher how many more items it is ready to receive, so the publisher can hold off emitting – or apply a strategy such as dropping, buffering, or failing – rather than piling up unbounded work in memory. Backpressure is the central concern of the Reactive Streams specification (below) and is the main reason it exists.
 
 == The Reactive Manifesto
 

@@ -4,7 +4,7 @@
 
 The *object pool* is a creational xref:design-pattern.adoc[*design pattern*] that keeps a set of initialized objects ready for reuse, instead of creating and destroying them on demand. A client borrows an object from the pool, uses it, and returns it.
 
-Pooling pays off when objects are expensive to create or release and are needed briefly but often. *Connection pools* for databases and *thread pools* are the most common examples, since both avoid repeating costly setup, and also cap how much of a scarce resource can be in use at once.
+Pooling pays off when objects are expensive to create or release and are needed briefly but often. xref:connection-pooling.adoc[*Connection pools*] for databases and *thread pools* are the most common examples, since both avoid repeating costly setup, and also cap how much of a scarce resource can be in use at once.
 
 A pool has to decide how many objects to keep, and what to do when all are on loan: make the caller wait, create more, or reject the request. It must also reset objects before lending them again, and discard any that have become invalid, such as a connection dropped by the server.
 
