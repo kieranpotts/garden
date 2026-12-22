@@ -1,0 +1,34 @@
+= Specification pattern
+
+:link-fowler-evans: https://martinfowler.com/apsupp/spec.pdf
+
+The *specification pattern* turns a business rule into an object. A
+specification answers one question about a candidate object, typically
+`isSatisfiedBy(candidate)`, and returns true or false.
+
+The value comes from combining specifications. Because each is an object, they
+can be joined with `and`, `or`, and `not` to build up complex rules from small,
+named, reusable ones. This is an application of the
+xref:composite.adoc[*composite pattern*].
+
+Specifications are used for validation, such as checking that an order can be
+shipped, for selection, such as picking the customers who qualify for a
+discount, and for building to order, such as stating what a new object must
+satisfy.
+
+Keeping each rule in one place stops it from being scattered across queries
+and conditionals.
+
+The pattern is a part of xref:domain-driven-design.adoc[*domain-driven design*],
+where the rules belong in the xref:domain-model.adoc[*domain model*]. A
+specification may also be translated into a database query, for the sake of
+efficiency.
+
+It should not be confused with a *requirements specification*, such as in
+xref:specification-by-example.adoc[*specification by example*]. The
+specification pattern is a code-level *design pattern*.
+
+== References
+
+* Evans and Fowler.
+  {link-fowler-evans}[_Specifications_] (PDF).
