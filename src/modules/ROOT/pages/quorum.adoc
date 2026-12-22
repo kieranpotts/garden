@@ -1,0 +1,51 @@
+= Quorum
+
+A *quorum* is the minimum number of nodes in a
+xref:distributed-system.adoc[*distributed system*] that must take part
+in an operation, such as a write, a read, or an election, before the
+operation counts as valid.
+
+Requiring a quorum lets a cluster keep working when some nodes are down or
+unreachable, while preventing two disjoint groups of nodes from both making
+decisions.
+
+The most common quorum is a strict *majority*, which for a cluster of _N_ nodes
+is ⌊_N_/2⌋ + 1. Any two majorities must overlap in at least one node, so two
+conflicting decisions can never both be accepted. This is the property that
+xref:consensus-algorithm.adoc[*consensus algorithms*] such as Raft and Paxos
+rely on, and it is the main defense against xref:split-brain.adoc[*split brain*].
+After a network partition, at most one side holds a majority, so at most one
+side may elect a leader or commit writes. The minority side stops accepting
+changes until it can rejoin.
+
+A majority quorum tolerates the loss of ⌊(_N_ − 1)/2⌋ nodes. A cluster of 3
+survives 1 failure, and a cluster of 5 survives 2. Even-sized clusters are not
+worth the extra node, since 4 nodes still tolerate only 1 failure, the same as
+3, and need a larger majority. This is why coordination clusters usually have
+an odd number of members.
+
+== Tunable quorums
+
+In xref:replication.adoc[*replicated*] data stores that descend from Amazon's
+Dynamo, the read and write quorums are configured separately. A write must be
+acknowledged by _W_ of the _N_ replicas, and a read must consult _R_ replicas.
+When _W_ + _R_ > _N_, every read set overlaps with the most recent successful
+write set, so a read sees the latest acknowledged write. Lowering _W_ or _R_
+trades that guarantee for lower latency and higher
+xref:availability.adoc[*availability*], which gives
+xref:eventual-consistency.adoc[*eventual consistency*].
+
+Overlapping quorums alone do not give
+xref:strong-consistency.adoc[*strong consistency*], or
+xref:linearizability.adoc[*linearizability*]. Concurrent writes, clock-based
+conflict resolution, and *sloppy quorums* can still return stale data.
+In a sloppy quorum, writes that cannot reach the designated replicas are
+accepted by other reachable nodes, and are handed back later in a process
+called *hinted handoff*. This keeps writes available during failures, but it
+means the nodes counted toward the quorum are not guaranteed to be the ones
+a later read consults.
+
+== See also
+
+* xref:leader-election.adoc[*Leader election*]
+* xref:redundancy.adoc[*Redundancy*]
