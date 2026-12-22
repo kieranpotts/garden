@@ -1,19 +1,48 @@
 = Service locator
 
-// 📝 DRAFT
+The *service locator* is a xref:design-pattern.adoc[*design pattern*] in which
+a central registry knows how to obtain each service an application needs. A
+component asks the locator for a service, usually by its
+xref:interface.adoc[*interface*], instead of constructing
+it itself.
 
-The *service locator* is a xref:design-pattern.adoc[*design pattern*] in which a central registry knows how to obtain each service an application needs. A component asks the locator for a service, usually by its xref:interface.adoc[*interface*], instead of constructing it itself.
+It is one way of achieving xref:inversion-of-control.adoc[*inversion of control*].
+The component is freed from knowing which concrete class it gets or how that
+class is built, and implementations can be replaced by changing what is
+registered.
 
-It is one way of achieving xref:inversion-of-control.adoc[*inversion of control*]. The component is freed from knowing which concrete class it gets or how that class is built, and implementations can be replaced by changing what is registered.
+A service locator is a little like an *object registry*, but with the knowledge
+to construct and configure objects as well as to store them. Services may be
+set up statically, from configuration or metadata, or generated dynamically
+at runtime.
+
+The ability to build services at runtime is an advantage over a
+xref:factory.adoc[*factory*], whose products are decided when the code
+is written. The locator is usually a globally accessible object, for
+convenience — which is also the source of most of its problems.
+
+For example, a user component that needs a session store would ask the
+locator for the service registered under a name such as "session storage",
+rather than constructing a session store itself. The store can then be
+configured, for instance with a different cookie name, or replaced altogether,
+without touching the user component.
 
 == Compared with dependency injection
 
-With xref:dependency-injection.adoc[*dependency injection*], collaborators are handed to a component, which declares them openly, for example as constructor parameters. With a service locator, the component pulls them out of the registry from inside its own code.
+With xref:dependency-injection.adoc[*dependency injection*], collaborators are
+handed to a component, which declares them openly, for example as constructor
+parameters. With a service locator, the component pulls them out of the
+registry from inside its own code.
 
-That difference is why the pattern is often called an anti-pattern. Dependencies are hidden in method bodies, every component is coupled to the locator, tests must set up the registry, often as shared global state, and a missing registration only surfaces at runtime. Dependency injection is generally preferred.
+That difference is why this pattern is often called an *anti-pattern*.
+Dependencies are hidden in method bodies, every component is coupled to the
+locator, tests must set up the registry, often as shared global state, and a
+missing registration only surfaces at runtime. Dependency injection is
+generally preferred.
 
-A locator can still be reasonable where injection is impractical, such as in legacy code, or in objects created by a framework that offers no way to pass them arguments. A dependency injection container used directly from application code is, in effect, a service locator.
+A locator can still be reasonable where injection is impractical, such as in
+legacy code, or in objects created by a framework that offers no way to pass
+them arguments.
 
-== References
-
-* Fowler, Martin (2004). https://martinfowler.com/articles/injection.html[_Inversion of Control Containers and the Dependency Injection Pattern_].
+A dependency injection container used directly from application code is,
+in effect, a service locator.
