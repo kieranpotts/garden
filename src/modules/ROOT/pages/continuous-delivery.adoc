@@ -1,26 +1,49 @@
 = Continuous delivery
 
-// 📝 DRAFT
+:link-minimum-cd: https://minimumcd.org/
 
-Continuous delivery is a software development *practice* in which software is built and managed in such a way that it can be released to production environments at any time.
+*Continuous delivery (CD)* is the practice of keeping software ready to deploy to
+production at any time. The team can decide _when_ to deploy a version that has
+passed all the checks.
 
-Continuous delivery is _not_ the same as xref:continuous-deployment.adoc[*continuous deployment*]. Continuous delivery means the software is _not automatically deployed_ to production systems, but just that you could – in theory – manually trigger an automated production deployment at a moment's notice.
+Extended with xref:continuous-deployment.adoc[*continuous deployment*],
+every passing version goes into production automatically.
 
-The following constraints on the software delivery process help to achieve continuous deployment:
+Continuous delivery is the industrialized descendant of the older
+xref:release-early-release-often.adoc[*release early, release often*] mantra.
+Where the latter called for frequent releases as a matter of discipline,
+continuous delivery makes the release path automated and routine, so that
+a new release is always a moment's notice away.
 
-* There is always a branch of stable artifacts from which a new production-grade release can be built.
-* Builds and tests are fast and reliable.
-* Deployments are done frequently, in small batches.
-* Deployments are run through an automated xref:deployment-pipeline.adoc[*deployment pipeline*].
-* Rollbacks are triggered automatically if new exceptions are logged in production after a release, else operations staff are notified automatically of new exceptions.
+See also xref:rolling-deployment.adoc[*rolling deployments*] and
+xref:rolling-release.adoc[*rolling release*] — related but distinct release
+models.
 
-Continuous delivery is the industrialized descendant of the older xref:release-early-release-often.adoc[*release early, release often*] mantra. Where the latter called for frequent releases as a matter of discipline, continuous delivery makes the release path automated and routine, so that a new release is always a moment's notice away.
+== Minimum viable continuous delivery
 
-See also xref:rolling-deployment.adoc[*rolling deployments*] and xref:rolling-release.adoc[*rolling release*], a related but distinct release model.
+{link-minimum-cd}[Minimum CD] proposes a baseline for delivering changes
+safely in small batches. It builds on
+xref:continuous-integration.adoc[*continuous integration*]. The team uses the
+same xref:deployment-pipeline.adoc[*deployment pipeline*] for every deployment
+to every environment, including emergency fixes.
+
+The pipeline determines _whether_ a change is fit for release. It checks the
+change against the organization's criteria for deployment, including tests in
+an environment that resembles production. If the main pipeline fails, the team
+stops feature work until it passes again.
+
+The team must also be able to trigger a xref:rollback.adoc[*rollback*] on demand.
+A useful test is to ask whether the team could restore the previous version
+right now, without rebuilding it or reconstructing its configuration by hand.
+
+These practices are a starting point. The team continues to improve the speed
+and reliability of the checks and the safety of deployments.
 
 == See also
 
 * xref:ci-cd.adoc[*CI/CD*]
-* xref:continuous-integration.adoc[*Continuous integration*]
 * xref:software-delivery-and-operations.adoc[*Software delivery and operations*]
 
+== References
+
+* {link-minimum-cd}[_Minimum Viable CD_].
