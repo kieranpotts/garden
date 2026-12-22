@@ -1,0 +1,27 @@
+= Monitor object
+
+A *monitor object* is an object whose methods are guarded by one lock, so that
+only one thread at a time can be running inside any of them. It combines the
+data, the operations on it and the xref:locking.adoc[*locking*] in one place, so
+that callers need to take no care over *thread safety*.
+
+A monitor also supports *condition variables*. A method that finds it cannot
+proceed, because some condition is not yet true, can wait on a condition,
+releasing the lock while it waits, and is woken when another method signals that
+the condition may have changed.
+
+This is how xref:guarded-suspension.adoc[*guarded suspension*] is usually put
+into effect. Many languages support the pattern directly, such as `synchronized`
+methods in Java.
+
+The simplicity has a price. All access is serialized, even when it could safely
+have been concurrent, and calls from one synchronized method to another can lead
+to xref:deadlock.adoc[*deadlock*].
+
+Where reads far outnumber writes, a xref:read-write-lock.adoc[*read-write lock*]
+allows more parallelism.
+
+== See also
+
+* xref:synchronization.adoc[*Synchronization*]
+* xref:thread-safety.adoc[*Thread safety*]
