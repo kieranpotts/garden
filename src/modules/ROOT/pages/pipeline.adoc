@@ -1,0 +1,22 @@
+= Pipeline
+
+A *pipeline* is a (design pattern* in which a chain of processing elements is
+arranged so that the output of each element is the input of the next. Data flows
+through the chain in one direction, being transformed at each stage.
+
+Some buffering is often provided between consecutive elements, so that a slow
+stage does not stall the stages before it, and so that the stages can run
+concurrently.
+
+This is a source of xref:parallelism.adoc[*parallelism*]. While one item is in
+the second stage, the next can already be in the first.
+
+The pipeline is a general shape that appears in several more specific patterns.
+When each stage is a self-contained filter connected by pipes, it is the
+xref:pipe-and-filter.adoc[*pipe-and-filter*] pattern, as seen in Unix shells
+and the xref:unix-philosophy.adoc[*Unix philosophy*]. The
+xref:chain-of-responsibility.adoc[*chain of responsibility*] and the
+xref:decorator.adoc[*decorator*] are pipelines too, in which requests pass
+through a series of objects. At the scale of infrastructure the same idea
+appears as the xref:data-pipeline.adoc[*data pipeline*] and the
+xref:deployment-pipeline.adoc[*deployment pipeline*].
