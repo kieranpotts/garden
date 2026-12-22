@@ -1,0 +1,60 @@
+= Virtual private network (VPN)
+
+A *virtual private network (VPN)* extends a private network across a public one,
+such as the internet, by creating an encrypted *tunnel* between two endpoints.
+Traffic inside the tunnel is protected from eavesdropping and tampering, and the
+endpoints behave as though they were on the same local network.
+
+== Uses
+
+* *Remote access.* A person connects a laptop to their organization's network,
+  and reaches internal services as if they were in the office.
+
+* *Site-to-site.* Two networks, such as offices or a data center and a
+  xref:cloud-computing.adoc[*cloud*] network, are joined permanently by a tunnel
+  between gateways at each end. Hybrid cloud deployments commonly connect to a
+  provider's virtual network this way, as described in
+  xref:cloud-networking.adoc[*cloud networking*].
+
+* *Privacy.* A consumer VPN routes traffic through a provider's server, hiding
+  the user's traffic from the local network and their IP address from the sites they
+  visit. This shifts trust to the VPN provider.
+
+== Components
+
+A typical remote-access VPN comprises of the following components.
+
+* A *VPN gateway*, or network access server, that terminates tunnels from
+  clients and routes their traffic into the private network.
+
+* A *client*, which establishes the tunnel from the user's device.
+
+* An *authentication* service that checks who is connecting, often backed by a directory
+  and by xref:multi-factor-authentication.adoc[*multi-factor authentication*], and
+  decides what they may reach. Historically this role was played by a RADIUS "AAA"
+  (authentication, authorization, accounting) server.
+
+* *Encryption* that protects the tunnel, using xref:symmetric-cryptography.adoc[*symmetric*]
+  ciphers for the bulk data and xref:asymmetric-cryptography.adoc[*asymmetric*]
+  cryptography to authenticate the parties and agree on keys.
+
+* A xref:firewall.adoc[*firewall*] at the gateway that controls what tunneled
+  traffic may reach.
+
+== Protocols
+
+Common VPN protocols include: IPsec, which operates at the *network layer* and is
+common for site-to-site links; OpenVPN, which uses xref:transport-layer-security.adoc[*TLS*];
+and WireGuard, a newer protocol with a small codebase and modern cryptography.
+
+A VPN secures the link between its endpoints only. It does not protect data once
+it leaves the tunnel, and a compromised device that is connected to the VPN has
+the same access as its user. For this reason, the older "castle and moat" model,
+in which everything inside the VPN is trusted, is increasingly replaced by
+*zero trust* designs that authenticate and authorize every request, in line
+with xref:defense-in-depth.adoc[*defense in depth*].
+
+== See also
+
+* xref:encryption.adoc[*Encryption*]
+* xref:security.adoc[*Security*]
