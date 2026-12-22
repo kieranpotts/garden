@@ -1,0 +1,21 @@
+= Servant
+
+The *servant* *pattern* puts behavior that is shared by a group of classes into
+one class, the servant, rather than duplicating it in each of them. The servant
+offers a service to the objects it serves, and operates on them through an
+xref:interface.adoc[*interface*] that they implement.
+
+It is used where behavior does not belong to any one of the classes, and
+adding it to each would repeat the code or would force a common base class on
+them.
+
+An example is a servant that moves any object that is movable — which works the
+same for a shape, an icon or a window. It might offer operations such as
+`moveTo` and `moveBy`, each taking the object to move as an argument.
+
+The served classes need to implement only the small interface that the servant
+requires, and know nothing of the servant itself. In this the servant resembles
+a xref:command.adoc[*command*] executed on behalf of the objects, or a
+xref:visitor.adoc[*visitor*] — though a servant does not need the served objects
+to accept it. The servant and the command are very similar, and their
+implementations are often virtually the same.
