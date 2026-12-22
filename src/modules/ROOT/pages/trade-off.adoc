@@ -9,15 +9,40 @@ save time.
 Trade-offs are inherent in software design. Their presence alone says little
 about the quality of a design. Much of the work of
 xref:software-architecture.adoc[*software architecture*] involves balancing
-competing xref:quality-attribute.adoc[*quality attributes*]. Architects use
-*architectural tactics* such as caching to improve one attribute while
-accounting for the cost to others.
+competing xref:quality-attribute.adoc[*quality attributes*].
 
-Common trade-offs include the following.
+.The first law of software architecture
+[quote, Mark Richards and Neal Ford, Fundamentals of Software Architecture (O'Reilly)]
+____
+Everything in software architecture is a trade-off.
+____
+
+Architects use *architectural tactics* to improve specific attributes.
+For example, replication can improve availability, and
+xref:rate-limiting.adoc[*rate limiting*] can keep a service stable under load
+by turning away some requests. Standards such as ISO/IEC 25010 give architects
+a shared vocabulary for describing the attributes affected by each decision.
+
+== Competing quality attributes
+
+* *Configurability versus reliability.* Each new option gives operators more
+  control over the system's behavior. It also increases the number of
+  combinations to test and the chances of a configuration error.
+
+* *Memory versus speed.* Caching, *memoization*, and precomputed indexes can
+  improve xref:efficiency.adoc[*performance efficiency*] by saving computation
+  time. That leaves less memory for concurrent users or larger datasets.
+
+* *Runtime flexibility versus maintainability.* Letting users script or
+  reconfigure behavior at runtime helps them meet unforeseen needs.
+  Maintainers then have to understand and test how those changes interact
+  with the application's code and state.
 
 * *Consistency versus availability.* During a network partition, a distributed
   system must sacrifice one or the other. See the
-  xref:cap-theorem.adoc[*CAP theorem*].
+  xref:cap-theorem.adoc[*CAP theorem*]. The
+  xref:pacelc-theorem.adoc[*PACELC theorem*] also describes the trade-off
+  between latency and consistency when the network is healthy.
 
 * *Latency versus throughput.* Batching requests can increase
   xref:throughput.adoc[*throughput*] at the expense of
@@ -28,15 +53,97 @@ Common trade-offs include the following.
   xref:cache-eviction-policy.adoc[*cache eviction policies*].
 
 * *Read versus write performance.* xref:denormalization.adoc[*Denormalization*]
-  can speed up reads by duplicating data. Writes may take longer because
-  several copies need updating. See also xref:normalization.adoc[*normalization*].
+  can speed up reads by duplicating data to avoid joins. Writes may
+  take longer because several copies need updating.
+  xref:normalization.adoc[*Normalization*]
+  reduces duplication and makes it easier to enforce data integrity.
 
 * *Security versus usability.* Requiring users to authenticate more often
   limits how long someone can use an unattended session, but interrupts
-  legitimate users too.
+  legitimate users too. Multi-factor authentication and restrictive
+  permissions can also add steps to everyday tasks.
 
 * *Resilience versus cost.* Introducing xref:redundancy.adoc[*redundancy*]
   improves fault tolerance at the expense of additional resources.
 
-The discipline lies in making trade-offs explicit and deliberate, rather than
-accidental.
+== Architecture and scaling
+
+* *Monolithic versus distributed architecture.* A monolith is simpler to
+  deploy as a unit. In a xref:distributed-system.adoc[*distributed system*],
+  teams can maintain, deploy, and scale services independently, but must also
+  handle network failures. xref:modular-monolith.adoc[*Modular monoliths*]
+  let teams separate concerns and extract services incrementally.
+
+* *Vertical versus horizontal scaling.* With
+  xref:vertical-scaling.adoc[*vertical scaling*], upgrading a single node is
+  straightforward until it reaches its hardware limits. The node can also
+  remain a single point of failure. xref:horizontal-scaling.adoc[*Horizontal scaling*]
+  can improve fault tolerance, but coordinating work and maintaining
+  xref:consistency.adoc[*consistency*] across nodes adds complexity.
+
+* *Stateful versus stateless design.* Keeping session data on one server
+  lets a client send less information with each request, but ties the
+  session to that server. In a xref:stateless.adoc[*stateless*] design,
+  any replica can handle the next request. Sending the context each time
+  can cost bandwidth and increase latency.
+
+== Data storage and processing
+
+* *Strong versus eventual consistency.* With
+  xref:strong-consistency.adoc[*strong consistency*], a read must reflect
+  the latest completed write. Coordinating replicas can delay requests or
+  make them unavailable during a partition. With
+  xref:eventual-consistency.adoc[*eventual consistency*], replicas can
+  answer locally, but readers may see stale data until replicas converge.
+
+* *Read-through and write-through caching.* A read-through cache loads data
+  on a miss. Subsequent reads are fast, but changes made directly to the
+  store can leave cached values stale. Adding write-through caching keeps
+  the cache current for writes made through it, at the cost of waiting
+  for the store to complete each write.
+
+* *Relational versus non-relational databases.* A relational schema can
+  enforce integrity constraints across tables, but changing it may require
+  a costly migration. Some xref:nosql-database.adoc[*NoSQL databases*]
+  offer flexible schemas and easier horizontal scaling at the cost of
+  moving integrity checks into application code.
+
+* *Batch versus stream processing.* xref:batch-processing.adoc[*Batch processing*]
+  spreads overhead across many records, but results may have to wait for
+  the batch to finish. A xref:stream-processing-system.adoc[*stream processing system*]
+  can deliver results as events arrive, often at a higher cost per event.
+
+== Communication
+
+* *Synchronous versus asynchronous communication.* With
+  xref:synchronous-communication.adoc[*synchronous communication*], the caller
+  gets the result directly, but a slow dependency can stall a chain of calls.
+  Asynchronous messaging lets the caller continue, but it must then track
+  completion and handle failures separately.
+
+* *TCP versus UDP.* xref:tcp.adoc[*TCP*] uses acknowledgements and
+  retransmissions to deliver an ordered byte stream. A lost packet can
+  delay delivery of later data. xref:udp.adoc[*UDP*] avoids that wait,
+  leaving recovery and ordering to the application when needed.
+
+* *REST versus RPC.* xref:rest.adoc[*REST*] APIs use a uniform interface
+  to resources, which helps clients and intermediaries cache responses.
+  Clients may fetch more data than they need. An *RPC* interface can tailor
+  each operation to a task, coupling clients to those specific operations.
+
+* *Push versus pull.* With xref:push-architecture.adoc[*push*], the server
+  can notify clients as soon as data changes, but must manage delivery,
+  for example via xref:webhook.adoc[*webhooks*]. With
+  xref:pull-architecture.adoc[*pull*], clients choose when to check for
+  updates and may miss changes between polls.
+
+* *Bidirectional versus unidirectional communication.* A one-way event
+  stream suffices for notifications. xref:websockets.adoc[*WebSockets*]
+  let either party send messages at any time, but servers must manage
+  persistent connections. With xref:long-polling.adoc[*long polling*] over
+  xref:http.adoc[*HTTP*], the server holds a request open until an update
+  or timeout, and the client must issue a new request after each response.
+
+== References
+
+* Richards and Ford (2020). _Fundamentals of Software Architecture_. O'Reilly.
