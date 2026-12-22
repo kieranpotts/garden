@@ -1,17 +1,72 @@
 = Continuous integration
 
-// 📝 DRAFT
+:link-minimum-cd: https://minimumcd.org/
 
-Continuous integration is a software development *practice* where members of a team integrate their work at regular intervals, typically at least once a day.
+In *continuous integration (CI)*, each developer integrates small changes into
+a shared mainline (aka. *trunk*) at least once a day.
 
-It is realized through xref:commit-early-commit-often.adoc[*commit early, commit often*], the habit of saving work in small, frequent increments.
+The distinction between committing and integrating matters. A developer can
+xref:commit-early-commit-often.adoc[*commit early and often*] on a private
+branch for a week, without every integrating their work with that of
+other developers working in parallel.
 
-Continuous integration is a prerequisite for xref:continuous-delivery.adoc[*continuous delivery*] and xref:continuous-deployment.adoc[*continuous deployment*].
+Continuous integration is a prerequisite for
+xref:continuous-delivery.adoc[*continuous delivery*] and
+xref:continuous-deployment.adoc[*continuous deployment*].
 
-Continuous integration is one of the primary practices of xref:extreme-programming.adoc[*Extreme Programming (XP)*], which prescribes integrating and testing changes after no more than a couple of hours.
+Continuous integration is one of the primary practices of
+xref:extreme-programming.adoc[*Extreme Programming (XP)*], which
+prescribes integrating and testing changes after no more
+than a couple of hours.
+
+== Practices
+
+* *Maintain a single shared mainline* that is kept releasable at all times.
+  {link-minimum-cd}[Minimum CD] specifies
+  xref:trunk-based-development.adoc[*trunk-based development*]
+  as the branching model for CI.
+
+* *Automate the build* so that a single command produces a deployable artifact.
+
+* *Make the build self-testing.* Every build runs an automated test suite, and
+  a failing test fails the build.
+
+* *Integrate daily, or more often.* Run automated tests before merging, then
+  test the combined changes automatically on merge. Two changes can pass
+  independently and fail together. Include *regression tests* to check that
+  existing features still work.
+
+* *Build every commit* on a shared server, such as Jenkins or a
+  hosted CI service, rather than relying on developers' local builds.
+
+* *Keep the build fast.* A build that takes too long stops being run, and
+  feedback arrives too late. A common target is ten minutes.
+
+* *Fix a broken build immediately.* If the mainline build fails, everyone
+  stops feature work until the team fixes or reverts the offending change.
+
+* *Test in a production-like environment*, to catch issues that only show up in
+  realistic configurations.
+
+* *Make results visible* to the whole team.
+
+== Benefits
+
+* Integration problems surface within hours, while the change is fresh and the
+  cause is small, instead of during a stressful release.
+
+* Defects are caught early, when they are cheapest to fix, and a known-good
+  state is always available to revert to.
+
+* Releasing becomes routine, which reduces the chaos of release day.
+
+* Stakeholders can see working increments in a pre-production environment and
+  give early feedback.
+
+* Automated builds generate metrics, such as test coverage and complexity,
+  which help to guide improvements.
 
 == See also
 
 * xref:ci-cd.adoc[*CI/CD*]
 * xref:software-delivery-and-operations.adoc[*Software delivery and operations*]
-
