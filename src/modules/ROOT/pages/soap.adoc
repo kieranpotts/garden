@@ -1,0 +1,43 @@
+= SOAP
+
+*SOAP* is a *protocol* for exchanging structured messages between systems over a
+network, with every message encoded as XML.
+
+It was originally an acronym for Simple Object Access Protocol, but the
+expansion was dropped in version 1.2 (published 2003) because the W3C considered
+the protocol to be neither simple nor confined to objects!
+
+A SOAP message is an *envelope* containing an optional header and a mandatory
+body. The header carries *metadata*, such as *authentication tokens* and
+transaction context. The body carries the *payload*, or a *fault* element
+describing an error.
+
+SOAP is transport-neutral in principle, but in practice it is almost always
+sent as an xref:http.adoc[*HTTP*] POST request.
+
+The interface of a SOAP service is described in a machine-readable contract,
+written in WSDL (Web Services Description Language) — an
+xref:interface-definition-language.adoc[*interface definition language*].
+Tooling can generate client and server stubs from the WSDL, turning SOAP into
+a mechanism for xref:remote-procedure-call.adoc[*remote procedure calls*].
+
+A family of extension standards, collectively called WS-*, layers features such
+as message-level security (WS-Security), reliable delivery, and distributed
+transactions on top.
+
+SOAP was the dominant style for enterprise web services in the early
+2000s, and it underpinned many early implementations of
+xref:service-oriented-architecture.adoc[*service-oriented architecture*].
+
+Its strict contracts and rich standards remain valuable in some regulated
+industries, such as banking and healthcare, and in integrations with long-lived
+enterprise systems.
+
+But the verbose XML payloads, the complexity of the WS-* standards,
+and the weight of the tooling led most new APIs to adopt xref:rest.adoc[*REST*]
+with xref:json.adoc[*JSON*], and more recently xref:graphql.adoc[*GraphQL*]
+or xref:grpc.adoc[*gRPC*].
+
+== See also
+
+* xref:http-api.adoc[*HTTP API*]
