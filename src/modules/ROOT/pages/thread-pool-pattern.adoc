@@ -1,0 +1,28 @@
+= Thread pool pattern
+
+The *thread pool pattern* keeps a fixed set of worker xref:thread.adoc[*threads*]
+that are created in advance and reused. Work is submitted to the pool as tasks,
+which wait in a xref:queue.adoc[*queue*]. Each idle worker takes the next task,
+runs it, and returns to the queue for another.
+
+Creating a thread costs time and memory, and a thread for every task would be
+wasteful. Too many threads running together would also overload the processor
+and slow all of them down. A pool puts a cap on the number in use, and spreads
+the cost of creating them over many tasks. The size is usually matched to the
+number of processor cores for work that is heavy on computation, and larger for
+work that spends a lot of its time waiting for input and output.
+
+The pool is an instance of the xref:object-pool.adoc[*object pool*] pattern, and
+the queue in front of it is a way of applying back pressure on submitters. If
+tasks wait on one another while all the workers are occupied, the pool can
+*deadlock*, which is called *thread starvation*.
+
+Pools are found in application servers, in the runtimes of many languages, and
+in the xref:reactor-pattern.adoc[*reactor pattern*], where they take on slow
+work. A xref:scheduler-pattern.adoc[*scheduler*] decides the order in which the
+tasks run.
+
+== See also
+
+* xref:concurrency.adoc[*Concurrency*]
+* xref:task-queue.adoc[*Task queue*]
