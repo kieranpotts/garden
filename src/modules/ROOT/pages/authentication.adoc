@@ -1,13 +1,13 @@
 = Authentication
 
-*Authentication* is the process of verifying the identity of a user, device,
-or system. It answers the question "who are you?" by checking that a claimed
-identity is genuine.
+*Authentication* verifies the claimed identity of a user, device, or system.
+It answers the question "who are you?"
 
-Authentication is distinct from xref:authorization.adoc[*authorization*], which
-decides what an authenticated xref:principal.adoc[*principal*] is allowed to do.
-The two are separate *concerns*, but so often implemented together that they
-are collectively known as *identity and access management (IAM)*.
+The role of xref:authorization.adoc[*authorization*] is to decide what an
+authenticated xref:principal.adoc[*principal*] is allowed to do.
+The two *concerns* of authorization and authentication are so often implemented
+together that the term "auth" is colloquially used shorthand for both, and more
+formally the concepts are collectively named *identity and access management (IAM)*.
 
 == Authentication factors
 
@@ -24,26 +24,22 @@ There are three classical categories.
   a face scan, or another biometric trait.
 
 *Multi-factor authentication (MFA)*, also known as *two-factor authentication (2FA)*,
-requires evidence from two or more of these categories. The premise is that an
-attacker who compromises one factor – a leaked password, say – still cannot
-authenticate without at least a second factor.
+requires evidence from two or more of these categories. An attacker who
+obtains a leaked password, say, still needs a second factor to authenticate.
 
 == Common mechanisms
 
-Authentication systems vary widely in how they collect and validate evidence.
-
-*Passwords* remain the dominant knowledge factor. But, because users reuse and
-choose weak passwords, password-based systems are often paired with secondary
-controls, including xref:rate-limiting.adoc[*rate limiting*] to throttle
-brute-force guessing, xref:salt.adoc[*salts*] and slow hash functions to
-protect stored credentials, and MFA to compensate for the inherent weakness
-of memorized secrets.
+*Passwords* remain the dominant knowledge factor. Users often choose weak
+passwords or reuse them. MFA helps offset this risk.
+Systems use xref:rate-limiting.adoc[*rate limiting*] to slow brute-force
+guessing of passwords, while xref:salt.adoc[*salts*] and slow hash functions
+protect stored credentials.
 
 *Tokens* replace a long-lived credential with a short-lived proof of identity
 issued after an initial login. xref:jwt.adoc[*JSON Web Tokens*] are the most
-common implementation. They carry signed claims about the user and are verified
-by the server without a session lookup, which makes them popular in distributed
-and xref:api-gateway.adoc[*API gateway*]-mediated architectures.
+common implementation. Servers can verify their signed claims
+without a session lookup, making them popular in distributed systems and
+architectures that use an xref:api-gateway.adoc[*API gateway*].
 
 *Certificates* rely on public-key cryptography. The principal proves possession
 of a private key whose corresponding public key is vouched for by a trusted
@@ -51,48 +47,47 @@ certificate authority. Mutual TLS (mTLS) authenticates both ends of a
 connection this way, and is common in service-to-service communication.
 
 *Federated protocols* delegate authentication to an external identity provider.
-OAuth 2.0 and OpenID Connect let a relying party accept an identity attested by
-a trusted authority, enabling *single sign-on (SSO)* – one login that works
-across many services.
+The relying party trusts the provider to verify the user's identity, enabling
+*single sign-on (SSO)*.
 
 == Sessions versus tokens
 
-After a principal is authenticated, the server must remember that fact for the
-duration of the interaction. Two dominant models exist.
+After login, how does the server recognize the principal on subsequent requests?
+There are two mechanisms.
 
-*Session-based.* The server stores authenticated state and issues the client an
-opaque session identifier, typically carried in a cookie. Each subsequent
-request triggers a server-side lookup to verify the session is valid and not
-expired.
+*Session-based.* The server stores the session and gives the client an opaque
+session identifier, typically in a cookie. On each subsequent request the server
+looks up the session (it's ID supplied by the client) to check that it's still
+valid.
 
-*Token-based.* The server issues a self-contained, signed token (eg. a JWT)
-that the client presents on every request. The server validates the token's
-signature rather than looking up state.
+*Token-based.* The client presents a self-contained, signed token (eg. a JWT)
+on each request. The server checks the signature locally — no lookup required.
 
 image::session-vs-token-authentication.svg[opts=inline]
 
-The trade-off is state versus revocation. Sessions are easy to revoke but
-require shared state in distributed deployments. Tokens scale horizontally but
-are hard to revoke before they expire, so they are usually short-lived and
-paired with longer-lived, revocable refresh tokens. Where instant revocation
-matters, an *opaque token* – a random reference with no readable content – can
-be checked against the issuer on each use, through a mechanism called
-*token introspection*, trading the scalability of local validation for control.
+Sessions are easy to revoke but require shared state in distributed
+deployments. They suit applications that need to log users out immediately
+or keep sensitive session data on the server, especially where the scale is
+modest enough that a session store isn't a burden.
 
-Sessions are the better fit where users must be logged out or have their access
-invalidated at once, where sensitive session data should stay on the server,
-and where the scale is modest enough that a session store isn't a burden.
-Tokens suit xref:microservices.adoc[*microservices*] and other distributed
-systems that need stateless authentication, where scaling and reducing server
-load are priorities, and where a short token lifetime is an acceptable
-substitute for instant revocation.
+Self-contained tokens let xref:microservices.adoc[*microservices*] and other
+distributed systems authenticate requests without shared state, reducing
+server load and making it easier to scale horizontally. They're hard to
+revoke before they expire, so they're usually short-lived and paired with
+longer-lived, revocable *refresh tokens*.
 
-A token's payload is only encoded, not encrypted, so anyone who holds the token
-can read its claims, and sensitive  data shouldn't be put in them.
+Anyone holding such a token can read its encoded, unencrypted payload, so
+best practice is to always transmit tokens over secure protocols and to keep
+sensitive data out of their claims.
 
-Where a token is stored on the client matters. In web applications,
-`localStorage` and `sessionStorage` are readable by any script on the page and
-so are vulnerable to xref:cross-site-scripting.adoc[*cross-site scripting (XSS)*].
+Where instant revocation matters, the server can check an *opaque token* – a
+random reference with no readable content – by querying the issuer on
+each request. This *token introspection* trades the scalability of local
+validation for control.
+
+In web applications, any script on the page can read tokens stored in
+`localStorage` or `sessionStorage`, leaving them vulnerable to
+xref:cross-site-scripting.adoc[*cross-site scripting (XSS)*].
 HttpOnly cookies are not accessible to scripts and are safer against theft,
 but they require protection against cross-site request forgery (CSRF).
 
@@ -127,10 +122,10 @@ services avoid long-lived secrets entirely.
 
 === Propagating user identity
 
-When service A calls service B on a user's behalf, forwarding the user's
-original token everywhere widens the blast radius if it leaks. Better options
-are *token exchange* (RFC 8693) or *on-behalf-of flows*, which mint a new token
-scoped to the downstream service, with the right audience. A common pattern is
+Forwarding a user's original token to every downstream service widens the
+blast radius if it leaks. *Token exchange* (RFC 8693) and *on-behalf-of flows*
+issue a new token with the scope and audience of the downstream service.
+A common pattern is
 for an xref:api-gateway.adoc[*API gateway*] to validate external tokens at
 the edge and pass a trusted internal identity inward.
 
@@ -138,14 +133,14 @@ the edge and pass a trusted internal identity inward.
 
 *Federation* lets one organization trust another's identity provider. *SAML*
 is common in older enterprise setups and OIDC in newer ones.
-xref:single-sign-on.adoc[*Single sign-on*] relies on federation so that
-users log in once and gain access to many systems.
+
+xref:single-sign-on.adoc[*Single sign-on*] uses federation to let users
+access many systems with one login.
 
 === Zero trust
 
-The *zero trust* stance is "never trust the network". Every request is
-authenticated and authorized, even inside the perimeter, rather than
-trusting anything that sits behind the firewall.
+The *zero trust* stance is "never trust the network". Authenticate and
+authorize every request, even inside the firewall.
 
 == Operational concerns
 
