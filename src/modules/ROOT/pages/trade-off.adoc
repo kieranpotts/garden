@@ -1,96 +1,42 @@
 = Trade-off
 
 A *trade-off*, also called a *compromise*, is a balance struck between two
-desired or required properties that are usually incompatible or in tension with
-each other, such that improving one comes at the expense of the other.
+competing objectives. Improving one property comes at the expense of the other.
 
-A common example in software is the balance between memory consumption and
-runtime speed. Caching a computed value spends memory to save time.
+For example, xref:caching.adoc[*caching*] a computed value spends memory to
+save time.
 
-Trade-offs are a structural feature of software design rather than a sign of a
-poor one. Every xref:quality-attribute.adoc[*quality attribute*] carries a cost
-measured in some other attribute. Stronger *security* adds friction to *usability*,
-higher *availability* costs *consistency*, and so. There is rarely a change that
-improves one property for free.
+Trade-offs are inherent in software design. Their presence alone says little
+about the quality of a design. Much of the work of
+xref:software-architecture.adoc[*software architecture*] involves balancing
+competing xref:quality-attribute.adoc[*quality attributes*]. Architects use
+*architectural tactics* such as caching to improve one attribute while
+accounting for the cost to others.
 
-Because trade-offs can't be eliminated, the discipline lies in making them
-explicit and deliberate rather than *accidental*. This is a large part of the
-work of xref:software-architecture.adoc[*software architecture*], which
-resolves competing quality attributes using catalogued *architectural tactics*.
+Common trade-offs include the following.
 
-== Common trade-offs in system design
-
-The same tensions recur across system designs.
-
-* *Consistency versus availability.* When the network partitions, a
-  distributed system must choose one quality over the other. See the
+* *Consistency versus availability.* During a network partition, a distributed
+  system must sacrifice one or the other. See the
   xref:cap-theorem.adoc[*CAP theorem*].
 
-* *Latency versus throughput.* Fast individual responses against a high volume
-  of work processed. See xref:latency.adoc[*latency*] and
-  xref:throughput.adoc[*throughput*].
+* *Latency versus throughput.* Batching requests can increase
+  xref:throughput.adoc[*throughput*] at the expense of
+  xref:latency.adoc[*latency*].
 
-* *ACID versus BASE.* Strict transactional guarantees against the looser,
-  *eventually consistent* models of many distributed stores. See
-  xref:acid-principles.adoc[*ACID principles*] and
-  xref:eventual-consistency.adoc[*eventual consistency*].
+* *Speed versus freshness.* Serving a cached value saves time, but the
+  source data may have changed since the value was cached. See
+  xref:cache-eviction-policy.adoc[*cache eviction policies*].
 
-* *Monolith versus microservices.* A single unified application against
-  independently deployable services. See xref:monolith.adoc[*monoliths*]
-  and xref:microservices.adoc[*microservices*].
+* *Read versus write performance.* xref:denormalization.adoc[*Denormalization*]
+  can speed up reads by duplicating data. Writes may take longer because
+  several copies need updating. See also xref:normalization.adoc[*normalization*].
 
-* *SQL versus NoSQL.* Structured data and complex queries against flexible
-  schemas and easier horizontal scaling. See
-  xref:relational-database.adoc[*relational databases*]
-  and xref:nosql-database.adoc[*NoSQL databases*].
+* *Security versus usability.* Requiring users to authenticate more often
+  limits how long someone can use an unattended session, but interrupts
+  legitimate users too.
 
-* *Push versus pull.* Data delivery initiated by the server, or requested
-  by the client. See xref:push-architecture.adoc[*push architecture*]
-  and xref:pull-architecture.adoc[*pull architecture*].
+* *Resilience versus cost.* Introducing xref:redundancy.adoc[*redundancy*]
+  improves fault tolerance at the expense of additional resources.
 
-* *Stateful versus stateless.* Keeping session state on the server against
-  keeping servers xref:stateless.adoc[*stateless*], which are easier to scale.
-
-* *Optimistic versus pessimistic locking.* Detecting conflicts when changes
-  are committed, against preventing them with locks taken up front.
-  See xref:locking.adoc[*locking*].
-
-* *Duplication versus normalization.* Duplicating data for faster reads,
-  against normalizing it for storage efficiency and integrity. See
-  xref:denormalization.adoc[*denormalization*] and
-  xref:normalization.adoc[*normalization*].
-
-* *Security versus performance.* Encryption and authentication add overhead.
-
-* *Scalability versus resilience.* Larger systems have more parts, and so
-  more ways to fail.
-
-* *Resilience versus cost.* Redundancy and fault tolerance increase
-  reliability, and cost. See xref:redundancy.adoc[*redundancy*].
-
-* *Batch versus real-time processing.* Efficient handling of large datasets
-  against immediate results at a higher resource cost. See
-  xref:batch-processing.adoc[*batch processing*] and
-  xref:stream-processing-system.adoc[*stream processing*].
-
-* *Long polling versus WebSockets.* Simplicity and compatibility against
-  efficient bidirectional communication. See
-  xref:long-polling.adoc[*long polling*] and
-  xref:websockets.adoc[*WebSockets*].
-
-* *REST versus GraphQL.* Standardized simplicity with many endpoints against
-  flexible queries from a single endpoint. See xref:rest.adoc[*REST*]
-  and xref:graphql.adoc[*GraphQL*].
-
-* *TCP versus UDP.* Reliability and ordering against speed. See
-  xref:tcp.adoc[*TCP*] and xref:udp.adoc[*UDP*].
-
-* *Caching versus fresh data.* Fast access to data that may be stale, against
-  retrieving the freshest data from the source. See xref:caching.adoc[*caching*]
-  and xref:cache-eviction-policy.adoc[*cache eviction policies*].
-
-* *Centralization versus decentralization.* Control and efficiency against
-  resilience and adaptability.
-
-* *Data locality versus distribution.* Keeping data close to where it's used
-  for fast access, against spreading it for resilience and parallel processing.
+The discipline lies in making trade-offs explicit and deliberate, rather than
+accidental.
