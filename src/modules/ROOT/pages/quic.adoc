@@ -1,0 +1,49 @@
+= QUIC
+
+*QUIC* is a *transport layer* *protocol* that provides reliable, encrypted,
+multiplexed connections on top of xref:udp.adoc[*UDP*]. It was developed at
+Google, then standardized by the IETF in 2021 (RFC 9000). It's the transport
+underneath HTTP/3, the version of xref:http.adoc[*HTTP*] standardized in 2022.
+
+It's designed to fix limitations of xref:tcp.adoc[*TCP*] and
+xref:transport-layer-security.adoc[*TLS*] that are costly for the modern web,
+while being deployable on the existing internet. Because *middleboxes* such as
+routers and firewalls handle TCP in ways that make it hard to change, QUIC is
+built on UDP, which they pass through, and implements its own reliability and
+congestion control in user space, as part of the application's networking
+library.
+
+== Features
+
+* *Faster connection setup.* TCP and TLS together need two or three round trips
+  before application data can be sent. QUIC integrates TLS 1.3 into its own
+  handshake, so a new connection needs one round trip, and a connection to a
+  server that the client has talked to before can send data in the first packet
+  (0-RTT) — with the caveat that 0-RTT data can be replayed by an attacker.
+
+* *No head-of-line blocking between streams.* A single QUIC connection carries
+  many independent streams. In TCP, a single lost packet stalls every request in
+  the connection, because TCP delivers bytes in strict order, even with HTTP/2
+  multiplexing on top. In QUIC, loss on one stream only delays that stream.
+
+* *Always encrypted.* QUIC encrypts nearly all of each packet, including most
+  of the transport metadata, so that it can't be inspected or modified by
+  network intermediaries.
+
+* *Connection migration.* A connection is identified by a connection ID, rather
+  than the client's IP address and port. A client that moves between networks,
+  for example from Wi-Fi to mobile data, can continue the same connection,
+  instead of setting up a new one.
+
+== Trade-offs
+
+QUIC uses more CPU than TCP, because encryption and packet handling happen in
+user space, where operating systems and network cards offer less hardware
+offload. Some networks block or throttle UDP traffic, so clients must be able to
+fall back to HTTP/2 over TCP, and typically learn that a server supports HTTP/3
+from an `Alt-Svc` header or DNS record. The protocol's encryption also makes
+traffic harder for network operators to monitor and debug.
+
+== See also
+
+* xref:network-protocol.adoc[*Network protocols*]
