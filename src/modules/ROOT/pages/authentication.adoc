@@ -29,36 +29,29 @@ obtains a leaked password, say, still needs a second factor to authenticate.
 
 == Common mechanisms
 
-*Passwords* remain the dominant knowledge factor. Users often choose weak
-passwords or reuse them. MFA helps offset this risk.
-Systems use xref:rate-limiting.adoc[*rate limiting*] to slow brute-force
-guessing of passwords, while xref:salt.adoc[*salts*] and slow hash functions
-protect stored credentials.
+*Passwords* remain the dominant knowledge factor.
 
 *Tokens* replace a long-lived credential with a short-lived proof of identity
-issued after an initial login. xref:jwt.adoc[*JSON Web Tokens*] are the most
-common implementation. Servers can verify their signed claims
-without a session lookup, making them popular in distributed systems and
-architectures that use an xref:api-gateway.adoc[*API gateway*].
+issued after login. xref:jwt.adoc[*JSON Web Tokens*] are the most common
+implementation.
 
 *Certificates* rely on public-key cryptography. The principal proves possession
 of a private key whose corresponding public key is vouched for by a trusted
 certificate authority. Mutual TLS (mTLS) authenticates both ends of a
 connection this way, and is common in service-to-service communication.
 
-*Federated protocols* delegate authentication to an external identity provider.
-The relying party trusts the provider to verify the user's identity, enabling
-*single sign-on (SSO)*.
+*Federated protocols* let a relying party delegate authentication to an
+external identity provider.
 
 == Sessions versus tokens
 
 After login, how does the server recognize the principal on subsequent requests?
-There are two mechanisms.
+The main design decision is between using sessions or tokens for subsequent
+authentication.
 
 *Session-based.* The server stores the session and gives the client an opaque
-session identifier, typically in a cookie. On each subsequent request the server
-looks up the session (it's ID supplied by the client) to check that it's still
-valid.
+session identifier, typically in a cookie. On each request the server uses
+that identifier to look up the session and check that it's still valid.
 
 *Token-based.* The client presents a self-contained, signed token (eg. a JWT)
 on each request. The server checks the signature locally — no lookup required.
@@ -71,25 +64,17 @@ or keep sensitive session data on the server, especially where the scale is
 modest enough that a session store isn't a burden.
 
 Self-contained tokens let xref:microservices.adoc[*microservices*] and other
-distributed systems authenticate requests without shared state, reducing
-server load and making it easier to scale horizontally. They're hard to
-revoke before they expire, so they're usually short-lived and paired with
-longer-lived, revocable *refresh tokens*.
+distributed systems authenticate requests without shared state. This reduces
+server load and makes it easier to scale horizontally. An
+xref:api-gateway.adoc[*API gateway*] can also verify the token locally.
 
-Anyone holding such a token can read its encoded, unencrypted payload, so
-best practice is to always transmit tokens over secure protocols and to keep
-sensitive data out of their claims.
+Self-contained tokens are hard to revoke before they expire, so they're
+usually short-lived and paired with longer-lived, revocable *refresh tokens*.
 
 Where instant revocation matters, the server can check an *opaque token* – a
 random reference with no readable content – by querying the issuer on
 each request. This *token introspection* trades the scalability of local
 validation for control.
-
-In web applications, any script on the page can read tokens stored in
-`localStorage` or `sessionStorage`, leaving them vulnerable to
-xref:cross-site-scripting.adoc[*cross-site scripting (XSS)*].
-HttpOnly cookies are not accessible to scripts and are safer against theft,
-but they require protection against cross-site request forgery (CSRF).
 
 == Authentication across trust boundaries
 
@@ -114,9 +99,8 @@ The main flows are:
 
 === Service-to-service authentication
 
-Within a system, services authenticate each other with mTLS, where both sides
-present certificates. A xref:service-mesh.adoc[*service mesh*] automates this,
-and *SPIFFE/SPIRE* provides standard, verifiable workload identities. Cloud
+A xref:service-mesh.adoc[*service mesh*] can automate mTLS between services.
+*SPIFFE/SPIRE* provides standard, verifiable workload identities. Cloud
 platforms offer *workload identity* (IAM roles, managed identities) so that
 services avoid long-lived secrets entirely.
 
@@ -125,44 +109,46 @@ services avoid long-lived secrets entirely.
 Forwarding a user's original token to every downstream service widens the
 blast radius if it leaks. *Token exchange* (RFC 8693) and *on-behalf-of flows*
 issue a new token with the scope and audience of the downstream service.
-A common pattern is
-for an xref:api-gateway.adoc[*API gateway*] to validate external tokens at
-the edge and pass a trusted internal identity inward.
+An xref:api-gateway.adoc[*API gateway*] can validate external tokens at the
+edge and pass a trusted identity to internal services.
 
 === Federation and single sign-on
 
 *Federation* lets one organization trust another's identity provider. *SAML*
 is common in older enterprise setups and OIDC in newer ones.
 
-xref:single-sign-on.adoc[*Single sign-on*] uses federation to let users
-access many systems with one login.
+xref:single-sign-on.adoc[*Single sign-on*] (SSO) lets users log in once
+through the identity provider to access multiple systems.
 
 === Zero trust
 
 The *zero trust* stance is "never trust the network". Authenticate and
 authorize every request, even inside the firewall.
 
-== Operational concerns
+== Security considerations
 
-* Store secrets in a *secrets manager* (eg. HashiCorp Vault, AWS
-  Secrets Manager), not in code or configuration.
+A xref:secure-by-design.adoc[*secure-by-design*] approach treats threats to
+authentication as design constraints from the outset.
 
-* Rotate keys and certificates regularly.
+=== Common attacks and defenses
 
-* Allow for *clock skew*, since token expiry depends on synchronized clocks.
-
-== Common attacks and defenses
-
-* *Credential stuffing and brute force.* Automated attempts to validate
-  large sets of stolen credentials. Mitigated with rate limiting, account
-  lockout thresholds, and MFA.
+* *Credential stuffing and brute force.* Attackers try stolen credentials
+  against other accounts or guess weak passwords. Use
+  xref:rate-limiting.adoc[*rate limiting*] and account lockout thresholds to
+  slow repeated attempts. MFA helps protect accounts when passwords leak.
 
 * *Phishing.* Deception that tricks a user into entering credentials on a
   fake site. Mitigated with phishing-resistant factors such as hardware keys
   and FIDO2, and with targeted user training.
 
-* *Session hijacking.* Theft of a valid session identifier or token. Mitigated
-  with HTTPS, short token lifetimes, and secure cookie attributes.
+* *Session hijacking.* An attacker steals a valid session identifier or token.
+  Use HTTPS, short token lifetimes, and secure cookie attributes.
++
+In web applications, any script on the page can read tokens stored in
+`localStorage` or `sessionStorage`, leaving them vulnerable to
+xref:cross-site-scripting.adoc[*cross-site scripting (XSS)*].
+HttpOnly cookies keep tokens out of reach of scripts, but require protection
+against cross-site request forgery (CSRF).
 
 * *Replay.* Re-transmission of a captured token or request. Mitigated with
   xref:nonce.adoc[*nonces*], timestamps, and short-lived tokens.
@@ -171,15 +157,23 @@ authorize every request, even inside the firewall.
   using them on behalf of a caller who lacks them. Mitigated by propagating
   the caller's identity rather than acting solely under the service's own.
 
-* *Token leakage.* Tokens written to logs, URLs, or error messages. Mitigated
-  by redacting credentials from logs and never carrying tokens in query strings.
+* *Token leakage.* Keep tokens out of URLs and error messages, and redact
+  them from logs. Anyone holding a signed, unencrypted token can read its
+  payload, so keep sensitive data out of its claims.
 
 * *Missing audience checks.* A token issued for one service is replayed against
   another. Mitigated by validating the `aud` claim on every token.
 
-A xref:secure-by-design.adoc[*secure-by-design*] approach treats these threats
-as design constraints from the outset, rather than patches applied after
-deployment.
+=== Operational concerns
+
+* Protect stored passwords with xref:salt.adoc[*salts*] and slow hash functions.
+
+* Store secrets in a *secrets manager* (eg. HashiCorp Vault, AWS
+  Secrets Manager), not in code or configuration.
+
+* Rotate keys and certificates regularly.
+
+* Allow for *clock skew*, since token expiry depends on synchronized clocks.
 
 == See also
 
