@@ -1,11 +1,96 @@
 = Trade-off
 
-// 📝 DRAFT
+A *trade-off*, also called a *compromise*, is a balance struck between two
+desired or required properties that are usually incompatible or in tension with
+each other, such that improving one comes at the expense of the other.
 
-A *trade-off*, also called a *compromise*, is a balance struck between two desired or required properties that are usually incompatible or in tension with each other, such that improving one comes at the expense of the other. A common example in software is the balance between memory consumption and runtime speed. Caching a computed value spends memory to save time.
+A common example in software is the balance between memory consumption and
+runtime speed. Caching a computed value spends memory to save time.
 
-Trade-offs are a structural feature of software design rather than a sign of a poor one. Every xref:quality-attribute.adoc[*quality attribute*] carries a cost measured in some other attribute. Stronger *security* adds friction to *usability*, higher *availability* costs *consistency*, and so. There is rarely a change that improves one property for free.
+Trade-offs are a structural feature of software design rather than a sign of a
+poor one. Every xref:quality-attribute.adoc[*quality attribute*] carries a cost
+measured in some other attribute. Stronger *security* adds friction to *usability*,
+higher *availability* costs *consistency*, and so. There is rarely a change that
+improves one property for free.
 
-The colloquial version of this is "there's no free lunch". A design decision doesn't remove a cost, it only chooses which cost to pay and which quality attribute to spend it on.
+Because trade-offs can't be eliminated, the discipline lies in making them
+explicit and deliberate rather than *accidental*. This is a large part of the
+work of xref:software-architecture.adoc[*software architecture*], which
+resolves competing quality attributes using catalogued *architectural tactics*.
 
-Because trade-offs can't be eliminated, the discipline lies in making them explicit and deliberate rather than accidental. This is a large part of the work of xref:software-architecture.adoc[*software architecture*], which resolves competing quality attributes using catalogued *architectural tactics*.
+== Common trade-offs in system design
+
+The same tensions recur across system designs.
+
+* *Consistency versus availability.* When the network partitions, a
+  distributed system must choose one quality over the other. See the
+  xref:cap-theorem.adoc[*CAP theorem*].
+
+* *Latency versus throughput.* Fast individual responses against a high volume
+  of work processed. See xref:latency.adoc[*latency*] and
+  xref:throughput.adoc[*throughput*].
+
+* *ACID versus BASE.* Strict transactional guarantees against the looser,
+  *eventually consistent* models of many distributed stores. See
+  xref:acid-principles.adoc[*ACID principles*] and
+  xref:eventual-consistency.adoc[*eventual consistency*].
+
+* *Monolith versus microservices.* A single unified application against
+  independently deployable services. See xref:monolith.adoc[*monoliths*]
+  and xref:microservices.adoc[*microservices*].
+
+* *SQL versus NoSQL.* Structured data and complex queries against flexible
+  schemas and easier horizontal scaling. See
+  xref:relational-database.adoc[*relational databases*]
+  and xref:nosql-database.adoc[*NoSQL databases*].
+
+* *Push versus pull.* Data delivery initiated by the server, or requested
+  by the client. See xref:push-architecture.adoc[*push architecture*]
+  and xref:pull-architecture.adoc[*pull architecture*].
+
+* *Stateful versus stateless.* Keeping session state on the server against
+  keeping servers xref:stateless.adoc[*stateless*], which are easier to scale.
+
+* *Optimistic versus pessimistic locking.* Detecting conflicts when changes
+  are committed, against preventing them with locks taken up front.
+  See xref:locking.adoc[*locking*].
+
+* *Duplication versus normalization.* Duplicating data for faster reads,
+  against normalizing it for storage efficiency and integrity. See
+  xref:denormalization.adoc[*denormalization*] and
+  xref:normalization.adoc[*normalization*].
+
+* *Security versus performance.* Encryption and authentication add overhead.
+
+* *Scalability versus resilience.* Larger systems have more parts, and so
+  more ways to fail.
+
+* *Resilience versus cost.* Redundancy and fault tolerance increase
+  reliability, and cost. See xref:redundancy.adoc[*redundancy*].
+
+* *Batch versus real-time processing.* Efficient handling of large datasets
+  against immediate results at a higher resource cost. See
+  xref:batch-processing.adoc[*batch processing*] and
+  xref:stream-processing-system.adoc[*stream processing*].
+
+* *Long polling versus WebSockets.* Simplicity and compatibility against
+  efficient bidirectional communication. See
+  xref:long-polling.adoc[*long polling*] and
+  xref:websockets.adoc[*WebSockets*].
+
+* *REST versus GraphQL.* Standardized simplicity with many endpoints against
+  flexible queries from a single endpoint. See xref:rest.adoc[*REST*]
+  and xref:graphql.adoc[*GraphQL*].
+
+* *TCP versus UDP.* Reliability and ordering against speed. See
+  xref:tcp.adoc[*TCP*] and xref:udp.adoc[*UDP*].
+
+* *Caching versus fresh data.* Fast access to data that may be stale, against
+  retrieving the freshest data from the source. See xref:caching.adoc[*caching*]
+  and xref:cache-eviction-policy.adoc[*cache eviction policies*].
+
+* *Centralization versus decentralization.* Control and efficiency against
+  resilience and adaptability.
+
+* *Data locality versus distribution.* Keeping data close to where it's used
+  for fast access, against spreading it for resilience and parallel processing.
