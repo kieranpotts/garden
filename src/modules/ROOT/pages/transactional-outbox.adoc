@@ -1,0 +1,71 @@
+= Transactional outbox
+
+The *transactional outbox* is a pattern for reliably publishing a message or
+event whenever a service changes its own database. Instead of sending the
+message to a xref:message-broker.adoc[*message broker*] directly, the service
+writes it to an "outbox" table in the same local transaction as the state
+change. A separate process later reads the outbox and publishes the messages.
+
+== The dual write problem
+
+A service that handles a command often has to do two things: update its
+database, and tell other services about it by publishing an event. The database
+and the broker are separate systems, with no shared transaction between them.
+This is called a *dual write*, and either order is unsafe.
+
+* If the service commits to the database and then crashes before publishing,
+  the change happens but nobody is told. Downstream systems never find out.
+
+* If it publishes first and the database transaction then fails, an event is
+  sent for a change that never happened.
+
+Retrying doesn't solve this, because the process may crash at any point between
+the two writes. A xref:distributed-transaction.adoc[*distributed transaction*]
+spanning both would, but few brokers support one, and it hurts availability and
+throughput.
+
+== How the outbox works
+
+1.  In a single database transaction, the service updates its business tables
+    and inserts a row describing the event into the outbox table. Because
+    both writes belong to one local transaction, with the guarantees of the
+    xref:acid-principles.adoc[*ACID principles*], either both happen or neither
+    does.
+
+2.  A *message relay* reads new outbox rows and publishes them to the broker.
+    It then marks the rows as sent, or deletes them. The relay can work in one
+    of two ways:
+
+    * A *polling publisher* periodically queries the table for unsent rows.
+
+    * A *log-tailing* relay reads the database's transaction log instead, using
+      xref:change-data-capture.adoc[*change data capture*], which has lower
+      latency and doesn't load the database with polling queries.
+
+The relay can crash after publishing a message but before recording that it
+did so, and then publish it again. Delivery from an outbox is therefore
+at-least-once, as defined in xref:delivery-semantics.adoc[*delivery semantics*],
+and consumers must be xref:idempotent.adoc[*idempotent*], typically by tracking
+the IDs of the messages they've already processed. Each message needs a unique
+ID for this.
+
+Ordering is preserved if the relay publishes rows in the order they were
+inserted, and messages for the same entity are routed to the same partition of
+the broker.
+
+== Trade-offs
+
+* The pattern costs an extra table, a relay process to operate and monitor, and
+  clean-up of old rows.
+
+* There's a delay between the commit and the message's publication, so
+  consumers are xref:eventual-consistency.adoc[*eventually consistent*] with the
+  publisher.
+
+* It only works with a database that supports local transactions. It can't make
+  the broker part of that transaction, so duplicates remain possible.
+
+An alternative that avoids a separate outbox is
+xref:event-sourcing.adoc[*event sourcing*], in which the stored events are the
+state and are the source of the published events. The outbox is also commonly
+used to emit the events that drive each step of a xref:saga.adoc[*saga*].
