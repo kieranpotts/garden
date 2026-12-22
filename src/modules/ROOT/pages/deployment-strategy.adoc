@@ -1,21 +1,14 @@
 = Deployment strategy
 
-A *deployment strategy*, or *deployment pattern*, describes the approach taken
-to release a new version of software into a production environment.
+A *deployment strategy*, or *deployment pattern*, describes how a new
+version of software is released into production.
 
-The choice of strategy involves *trade-offs* between
-xref:availability.adoc[*availability*], rollback capability, the
-blast radius of a failed release, infrastructure cost, and
-operational complexity.
+Most strategies aim to reduce or eliminate xref:downtime.adoc[*downtime*]
+and limit the impact of a faulty release on users. As systems grow, taking
+everything offline to replace it all at once becomes untenable.
 
-Whichever strategy is chosen, deployments should be executed through an
-automated xref:deployment-pipeline.adoc[*deployment pipeline*].
-
-The core objective of most deployment strategies is to reduce or eliminate
-xref:downtime.adoc[*downtime*] and to limit user impact when a release
-introduces problems. As systems grow in scale, the simple approach of
-taking everything offline and replacing it wholesale becomes untenable.
-More sophisticated strategies are needed.
+Whatever the strategy, deployments should run through an automated
+xref:deployment-pipeline.adoc[*deployment pipeline*].
 
 == Deployment strategies compared
 
@@ -24,9 +17,8 @@ More sophisticated strategies are needed.
 xref:big-bang.adoc[*Big bang deployment*] is the simplest approach. The system
 is taken offline, all servers are updated to the new version simultaneously, and
 the system is brought back up. Any failure in the new version affects all users
-immediately, and rollback requires repeating the full process. This approach is
-only practical for systems that can tolerate scheduled downtime with a small
-user base.
+immediately, and rollback requires repeating the full process. It's practical
+only for systems with a small user base that can tolerate scheduled downtime.
 
 === Recreate
 
@@ -34,19 +26,19 @@ A *recreate deployment* terminates all instances of the old version, then
 starts instances of the new version. It's the default strategy for some
 orchestrators, such as xref:kubernetes.adoc[*Kubernetes*], where it's named
 "Recreate". It's close to a big bang deployment, but applied to a single
-service rather than a whole system. It's easy to set up, and the new version
-starts from clean state with no old and new versions running side by side,
-which suits applications that can't tolerate two versions sharing a database
-or a cache. The cost is downtime between shutting the old version down and
-the new version becoming ready.
+service rather than a whole system. It's easy to set up. The new version
+starts from a clean state and the two versions never run side by side. This
+suits applications where two versions can't share a database or cache. The
+cost is downtime between shutting down the old version and having the new
+one ready.
 
 === Rolling
 
 A xref:rolling-deployment.adoc[*rolling deployment*] replaces old instances
-with the new version incrementally — a subset of servers is updated at a time.
-The system remains available throughout because the remaining servers continue
-to handle requests. If the new version is faulty, only users routed to updated
-servers are affected. Rolling deployments require no additional infrastructure,
+with new ones a few at a time. The remaining servers continue to handle
+requests, keeping the system available. If the new version is faulty,
+only users routed to updated servers are affected.
+Rolling deployments require no additional infrastructure,
 but the rollout is relatively slow and offers no easy instant rollback. They
 work best for routine, low-risk releases.
 
@@ -64,9 +56,9 @@ bad release is high.
 === Canary
 
 A xref:canary-deployment.adoc[*canary deployment*] initially routes only a
-small percentage of real production traffic to the new version. If that subset
-behaves correctly, traffic is gradually shifted until all users are on the new
-version. This limits the blast radius of any failure and enables validation
+small percentage of production traffic to the new version. If it behaves
+correctly, traffic shifts gradually until all users are on the new version.
+This limits the blast radius of any failure and enables validation
 against real user behavior. It requires sophisticated traffic routing and
 monitoring, and rollout is slower than blue-green. It is well suited to
 large-scale services and high-risk releases.
@@ -74,10 +66,10 @@ large-scale services and high-risk releases.
 === Shadow
 
 In a *shadow deployment*, the new version runs alongside the live version,
-and a copy of production traffic is mirrored to it, but its responses are
-discarded. Users are unaware of it, and nothing is released until the new
-version's performance and stability under real load have been shown to be
-acceptable. It's the most complex strategy to set up, because mirrored writes
+receives a copy of production traffic, and has its responses discarded.
+Users see only the live version's responses. The new version is released
+only once it's proved stable and performs well under real load.
+It's the most complex strategy to set up, because mirrored writes
 need mock or isolated downstream services, and it doubles the resources
 needed to run the service. The technique is the same as the shadow traffic
 form of a xref:dark-launch.adoc[*dark launch*].
@@ -97,15 +89,15 @@ flags are not cleaned up promptly.
 
 == Choosing a strategy
 
-No single strategy is universally correct. Most mature organizations apply
-different strategies within the same product depending on context. For example,
-a payment service might use blue-green for its high-risk releases, while a
-front-end UI uses canary or feature toggles for safer, more frequent releases.
+The choice involves *trade-offs* between xref:availability.adoc[*availability*],
+xref:rollback.adoc[*rollback*] capability, the blast radius of a failed release,
+infrastructure cost, and operational complexity. Consider how much complexity
+the team can manage.
 
-The key factors to weigh are xref:availability.adoc[*availability*] requirements,
-xref:rollback.adoc[*rollback*] needs, infrastructure budget, team capability
-to manage the added operational complexity, and the acceptable blast radius
-of a failed deployment.
+Most mature organizations use different strategies within the same product.
+For example, a payment service might use blue-green for high-risk releases,
+while the front end uses canary or feature toggles for safer, more frequent
+releases.
 
 == See also
 
