@@ -1,0 +1,26 @@
+= Plugin pattern
+
+The *plugin pattern* lets a program's behavior be extended by code that is not
+part of its core, and that is added after the program is built, often at
+startup or while running. The host defines an xref:interface.adoc[*interface*],
+and plugins implement it.
+
+The host finds plugins by a convention, such as a directory to scan or a
+configuration file, loads them, and calls them through the interface. Because
+the host knows only the interface, it can be extended by parties who have no
+access to its source code. Code editors, web browsers, and build tools are
+commonly extended this way.
+
+The pattern relies on xref:dynamic-dispatch.adoc[*dynamic dispatch*], and it
+follows the xref:open-closed-principle.adoc[*open-closed principle*]. The host
+depends on an abstraction, and each plugin depends on that abstraction too, so
+it is an application of xref:inversion-of-control.adoc[*inversion of control*].
+
+The costs are a stable interface to maintain, and the risk of running
+third-party code inside the host process.
+
+== See also
+
+* xref:extensibility.adoc[*Extensibility*]
+* xref:module.adoc[*Module*]
+* xref:strategy-pattern.adoc[*Strategy pattern*]
