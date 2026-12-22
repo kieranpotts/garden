@@ -1,0 +1,52 @@
+= Sidecar pattern
+
+The *sidecar pattern* deploys a helper process alongside a main application, as
+a separate process or container that shares the application's host and
+lifecycle, to provide supporting capabilities without changing the application's
+code.
+
+The name comes from the motorcycle sidecar, which is attached to the vehicle
+and travels with it.
+
+In a xref:kubernetes.adoc[*Kubernetes*] pod, for example, the sidecar is a
+second xref:container.adoc[*container*] that runs in the same pod as the
+application container. The two share a network namespace, so they can talk over
+`localhost`, and they can share volumes. They're scheduled, scaled, and
+restarted together — but built, versioned, and deployed independently.
+
+The pattern is used to move
+xref:cross-cutting-concern.adoc[*cross-cutting concerns*]
+like the following out of the main application.
+
+* Proxying and routing of network traffic, including mutual TLS and retries.
+  When the proxy handles a client's outgoing requests, it's known as an
+  xref:ambassador-pattern.adoc[*ambassador*]. This is how a
+  xref:service-mesh.adoc[*service mesh*] is commonly implemented.
+
+* Log shipping, metrics collection, and tracing, as part of
+  xref:observability.adoc[*observability*].
+
+* Configuration and secrets refresh.
+
+* Protocol translation, where the sidecar acts as an
+  xref:adapter-pattern.adoc[*adapter*] between the application and an external
+  system.
+
+Because the sidecar is a separate process, it can be written in a different
+language from the application, and a single implementation can serve every
+service in an xref:microservices.adoc[*microservice*] system, regardless of the
+languages they use.
+
+The application and the sidecar can also be updated independently.
+
+== Trade-offs
+
+Each sidecar consumes memory and CPU for every instance of every service, and it
+adds a network hop (even if only over loopback), which adds a small amount of
+xref:latency.adoc[*latency*].
+
+There's also more operational complexity, because the sidecar's startup order,
+health, and version have to be managed together with the application's.
+
+For  these reasons, some service mesh implementations have moved the proxy out
+of the pod and into a shared, node-level component.
