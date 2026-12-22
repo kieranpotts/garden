@@ -1,0 +1,75 @@
+= Network Time Protocol (NTP)
+
+The *Network Time Protocol (NTP)* is a *protocol* for synchronizing the clocks
+of computers over a network, to within a few milliseconds of Coordinated Universal
+Time (UTC) across the public internet, and better than a millisecond on a local
+network.
+
+It's one of the oldest protocols still in use, in operation since the 1980s.
+The current version, NTPv4, is specified in RFC 5905. It runs over
+xref:udp.adoc[*UDP*], on port 123.
+
+Computer clocks drift, because the oscillators in their hardware run slightly
+fast or slow, and are affected by temperature. Without correction, the clocks
+on different machines gradually disagree. That matters in a
+xref:distributed-system.adoc[*distributed system*], where timestamps are
+used to order events, to expire leases and locks, to correlate
+xref:logging.adoc[*logs*], and to check the validity of certificates
+and tokens.
+
+Even with NTP, clocks are never exactly equal, which is why algorithms that must
+order events reliably use a xref:logical-clock.adoc[*logical clock*] instead of
+wall-clock time.
+
+== Strata
+
+NTP servers are arranged in a hierarchy of *strata*, which measure the distance
+from an authoritative time source.
+
+* *Stratum 0* devices are the reference clocks themselves, such as atomic
+  clocks and GPS receivers. They're not on the network directly.
+
+* *Stratum 1* servers are connected directly to a stratum 0 device.
+
+* *Stratum 2* servers synchronize with stratum 1 servers, *stratum 3* servers
+  with stratum 2, and so on, up to a maximum of 15. Each level adds a little
+  error.
+
+A client usually polls several servers, such as those in the public
+`pool.ntp.org` pool or those operated by its cloud provider or operating system
+vendor, and combines their answers, discarding any that disagree with the
+majority.
+
+== How synchronization works
+
+The client sends a request containing its current time. The server replies with
+its own timestamps, for when it received the request and when it sent the reply.
+The client then notes the time that the reply arrived.
+
+From these four timestamps the client can estimate the *round-trip delay* of
+the network, and the *offset* between its clock and the server's — on the
+assumption that the delay was symmetric in each direction. Asymmetric network
+paths are therefore a source of error.
+
+A client doesn't usually set its clock straight to the new time, because a
+sudden jump could break software that assumes time moves forward steadily. For
+small offsets, it gradually speeds up or slows down the clock, a process called
+*slewing*. It steps the clock only if the offset is large.
+
+Common implementations include `chrony`, `ntpd`, and `systemd-timesyncd`.
+
+== Security
+
+Plain NTP has no authentication, so an attacker who can intercept traffic can
+feed a client false time. Network Time Security (NTS), specified in RFC 8915,
+adds authentication using xref:transport-layer-security.adoc[*TLS*] to establish
+keys. NTP servers are also a known source of amplification in *DDoS* attacks, if
+misconfigured.
+
+Where accuracy of microseconds or better is needed, for example in financial
+trading or telecommunications, the Precision Time Protocol (PTP), usually with
+hardware timestamping, is used instead.
+
+== See also
+
+* xref:network-protocol.adoc[*Network protocols*]
