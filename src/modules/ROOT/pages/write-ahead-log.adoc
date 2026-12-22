@@ -1,0 +1,53 @@
+= Write-ahead log
+
+A *write-ahead log* (WAL) is an append-only file in which a system records every
+change it intends to make, and flushes it to durable storage, _before_ the
+change is applied to the main *data structures*. If the process crashes part-way
+through, the log holds a complete account of what was being done, so the system
+can restore itself to a consistent state on restart.
+
+The main data files are usually arranged for fast reads, and updating them in
+place involves many scattered writes that cannot be made atomic. Appending one
+record to the end of a log is a single sequential write, which is much cheaper
+and easier to make safe. A change is acknowledged to the client once its log
+record is on disk. The slower update of the data files can then be done lazily,
+because the log can always redo it.
+
+== Recovery
+
+On restart, the system replays the log. Changes recorded in the log but never
+applied to the data files are *redone*, and changes made by transactions that
+never committed are *undone*. To keep the log from growing without limit, the
+system periodically takes a *checkpoint*, which flushes the data files up to a
+known point in the log so the earlier records can be discarded.
+
+This is the usual mechanism behind two of the
+xref:acid-principles.adoc[*ACID principles*]. It makes a transaction's
+writes xref:atomic-operation.adoc[*atomic*], since a transaction either
+has its commit record in the log or does not. It also makes them
+xref:durability.adoc[*durable*], since once the commit record is
+flushed, a crash cannot lose it. The same log of before-images is
+what drives xref:rollback.adoc[*rollback*].
+
+== Where write-ahead logs are used
+
+* Relational databases, for crash recovery of pages in a B-tree
+  xref:database-index.adoc[*index*].
+
+* xref:lsm-tree.adoc[*Log-structured storage engines*], which write to a log
+  before adding the entry to an in-memory buffer, so the buffer can be rebuilt
+  after a crash.
+
+* xref:in-memory-database.adoc[*In-memory databases*], to make their contents
+  survive a restart. How often the log is flushed tunes the trade-off between
+  durability and write speed.
+
+* xref:replication.adoc[*Replication*], where followers receive and replay
+  the leader's log. The log is also what log-based
+  xref:change-data-capture.adoc[*change data capture*] reads.
+  Logs replicated by xref:consensus-algorithm.adoc[*consensus algorithms*]
+  such as Raft are the same idea spread across several nodes.
+
+Flushing the log to disk on every commit is the main cost. Systems commonly
+batch the commits of several transactions into one flush, a technique called
+*group commit*, or relax the flush for a shorter durability window.
