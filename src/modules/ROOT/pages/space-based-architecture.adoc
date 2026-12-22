@@ -1,0 +1,54 @@
+= Space-based architecture
+
+*Space-based architecture (SBA)* is an approach to distributed systems in which
+components interact by exchanging *tuples* or *entries* through one or more
+shared *spaces* — not by passing messages through a
+xref:message-broker.adoc[*message broker*].
+
+Any component can write an entry into a space, and other components can read
+entries from it, using richer queries than a broker offers.
+
+The model comes from *tuple spaces*, and from systems such as Linda and
+JavaSpaces.
+
+A message broker is like a conference at which each speaker takes the stage in
+turn. A space is more like a shared whiteboard that all participants can write
+on and read from at the same time. Writes to a space are not ordered unless the
+design needs them to be.
+
+The style is less intuitive to most developers than brokered messaging, and it
+puts more of a load on the person designing the application.
+
+A variant of the idea, described by Mark Richards in
+_Software Architecture Patterns_, aims for very high
+xref:scalability.adoc[*scalability*] by removing the central
+database as the bottleneck. Application logic runs in many identical
+*processing units*, each holding the data that it needs in memory.
+The units share a space, which is replicated between them, and changes
+are written to a database asynchronously, in the background. Units can
+be added or removed as load changes, in the way of
+xref:horizontal-scaling.adoc[*horizontal scaling*]. The parts
+of this variant include the processing units, a messaging grid
+that routes requests, a data grid that keeps the replicas in step,
+and a deployment manager.
+
+That variant suits applications with unpredictable bursts of traffic, such as
+ticket sales or online auctions. The costs are complexity, and the difficulty
+of keeping data consistent between units, which brings the trade-offs of
+xref:eventual-consistency.adoc[*eventual consistency*]. A large data set may be
+too big to hold in memory.
+
+It is related to the ideas of xref:caching.adoc[*caching*], of an
+xref:in-memory-database.adoc[*in-memory database*] and of
+xref:sharding.adoc[*sharding*].
+
+== See also
+
+* xref:message-queue.adoc[*Message queue*]
+* xref:publish-subscribe-pattern.adoc[*Publish-subscribe pattern*]
+
+== References
+
+* Richards (2015).
+  _Software Architecture Patterns_.
+  O'Reilly.
