@@ -1,0 +1,89 @@
+= Secure Shell (SSH)
+
+*Secure Shell (SSH)* is a *network protocol* for securely operating network
+services over an unsecured network.
+
+Its best-known use is to log in to a remote machine and run commands on it, as
+an encrypted replacement for the older cleartext protocols Telnet and rlogin,
+but it's also used to transfer files, to tunnel other network traffic, and to
+carry Git operations.
+
+The current version, SSH-2, is specified in RFC 4251 to 4254, and it runs over
+xref:tcp.adoc[*TCP*], on port 22 by default.
+
+The most widely used implementation is OpenSSH.
+
+== How it works
+
+The protocol is divided into three layers.
+
+1.  The *transport layer* sets up the encrypted connection. The client and
+    server agree on algorithms, perform a key exchange that produces shared
+    session keys, and the server proves its identity with its *host key*. All
+    later traffic is encrypted and protected against tampering.
+
+2.  The *user authentication layer* establishes who the client is, with a
+    password, a public key, or other methods.
+
+3.  The *connection layer* multiplexes several logical channels over the one
+    connection, for an interactive xref:shell.adoc[*shell*], for running a
+    single command, for forwarding ports, or for subsystems such as file
+    transfer.
+
+=== Host authentication
+
+A client needs to know that it's talking to the right server. The first time a
+client connects to a host, it shows the *fingerprint* of the host's public key,
+and the user decides whether to trust it. The client remembers the key in its
+`known_hosts` file, and warns loudly if the key later changes — it may mean a
+*man-in-the-middle* attack.
+
+This *trust on first use* model is simple, but it depends on users checking the
+fingerprint. Organizations can instead have a *certificate authority* sign host
+keys, so that clients trust any host with a valid signature.
+
+=== User authentication
+
+*Password authentication* is supported, but
+xref:asymmetric-cryptography.adoc[*public-key authentication*] is preferred. The
+user generates a key pair. The private key stays on the user's machine,
+protected by a *passphrase* and often held in memory by an `ssh-agent`, and the
+public key is added to the server's list of authorized keys, usually
+`~/.ssh/authorized_keys`.
+
+To log in, the client proves that it holds the private key by signing a
+*challenge*, without ever sending the key.
+
+This is more secure than passwords, because there's no secret to guess, and the
+server never stores one. Keys also allow unattended automation, for example by
+Ansible and deployment scripts.
+
+xref:multi-factor-authentication.adoc[*Multi-factor authentication*] can be
+layered on top.
+
+== Uses beyond remote login
+
+* *File transfer.* SFTP, which is a file transfer protocol that runs over an
+  SSH channel, and the older SCP, provide secure alternatives to
+  xref:ftp.adoc[*FTP*].
+
+* *Port forwarding and tunnels.* SSH can carry other TCP traffic through the
+  encrypted connection, for example to reach a database that's only accessible
+  from a *bastion* host, or to act as a simple proxy or VPN.
+
+* *Remote execution and automation.* Commands run over SSH are the basis for
+  many xref:configuration-management.adoc[*configuration management*] tools.
+
+== Security practice
+
+* Disable password logins and direct root login on servers.
+* Use strong keys such as Ed25519.
+* Protect private keys with passphrases.
+* Keep the software up to date.
+* Limit exposure with firewall rules or a bastion host.
+
+SSH-1, the first version of the protocol, is insecure and shouldn't be used.
+
+== See also
+
+* xref:network-protocol.adoc[*Network protocols*]
