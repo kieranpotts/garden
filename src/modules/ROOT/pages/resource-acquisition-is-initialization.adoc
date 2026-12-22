@@ -1,0 +1,22 @@
+= Resource acquisition is initialization (RAII)
+
+*Resource acquisition is initialization (RAII)* is a *pattern* that ties the
+lifetime of a resource to the lifetime of an object. The resource is acquired
+in the object's constructor and released in its destructor. When the object
+goes out of scope, the resource is released automatically, including when the
+scope is left by an error.
+
+The resource may be memory, a file handle, a lock, or a database connection.
+Because release is not left to the programmer to remember, the leaks and the
+unreleased locks that come from forgotten cleanup on error paths are avoided.
+
+The idiom originated in C++ and is central to it. Rust relies on it too.
+Languages with garbage-collected memory have no predictable destructor to rely
+on, and offer other constructs for the same purpose, such as `using` in C#,
+`with` in Python and `try`-with-resources in Java. All of these scope the
+resource to a block.
+
+== See also
+
+* xref:memory-allocation.adoc[*Memory allocation*]
+* xref:object-pool.adoc[*Object pool*]
