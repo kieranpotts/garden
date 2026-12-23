@@ -8,12 +8,11 @@ logic. The *view* displays the data and passes the user's actions on. The
 tells the view what to display.
 
 The difference from MVC is that the view and the model do not communicate with
-each other. All of the interaction goes through the presenter. In its passive form
-the view is kept as thin as possible, with no logic of its own, and the presenter
-updates it explicitly, so there is little in the view that needs to be tested.
-The presenter depends on an xref:interface.adoc[*interface*] of the view and not
-on a concrete one, so that a test can supply a fake view and the presenter's logic
-can be tested without a user interface. This is a way of avoiding the
+each other. All interaction goes through the presenter. A passive view
+has no logic of its own. The presenter updates it explicitly, leaving little
+in the view to test. The presenter depends on the view's
+xref:interface.adoc[*interface*], so tests can supply a fake view and exercise
+the presenter's logic without a user interface. This is a way of avoiding the
 xref:smart-ui.adoc[*smart UI*] anti-pattern.
 
 The pattern originated in the early 1990s at Taligent, a joint venture of Apple,
