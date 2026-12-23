@@ -28,10 +28,10 @@ are acknowledged. There are several parts to achieving this.
   Raft or Paxos makes replicas agree on a single ordered log of writes,
   tolerating the loss of a minority of nodes without losing agreement.
 
-* *Quorums, with care.* Reading from and writing to overlapping majorities of
-  replicas is not on its own enough to guarantee linearizability. Concurrent
-  writes, sloppy quorums, and clock-based conflict resolution can all still
-  return stale or reordered results.
+* xref:quorum.adoc[*Quorums*], with care. Reading from and writing to
+  overlapping majorities of replicas is not on its own enough to guarantee
+  linearizability. Concurrent writes, sloppy quorums, and clock-based conflict
+  resolution can all still return stale or reordered results.
 
 == Trade-offs
 
@@ -41,10 +41,10 @@ Speed is bound to the slowest participant.
 
 Strong consistency suits data where a stale or conflicting answer is a
 *correctness* failure, such as account balances, inventory, uniqueness
-constraints, leader election, and distributed locks. Data where staleness is
-merely inconvenient is usually better served by weaker models, such as
-xref:causal-consistency.adoc[*causal consistency*], which keep the system
-available through partitions.
+constraints, xref:leader-election.adoc[*leader election*], and distributed
+locks. Data where staleness is merely inconvenient is usually better served by
+weaker models, such as xref:causal-consistency.adoc[*causal consistency*], which
+keep the system available through partitions.
 
 == See also
 
