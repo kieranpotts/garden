@@ -1,10 +1,9 @@
 = Active object
 
 The *active object* pattern decouples the calling of a method from its
-execution. Each active object has its own thread of control. A call to it does
-not run the method in the caller's thread. It is turned into a request that is
-placed on a queue, and the caller carries on, usually holding a *future* that
-will later hold the result.
+execution. Each active object has its own thread of control. Instead of
+running the method in the caller's thread, a call places a request on a queue.
+The caller carries on, usually with a *future* for the result.
 
 The object's own thread, driven by a xref:scheduler-pattern.adoc[*scheduler*],
 takes requests off the queue and runs them one at a time. Because only that
