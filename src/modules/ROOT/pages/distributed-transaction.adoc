@@ -1,16 +1,110 @@
 = Distributed transaction
 
-// 📝 DRAFT
+A *distributed transaction* is a single logical operation that spans multiple
+databases or data sources – which are typically located on different servers
+within a network – guaranteeing xref:acid-principles.adoc[*atomicity*] in
+distributed systems.
 
-A distributed transaction is a single logical operation that spans multiple databases or data sources – which are typically located on different servers within a network – guaranteeing xref:acid-principles.adoc[*atomicity*] in distributed systems.
+A distributed transaction is a type of xref:transaction.adoc[*transaction*] that
+ensures that all operations across a xref:distributed-system.adoc[*distributed system*],
+such as xref:microservices.adoc[*microservices*], are completed successfully, or
+none at all, maintaining the xref:data-integrity.adoc[*data integrity*] of the
+overall system.
 
-A distributed transaction is a type of xref:transaction.adoc[*transaction*] that ensures that all operations across a xref:distributed-system.adoc[*distributed system*], such as xref:microservices.adoc[*microservices*], are completed successfully, or none at all, maintaining the xref:data-integrity.adoc[*data integrity*] of the overall system.
+For example, in a distributed system, placing an order might involve charging
+the customer's payment method, reserving stock, updating the inventory,
+scheduling delivery, and sending a confirmation email. If any of these
+operations fail, the entire transaction should be rolled back to prevent
+inconsistent state.
 
-For example, in a distributed system, placing an order might involve charging the customer's payment method, reserving stock, updating the inventory, scheduling delivery, and sending a confirmation email. If any of these operations fail, the entire transaction should be rolled back to prevent inconsistent state.
+A xref:distributed-database.adoc[*distributed database*] runs distributed
+transactions internally whenever a write touches more than one of its nodes.
+In a xref:sharding.adoc[*sharded*] database, any write that touches more than
+one shard is a distributed transaction, which is why shard keys are usually
+chosen to keep common writes local to a single shard.
 
-A xref:distributed-database.adoc[*distributed database*] runs distributed transactions internally whenever a write touches more than one of its nodes. In a xref:sharding.adoc[*sharded*] database, any write that touches more than one shard is a distributed transaction, which is why shard keys are usually chosen to keep common writes local to a single shard. Some databases support distributed transactions natively, but otherwise implementation requires additional tools. xref:phased-commit.adoc[*Phased commits*], such as the two-phase commit (2PC) protocol or three-phase commit (3PC) protocol, are commonly used to manage distributed transactions. xref:saga.adoc[*Sagas*] are another approach that can be used to manage long-running distributed transactions without relying on traditional xref:locking.adoc[*locking*] or phased commit protocols.
+Some databases support distributed transactions natively, but otherwise
+implementation requires additional tools.
+
+xref:phased-commit.adoc[*Phased commits*], such as the two-phase commit (2PC)
+protocol or three-phase commit (3PC) protocol, are commonly used to manage
+distributed transactions. xref:saga.adoc[*Sagas*] are another approach that
+can be used to manage long-running distributed transactions without relying
+on traditional xref:locking.adoc[*locking*] or phased commit protocols.
+
+== Why they are hard
+
+On a single node, a transaction manager can see the outcome of every step, and
+it can use a xref:write-ahead-log.adoc[*write-ahead log*] to make the decision
+to commit durable. Across a network, none of that is guaranteed. Each
+participant can fail independently, and messages can be delayed,
+duplicated, or lost.
+
+The hardest case is when a participant is asked to commit, and the reply never
+arrives. The coordinator cannot tell whether the participant crashed before
+committing, crashed after committing, or is merely slow, and a
+xref:timeout.adoc[*timeout*] cannot settle the question.
+
+This is a consequence of the
+xref:fallacies-of-distributed-computing.adoc[*fallacies of distributed computing*].
+A participant that has promised to commit, but has not yet heard the decision,
+is *in doubt*. It must keep holding its locks, and refuse to let other
+transactions touch the affected data, until the coordinator is reachable again.
+
+Agreeing on a single outcome among participants that may fail is an instance
+of the same problem that xref:consensus-algorithm.adoc[*consensus algorithms*]
+solve. Atomic commitment is a stricter form of it, since a single participant
+voting to abort is enough to abort everything, whereas consensus only needs a
+majority to agree.
+
+== Approaches
+
+* *Atomic commit protocols* — The xref:phased-commit.adoc[*two-phase commit protocol*]
+  gives true all-or-nothing atomicity, and it is what the standard XA interface
+  between transaction managers and resource managers is built on. The
+  coordinator's decision must be logged durably before it is announced,
+  and the cost is blocking, since in-doubt participants hold locks while
+  they wait for it.
+
+* *Consensus-replicated participants* — Some distributed databases make each
+  participant a group of replicas that agree through a consensus algorithm, and
+  run two-phase commit across those groups. The coordinator and participants
+  are then no longer single points of failure, so the blocking problem is
+  largely avoided, at the cost of more round trips on every commit.
+
+* *Compensation* — A xref:saga.adoc[*saga*] splits the work into local
+  transactions, each committed on its own, and undoes completed steps with
+  compensating actions if a later step fails. Nothing is locked across services,
+  but the system is temporarily inconsistent while a saga is in flight, and it
+  offers no isolation between concurrent sagas.
+
+* *Reliable messaging* — Where the goal is only to ensure that one service
+  eventually acts on another's committed change, a service can write the change
+  and the outgoing message in a single local transaction, using a
+  **transactional outbox**, and relay the message afterward with
+  xref:change-data-capture.adoc[*change data capture*]. Delivery is at
+  least once, so consumers must be xref:idempotent.adoc[*idempotent*].
+
+== Trade-offs
+
+Coordinating several participants costs additional network round trips on
+every commit, which adds xref:latency.adoc[*latency*]. Locks are held for the
+duration, which limits concurrency and xref:throughput.adoc[*throughput*]. And
+a transaction cannot commit while any participant is unreachable, which lowers
+xref:availability.adoc[*availability*]. This is the
+xref:cap-theorem.adoc[*CAP theorem*] trade-off showing up in
+transaction processing.
+
+For this reason, the best distributed transaction is often the one that is
+designed away. Drawing service boundaries so that data that must change
+together lives in one place, as in the xref:aggregate.adoc[*aggregate*] of
+xref:domain-driven-design.adoc[*domain-driven design*] or with a
+xref:database-per-service.adoc[*database per service*], keeps most
+operations local. Accepting xref:eventual-consistency.adoc[*eventual consistency*]
+for the rest, and designing operations to be safely retried, is usually
+cheaper than paying for atomic commit across services.
 
 == See also
 
 * xref:database.adoc[*Databases*]
-
+* xref:rollback.adoc[*Rollback*]
