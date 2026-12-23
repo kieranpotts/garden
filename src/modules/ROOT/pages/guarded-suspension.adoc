@@ -1,9 +1,8 @@
 = Guarded suspension
 
-*Guarded suspension* manages an operation that can run only once some condition
-holds, and the condition may not hold at the moment it is called. The calling
-thread is suspended until the *guard* condition is true, and is then resumed to
-carry out the operation.
+*Guarded suspension* delays an operation until its *guard* condition is true.
+If the condition is false when the operation is called, the calling thread
+is suspended. It resumes when the condition holds.
 
 The classic case is taking an item from a buffer that is empty. The consumer
 waits until a producer has put something there, and is woken when it does.
