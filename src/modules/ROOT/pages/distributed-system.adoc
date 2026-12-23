@@ -2,18 +2,16 @@
 
 :link-mit-distsys:  https://www.youtube.com/@6.824/videos
 
-A *distributed system* is a general term for any network of computers working
+A *distributed system* is a network of computers working
 as one coherent system. Distributed systems include
 xref:cloud-computing.adoc[*cloud computing*] services and
 xref:peer-to-peer-architecture.adoc[*peer-to-peer networks*].
 
 A computer program that is partitioned across multiple nodes in a distributed
-system is called a distributed program or distributed software. Components of
-a distributed program are located on multiple networked computers, and the
-components coordinate their actions by passing messages between themselves
-over the network.
+system is called a distributed program or distributed software. Its components
+coordinate their actions by exchanging messages over the network.
 
-Examples of distributed software include applications like Hadoop (for
+Examples include Hadoop (for
 xref:big-data.adoc[*big data*] processing), Kubernetes (for
 xref:container-orchestration.adoc[*container orchestration*]), and Cassandra
 (a xref:distributed-database.adoc[*distributed database*]).
@@ -37,8 +35,7 @@ Every distributed system shares three fundamental properties.
 * Its components do not share a *global clock*.
 
 These properties distinguish distributed systems from single-node systems, and
-they are collectively the root cause of most of the challenges described in
-this document.
+together they explain most of the challenges described below.
 
 == Designing distributed systems
 
@@ -64,7 +61,7 @@ But distribution of processing and data has significant *trade-offs* in
 xref:system-design.adoc[*system design*].
 
 Although individual units within a distributed system may be simpler and
-more more xref:resilience.adoc[*resilient*] due to increased
+more xref:resilience.adoc[*resilient*] due to increased
 xref:isolation.adoc[*isolation*], overall a distributed system will
 always have more *points of failure* and a higher degree of
 xref:complexity.adoc[*accidental complexity*] than single-node systems
@@ -75,8 +72,8 @@ operational constraints like xref:latency.adoc[*latency*] and *bandwidth*.
 
 Reasoning about xref:concurrency.adoc[*concurrency*], managing
 xref:consistency.adoc[*data consistency*], and designing
-xref:monitoring.adoc[*monitoring*] solutions, are other concerns
-that are particularly challenging in distributed software design.
+xref:monitoring.adoc[*monitoring*] solutions are also particularly
+challenging in distributed systems.
 
 _Distributed programming is hard._ The main challenges in designing
 distributed software are the following.
@@ -87,8 +84,8 @@ distributed software are the following.
   xref:system-design.adoc[*system design*]. Distributed software is subject
   to a wide range of potential failure modes, including network failures,
   delayed messages, and node crashes. The principle of *designing for failure*
-  means designing each service in a way that it can tolerate failures in
-  dependent services. For example, if an email service goes offline, emails
+  means each service must tolerate failures in the services it depends on.
+  For example, if an email service goes offline, emails
   should be queued for delivery and sent later when the email service comes
   back online.
   xref:asynchronous-communication.adoc[*Asynchronous communication patterns*]
@@ -96,11 +93,10 @@ distributed software are the following.
   temporal coupling* (where the availability of one service is dependent
   on the immediate availability of another). Design patterns such as
   xref:circuit-breaker.adoc[*circuit breakers*] and xref:bulkhead.adoc[*bulkheads*]
-  also help to improve the fault tolerance of distributed systems by isolating
-  failures, so preventing failures in one component from cascading into other
-  components. xref:disaster-recovery.adoc[*Disaster recovery*] planning is
-  also important. It is the process of designing services to recover quickly,
-  in an automated way, from failures.
+  also isolate failures so they don't cascade from one component to another.
+  xref:disaster-recovery.adoc[*Disaster recovery*] planning is
+  also important. It involves designing services to recover quickly
+  and automatically from failures.
 
 * *Latency and bandwidth* — xref:latency.adoc[*Latency*] and *bandwidth* are
   two key performance metrics in distributed systems. Latency is the time it
@@ -116,7 +112,7 @@ distributed software are the following.
   xref:concurrency.adoc[*concurrency*] and ensuring
   xref:consistency.adoc[*eventual consistency*] become key design concerns.
   xref:cap-theorem.adoc[*CAP theorem*] is relevant in distributed systems
-  that that xref:replication.adoc[*replicate*] data between nodes.
+  that xref:replication.adoc[*replicate*] data between nodes.
 
 * *Observability* — xref:monitoring.adoc[*Monitoring*],
   xref:logging.adoc[*logging*], and *debugging* all become much more complex
