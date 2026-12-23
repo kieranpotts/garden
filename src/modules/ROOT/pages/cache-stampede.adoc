@@ -1,8 +1,8 @@
 = Cache stampede
 
 A *cache stampede*, also called a *thundering herd* or *dogpile*, is a
-*failure mode* in which many concurrent requests all miss the same missing
-*cache* entry and all go to the source of truth at once to rebuild it.
+*failure mode* in which many concurrent requests miss the same *cache*
+entry and go to the source of truth at once to rebuild it.
 
 A cache exists to shield the source from load, so while a popular entry is
 absent, that protection is gone, and a sudden burst of identical expensive
@@ -20,8 +20,8 @@ prolongs the stampede.
   requests expires, and every in-flight request for it misses before any one of
   them can refill it. This is sometimes distinguished as *cache breakdown*.
 
-* *Cold start.* A cache that starts empty, after a restart or failover, has no
-  entries at all until requests refill it. Cache warming, which preloads
+* *Cold start.* After a restart or failover, requests may hit an empty
+  cache. Cache warming, which preloads
   essential data before the system takes traffic, reduces the impact.
 
 * *Eviction.* A hot entry removed under a
