@@ -1,10 +1,9 @@
 = Join pattern
 
-The *join pattern* provides a way to write concurrent programs in which an
-action is run only when several messages or events, which may arrive from
-different threads or at different times, have all been received. A *join*
-declares the set of things to wait for, and the body to run when they have all
-turned up.
+The *join pattern* lets a concurrent program wait for several messages or
+events before running an action. They may arrive from different threads or
+at different times. A *join* declares what to wait for and the code to run
+once everything has arrived.
 
 For example, a body might need both a request and a free resource. Declaring the
 join as "request and resource" lets the system run the body when both are
