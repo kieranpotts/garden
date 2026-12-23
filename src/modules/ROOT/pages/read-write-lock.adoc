@@ -11,9 +11,9 @@ xref:parallelism.adoc[*parallelism*] than a plain lock, which would
 force them to queue. The gain is greatest when reads far outnumber
 writes and each read takes some time.
 
-There are policies to settle when readers and writers are both waiting. If
-readers are always favored, a steady stream of them can starve a writer. If
-writers are favored, readers may wait for long.
+When readers and writers are both waiting, a policy determines who goes
+first. If readers always go first, a steady stream of them can starve a
+writer. Favoring writers can leave readers waiting a long time.
 
 Some implementations let a reader upgrade to a writer, which is a common cause
 of xref:deadlock.adoc[*deadlock*]. The bookkeeping makes the lock slower than a
