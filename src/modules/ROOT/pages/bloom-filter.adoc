@@ -1,9 +1,9 @@
 = Bloom filter
 
 A *bloom filter* is a probabilistic *data structure* used to test whether an
-element is a member of a set. It is similar to a `Set`, in that you can add
-items to it and check whether items are present, but with a critical difference
-— it cannot give a definitive "yes."
+element is a member of a xref:set.adoc[*set*]. It is similar to a `Set`, in that
+you can add items to it and check whether items are present, but with a critical
+difference — it cannot give a definitive "yes."
 
 A bloom filter can say with certainty that an item is _not_ in a set. But
 when it reports that an item is present, that answer is only a "maybe."
@@ -45,8 +45,9 @@ response saves a disk access entirely.
 
 == How bloom filters work
 
-At its core, a bloom filter is a fixed-size array of bits, all initialized to
-`0`. It uses `k` independent xref:hashing.adoc[*hash functions*].
+At its core, a bloom filter is a fixed-size xref:array.adoc[*array*] of bits,
+all initialized to `0`. It uses `k` independent
+xref:hashing.adoc[*hash functions*].
 
 To add an item, the item is passed through each of the `k` hash functions. Each
 hash value is taken modulo the array length to produce a bit position. All `k`
