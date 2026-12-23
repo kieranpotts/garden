@@ -14,7 +14,7 @@ and the broker are separate systems, with no shared transaction between them.
 This is called a *dual write*, and either order is unsafe.
 
 * If the service commits to the database and then crashes before publishing,
-  the change happens but nobody is told. Downstream systems never find out.
+  downstream systems never hear about the change.
 
 * If it publishes first and the database transaction then fails, an event is
   sent for a change that never happened.
