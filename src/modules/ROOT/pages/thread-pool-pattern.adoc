@@ -13,9 +13,10 @@ number of processor cores for work that is heavy on computation, and larger for
 work that spends a lot of its time waiting for input and output.
 
 The pool is an instance of the xref:object-pool.adoc[*object pool*] pattern, and
-the queue in front of it is a way of applying back pressure on submitters. If
-tasks wait on one another while all the workers are occupied, the pool can
-*deadlock*, which is called *thread starvation*.
+the queue in front of it is a way of applying
+xref:backpressure.adoc[*backpressure*] on submitters. If tasks wait on one
+another while all the workers are occupied, the pool can *deadlock*, which is
+called *thread starvation*.
 
 Pools are found in application servers, in the runtimes of many languages, and
 in the xref:reactor-pattern.adoc[*reactor pattern*], where they take on slow
