@@ -18,10 +18,10 @@ increase cost where pricing is per byte transferred. Keeping the payload out of
 the broker avoids these problems, and lets the payload live in storage that is
 better suited to bulk data, such as xref:object-storage.adoc[*object storage*].
 
-It's also useful where only some of the consumers need the payload, because the
-others can read the lightweight message and skip the download, and where the
-payload contains sensitive data that mustn't pass through the broker, which can
-instead hold just a reference protected by the store's own access controls.
+When only some consumers need the payload, the others can read the lightweight
+message and skip the download. If the payload contains sensitive data that
+mustn't pass through the broker, the broker can hold just a reference
+protected by the store's own access controls.
 
 == How it works
 
@@ -29,7 +29,7 @@ instead hold just a reference protected by the store's own access controls.
     identifier or URL.
 
 2.  The sender publishes a message containing the reference, and any metadata
-    that consumers need in order to route the message.
+    that consumers need to route the message.
 
 3.  The consumer receives the message, and reads the payload from the data
     store using the reference.
