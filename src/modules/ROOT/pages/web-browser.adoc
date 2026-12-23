@@ -17,9 +17,9 @@ through a sequence of steps to display it.
     (`example.com`), and a path (`/hello`). The scheme determines the protocol
     and default port.
 
-2.  *Check its caches.* The browser may already hold a fresh copy of the
-    resource, based on the `Cache-Control` headers of an earlier response, in
-    which case it needs no network request at all.
+2.  Check its xref:caching.adoc[*caches*]. The browser may already hold a fresh
+    copy of the resource, based on the `Cache-Control` headers of an earlier
+    response, in which case it needs no network request at all.
 
 3.  *Resolve the host.* The browser asks for the host's IP address, using its
     own cache, the operating system's cache, or a recursive resolver. See
@@ -28,8 +28,8 @@ through a sequence of steps to display it.
 4.  *Connect.* The browser opens a xref:tcp.adoc[*TCP*] connection to the IP
     address and, for `https`, performs a
     xref:transport-layer-security.adoc[*TLS*] handshake, to authenticate the
-    server and encrypt the connection. Newer versions of HTTP use QUIC over
-    xref:udp.adoc[*UDP*] instead.
+    server and encrypt the connection. Newer versions of HTTP use
+    xref:quic.adoc[*QUIC*] over xref:udp.adoc[*UDP*] instead.
 
 5.  *Request and receive.* The browser sends an HTTP request, such as
     `GET /hello`, and receives a response with a status code, headers, and a
@@ -46,8 +46,9 @@ through a sequence of steps to display it.
 The browser's rendering engine converts the document into pixels in several
 stages.
 
-1.  It parses the HTML into a tree of nodes called the *Document Object Model*
-    (DOM), and the CSS into a similar tree of style rules.
+1.  It parses the HTML into a xref:tree.adoc[*tree*] of nodes called the
+    *Document Object Model* (DOM), and the CSS into a similar tree of style
+    rules.
 
 2.  It combines them into a render tree of the visible elements, with their
     computed styles.
