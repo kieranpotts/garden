@@ -10,6 +10,24 @@ RabbitMQ is a traditional xref:message-queue.adoc[*message queue*] system. It is
 
 * Sporadic, "bursty" data flow.
 
+RabbitMQ is an open-source xref:message-broker.adoc[*message broker*], written in Erlang. It was begun in 2007 by Rabbit Technologies, a joint venture of LShift and CohesiveFT, to provide an open implementation of the AMQP standard, and it's now maintained by VMware, a part of Broadcom. It natively implements AMQP 0-9-1, and supports other xref:messaging-protocol.adoc[*messaging protocols*], including AMQP 1.0, xref:mqtt.adoc[*MQTT*], and STOMP, through plugins. Its Erlang foundations give it good support for concurrency and fault tolerance, and brokers can be joined in a cluster, with queues replicated for xref:durability.adoc[*durability*] and availability.
+
+== Core concepts
+
+* A *producer* is an application that sends messages. A *consumer* is an application that receives them.
+* A *queue* is a named buffer that stores messages until they're consumed.
+* An *exchange* receives messages from producers, and routes them to queues using rules. Producers never send messages directly to a queue.
+* A *binding* is a link between an exchange and a queue, which carries the criteria that the exchange uses to route messages.
+
+How an exchange applies its bindings depends on its type.
+
+* A *direct* exchange routes a message to the queues whose binding key exactly matches the message's routing key.
+* A *fanout* exchange copies each message to every queue bound to it, and ignores the routing key.
+* A *topic* exchange matches the routing key against patterns in the bindings, in which `*` matches exactly one word and `#` matches zero or more words. For example, a binding of `orders.*` receives messages with the routing key `orders.created`.
+* A *headers* exchange routes on message header attributes instead of the routing key.
+
+In a typical flow, a producer publishes a message to an exchange along with a routing key. The exchange looks at its bindings, and delivers a copy to each matching queue. The message waits there until a consumer, which has subscribed to the queue, receives it. The consumer acknowledges it when it has finished, and the broker removes it.
+
 == Message routing in RabbitMQ
 
 image::rabbitmq-message-routing.svg[opts=inline]
@@ -24,11 +42,15 @@ If something goes wrong and a consumer fails to process a message, we need some 
 
 How this is done varies between message queues and stream processing systems.
 
-RabbitMQ uses a concept called acknowledgements. Simply, consumers poll the queue for new messages, and when it is finished processing that data it sends an acknowledgement back to the queue. RabbitMQ will wait for an acknowledgment, and if it doesn't receive one in a certain period of time, then it will resend that data out to another consumer.
+RabbitMQ uses a concept called acknowledgements. Simply, the broker delivers each message to a consumer (or the consumer fetches it from the queue), and when the consumer has finished processing that data it sends an acknowledgement back to the queue. RabbitMQ will wait for an acknowledgment, and if it doesn't receive one in a certain period of time, then it will resend that data out to another consumer.
 
 This model tends to run better when we have long-running tasks. By comparison, the offset model used by xref:kafka.adoc[*Kafka*] is better when we're processing batches of data – large quantities of small events.
 
 When a message is rejected or has exhausted its retries, RabbitMQ can route it through a dead-letter exchange into a xref:dead-letter-queue.adoc[*dead letter queue*], where it is retained for inspection and replay.
+
+== Flow control
+
+RabbitMQ pushes messages to subscribed consumers, rather than waiting to be asked for them, so it needs a way to stop a slow consumer from being swamped. Each consumer sets a *prefetch* limit, which is the number of unacknowledged messages that the broker may have outstanding to it at once. When the consumer acknowledges a message, a slot frees up, and the broker sends another. This keeps a consumer's workload bounded, and lets messages queue up for other, faster consumers to take, which suits the xref:competing-consumers.adoc[*competing consumers*] pattern. AMQP 1.0 achieves the same result with link credit, in which the consumer grants the broker credit for a number of messages. See also xref:backpressure.adoc[*backpressure*].
 
 == See also
 

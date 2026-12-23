@@ -81,6 +81,18 @@ Around the core broker sits a small ecosystem. Kafka Connect is a framework of s
 
 Kafka underpins xref:big-data.adoc[*big data*] pipelines for log aggregation, real-time analytics, xref:observability.adoc[*observability*] telemetry, and microservice xref:event-driven-architecture.adoc[*event-driven*] backbones. It is also the transport of choice for many event sourcing implementations, since its retained, ordered, replayable log matches the pattern's needs. Managed and compatible offerings include Confluent Cloud, Amazon MSK, and WarpStream. Redpanda is a drop-in Kafka-compatible broker written in C++.
 
+== When to use Kafka
+
+Kafka is a good fit when several independent consumers need to process the same stream of events, each at its own pace, and when throughput is high enough that horizontal scalability matters. Its xref:publish-subscribe-pattern.adoc[*publish-subscribe*] model, consumer groups, and retained log let each consumer group process a topic in parallel, and replay it from an earlier offset when needed. For example, when a payment completes, the notification service and the inventory service can each consume the same event independently.
+
+It is not the right answer to every problem, and is often chosen out of habit. Many problems need no events at all, and are better served by a plain xref:request-response.adoc[*request-response*] call. Where a simple work queue is all that's needed, a xref:message-queue.adoc[*message queue*] or xref:task-queue.adoc[*task queue*], such as xref:rabbitmq.adoc[*RabbitMQ*], is easier to run. Kafka also does not compensate for other weaknesses of a design.
+
+* It doesn't fix capacity problems without sensible partitioning and infrastructure planning. Throughput depends on the number of partitions, and a hot partition key can still become a bottleneck.
+* It doesn't fix a poorly designed API or event schema.
+* It provides xref:durability.adoc[*durability*], but not xref:strong-consistency.adoc[*strong consistency*] between the systems that produce and consume its events, which remain eventually consistent.
+
+Running a Kafka cluster is a significant operational commitment, so the question to ask is whether it's solving a scalability or decoupling problem, or just hiding an underlying one.
+
 == See also
 
 * xref:message-broker.adoc[*Message broker*]

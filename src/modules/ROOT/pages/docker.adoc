@@ -22,6 +22,68 @@ Docker was originally built for xref:linux.adoc[*Linux*], but it has since been 
 
 The license agreement for *Docker Desktop* requires a subscription for commercial use. Alternative Docker-compatible container management systems include Podman Desktop, Rancher Desktop by SUSE, and OrbStack (Mac only). There's also a command line tool called Colima.
 
+== Architecture
+
+Docker uses a client-server model. The Docker client sends commands, such as
+`docker build` and `docker run`, to the Docker daemon over its REST API. The
+daemon does the work of building images, running containers, and managing
+networks and volumes, and it pulls images from, and pushes them to, a registry.
+The client and daemon can run on the same machine or on different ones.
+
+image::docker-architecture.svg[opts=inline]
+
+== Images and containers
+
+An *image* is a read-only, layered template containing an application and
+everything it needs to run, and a *container* is a running instance of an image.
+The relationship is similar to that of a class and an object. One image can start
+any number of containers. `docker build` creates an image from a
+xref:dockerfile.adoc[*Dockerfile*], and `docker run` creates and starts a
+container from an image. Images are removed with `docker rmi`, and containers
+with `docker rm`, and `docker ps -a` lists containers and their status.
+
+Applications made of several containers are usually defined and started together
+with Docker Compose.
+
+== Data persistence
+
+A container gets a writable layer on top of its image. Data written there
+survives the container being stopped and restarted, but it is deleted when the
+container is removed, and it is tied to that one container. Data that must
+outlive the container is stored in a *volume*, which Docker manages outside the
+container's filesystem, or in a *bind mount* of a host directory. Containers are
+designed to be disposable, and so are best used for xref:stateless.adoc[*stateless*]
+workloads, with state kept in volumes or external services.
+
+== Security
+
+Because containers share the host's kernel, their isolation is weaker than that
+of a xref:virtual-machine.adoc[*virtual machine*], and a kernel vulnerability or a
+misconfigured container can affect the host and its neighbors. Typical concerns
+are:
+
+* container escape, where a compromised container reaches the host or other
+  containers, which is worse when the container runs as root or with extra
+  privileges;
+* a container that consumes all the host's CPU or memory, starving the others,
+  which is limited by resource constraints (cgroups);
+* tampered or vulnerable images, which is why images should come from trusted
+  registries, be scanned, and ideally be signed;
+* secrets baked into images or passed insecurely between containers.
+
+Common mitigations are to run as a non-root user, use minimal base images, set
+resource limits, and keep secrets out of images.
+The Docker daemon's historical need for root privileges is one reason for
+rootless alternatives like Podman, described below.
+
+== Monitoring
+
+`docker stats` shows live CPU, memory, and network use per container, similar to
+`top`, and `docker events` streams lifecycle events from the daemon, such as
+container start, die, and destroy. `docker logs` retrieves a container's output.
+In production these are usually replaced by xref:monitoring.adoc[*monitoring*]
+agents and centralized xref:logging.adoc[*logging*].
+
 == Container registries
 
 {link-docker-hub}[Docker Hub] is a registry of Docker container images. It gives access to thousands of container images that you can download and run on demand, including "official images" that are maintained by the authors of applications like Redis, Mongo, Postgres, etc., and which are usually synchronized with the latest stable releases of those applications.
@@ -103,4 +165,3 @@ Other advantages of Podman include:
 * xref:containerization.adoc[*Containerization*]
 * xref:kubernetes.adoc[*Kubernetes*]
 * xref:software-delivery-and-operations.adoc[*Software delivery and operations*]
-

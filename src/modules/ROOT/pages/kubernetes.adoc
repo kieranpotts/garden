@@ -19,6 +19,16 @@ A Kubernetes deployment takes the form of a cluster, a set of machines that toge
 
 The control plane's components include the API server (`kube-apiserver`), the scheduler (`kube-scheduler`), and a distributed key-value store (`etcd`) that persists the cluster's state. Each worker node runs a `kubelet` agent that reports to the control plane, a `kube-proxy` that handles networking, and a xref:container.adoc[*container*] runtime such as `containerd` or CRI-O. The split between control plane and worker nodes is the same pattern that container orchestration systems in general adopt — see container orchestration for the broader treatment.
 
+image::kubernetes-architecture.svg[opts=inline]
+
+The API server is the hub of the cluster. Users and automation, such as the `kubectl` command-line tool and xref:ci-cd.adoc[*CI/CD*] systems, talk to it over HTTPS, and all the other components talk to it too, over mutually authenticated TLS. Only the API server reads and writes `etcd`, so it is also the single gatekeeper for authentication, authorization, and validation. The other control plane components work by watching the API server for changes to objects and acting on them.
+
+* The scheduler watches for new Pods that have no node assigned, and picks a node for each, based on resource requests, constraints, and affinity rules.
+* The controller manager runs the control loops that make the cluster's actual state match the desired state, such as restarting failed Pods or maintaining the right number of replicas.
+* The cloud controller manager integrates with a cloud provider's API, to provision resources such as load balancers and storage volumes, and to detect when a node's machine has been removed.
+
+On each worker node, the `kubelet` starts and monitors the node's Pods through a container runtime, using the Container Runtime Interface (CRI), and reports their status back to the API server. The `kube-proxy` maintains the network rules that route traffic to Pods and implements Kubernetes Services. Cluster add-ons, such as CoreDNS for cluster-internal xref:dns.adoc[*DNS*], a Container Network Interface (CNI) plugin for Pod networking, and a metrics server, run as Pods on the cluster itself.
+
 == The API object model
 
 Everything in Kubernetes is an object expressed in a manifest and managed through the API server. A *Pod* is the smallest deployable unit: one or more tightly-coupled containers that share storage and networking and are scheduled together. Higher-level abstractions build on pods. A *Deployment* manages a set of replica pods and drives rolling updates and rollbacks, the K8s expression of xref:deployment-strategy.adoc[*deployment strategies*]. A *Service* exposes a stable network endpoint that fronts a set of pods, and an *Ingress* routes external traffic into the cluster. Custom Resource Definitions (CRDs) extend the model with new object kinds, which is how ecosystem projects such as Knative and xref:service-mesh.adoc[*service meshes*] integrate with the platform rather than running alongside it.
