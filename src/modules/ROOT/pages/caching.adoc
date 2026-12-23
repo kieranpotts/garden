@@ -3,20 +3,17 @@
 :link-redis:     https://redis.io/
 :link-memcached: https://memcached.org/
 
-*Caching* is a technique used to temporarily store copies of data and other
-artifacts in high-speed storage layers, to reduce the time taken to access
-the data.
+*Caching* temporarily stores copies of data and other artifacts in high-speed
+storage for faster access.
 
 The primary goal of caching is to improve system
 xref:performance.adoc[*performance*]. Other benefits include
 higher xref:availability.adoc[*availability*], and
 greater xref:scalability.adoc[*scalability*].
 
-These benefits are achieved by reducing xref:latency.adoc[*latency*]
-(for example, by using technologies that are more highly optimized for
-fast data retrieval than the main data store), and increasing
-xref:throughput.adoc[*throughput*] (for example, by offloading some
-requests from the main data store).
+A cache can reduce xref:latency.adoc[*latency*] by serving data faster than
+the main data store. Offloading requests from the main store can also
+increase xref:throughput.adoc[*throughput*].
 
 Caching is most beneficial for read-heavy
 xref:access-pattern.adoc[*access patterns*],
@@ -72,13 +69,10 @@ There are only two hard things in Computer Science:
 cache invalidation and naming things.
 ____
 
-Caching comes with its own sets of challenges. The main difficulty is
-maintaining data xref:consistency.adoc[*consistency*]. When data changes
-in the source of truth, the cached copies become stale. There are various
-strategies that can be implemented to maintain consistency between
-sources and caches.
-
-Caching strategies include the following.
+The main difficulty with caching is maintaining data
+xref:consistency.adoc[*consistency*]. When data changes
+in the source of truth, the cached copies become stale. The following strategies
+help keep caches consistent with their sources.
 
 *Read-through.* The cache sits between the application and the source of truth.
 All reads go through the cache. On a cache miss, the cache itself fetches data
@@ -142,8 +136,7 @@ See xref:cache-eviction-policy.adoc[*cache eviction policies*].
 
 == Cache errors
 
-Caches can go wrong in a number of ways. Four common cache errors are
-the following.
+Four common cache errors are worth watching for.
 
 * *Cache stampede.* This happens when a hot key expires, or many keys expire
   at the same time, and a flood of concurrent requests overloads the source of
@@ -151,10 +144,9 @@ the following.
   xref:cache-stampede.adoc[*cache stampede*].
 
 * *Cache penetration.* This happens when a requested key does not exist in
-  either the cache or the source, and therefore the application cannot retrieve
-  the relevant data from any source. One possible mitigation strategy is to
+  either the cache or the source. One way to avoid unnecessary queries is to
   use a xref:bloom-filter.adoc[*bloom filter*] to check for the key's
-  existence. If the key does not exist, we can avoid querying the source.
+  existence before querying the source.
 
 * *Cold start.* This happens when a cache is empty, such as after a system
   restart, and all requests must be served from the source-of-truth until
