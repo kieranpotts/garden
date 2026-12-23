@@ -8,9 +8,8 @@
 // TODO: https://www.researchgate.net/publication/322500050_Fallacies_of_Distributed_Computing_Explained
 // TODO: https://web.archive.org/web/20070811082651/http://java.sys-con.com/read/38665.htm
 
-The *eight fallacies of distributed computing* are a set of assertions that
-describe false assumptions that are often made by programmers who are new to
-xref:distributed-system.adoc[*distributed systems*].
+The *eight fallacies of distributed computing* are false assumptions often made
+by programmers new to xref:distributed-system.adoc[*distributed systems*].
 
 Each assumption is true, or nearly true, on a single machine or on a quiet local
 network, which is why it is so easy to carry it unnoticed into a design where
@@ -30,9 +29,8 @@ and xref:service-discovery.adoc[*service discovery*].
 
 The eight fallacies are:
 
-1.  *The network is reliable.* The effect of making this assumption is that
-    distributed programs are written with little *error handling* for network
-    errors. Network errors can occur for a variety of reasons, including power
+1.  *The network is reliable.* Programmers who assume this tend to write
+    little *error handling* for network failures. Causes include power
     failure, hardware failures, network congestion (including from
     *denial-of-service* attacks), and software errors in the downstream
     services. A network error is any category of error that prevents a component
@@ -81,8 +79,8 @@ The eight fallacies are:
     network, and for all services to distrust input from other services
     (including other services in the same internal network).
 
-5.  *Topology doesn't change.* Changes in *network topology* can have effects on
-    both bandwidth and latency issues. When you deploy an application in the
+5.  *Topology doesn't change.* Changes in *network topology* can affect
+    both bandwidth and latency. When you deploy an application in the
     wild, the network topology is usually outside of your control. The
     operations team may add and remove servers, and make other changes to the
     network configuration, over time. And server and network faults can cause
@@ -95,13 +93,11 @@ The eight fallacies are:
     central DNS server managing routing tables (the mapping of DNS names to
     IP addresses).
 
-6.  *There is only one administrator.* A common assumption in distributed
-    software design is that there will always be one single administrator who
-    is responsible for the operation and maintenance of the entire system. In
-    reality, different people are more likely to be responsible for different
-    parts. This is particularly true where components of a distribute program
-    are operated by third parties external to the main organization. Without a
-    single authority, there is a risk of conflicting policies and procedures
+6.  *There is only one administrator.* Designers often assume one person
+    operates and maintains the entire system. In practice, different people
+    usually manage different parts, especially when third parties operate
+    some components. Without a single authority,
+    there is a risk of conflicting policies and procedures
     being implemented. For example, upgrades to database management systems
     may require corresponding changes to the configuration of object-relational
     mapping code. And system administrators may change disk quotas or set more
@@ -125,11 +121,9 @@ The eight fallacies are:
     high-volume distributed system.
 
 8.  *The network is homogeneous.* This fallacy encompasses the first three
-    fallacies. A common assumption made by programmers new to distributed
-    programming is that every part of a distributed system will have consistent
-    performance. But components within distributed systems do not behave
-    uniformly, with identical performance, because networks vary in latency,
-    bandwidth, and reliability. This variance can change over time, also. In
+    fallacies. Programmers new to distributed systems often expect uniform
+    performance across components. But latency, bandwidth, and reliability
+    vary across networks and over time. In
     addition, different nodes within the network may have different hardware
     specifications, and they may run different operating systems, leading to
     inconsistencies in processing and performance.
