@@ -40,7 +40,7 @@ Service discovery can be implemented in several ways, with different trade-offs.
 
 * *DNS-based discovery.* xref:dns.adoc[*DNS*] resolves service names to IP addresses and needs no separate registry. It is universally supported and caches well, but records are slow to update and multi-level caching makes entries go stale. It suits relatively stable sets of instances more than rapidly churning ones.
 
-* *Built-in discovery.* Container orchestration platforms such as xref:kubernetes.adoc[*Kubernetes*] provide discovery as a built-in capability. A Kubernetes *Service* exposes a stable virtual IP and DNS name that fronts a dynamically changing set of pods, while a per-node proxy routes traffic to a healthy backing instance, providing server-side discovery as part of the platform.
+* *Built-in discovery.* Container orchestration platforms such as Kubernetes provide discovery as a built-in capability. A Kubernetes *Service* exposes a stable virtual IP and DNS name that fronts a dynamically changing set of pods, while a per-node proxy routes traffic to a healthy backing instance, providing server-side discovery as part of the platform.
 
 A xref:service-mesh.adoc[*service mesh*] layers on top of the orchestrator's built-in discovery, typically via a sidecar proxy on each host that handles discovery, load balancing, and retries uniformly across all services.
 

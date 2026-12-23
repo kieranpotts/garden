@@ -38,7 +38,7 @@ for a catalog of these patterns.
 
 An xref:event-bus.adoc[*event bus*] is a broker specialized for pubsub fan-out.
 A xref:stream-processing-system.adoc[*stream processing system*] such as
-xref:kafka.adoc[*Kafka*] is a broker built around a durable, replayable
+Kafka is a broker built around a durable, replayable
 log rather than a queue that is drained on read.
 
 == Broker responsibilities
@@ -77,7 +77,7 @@ routing, transformation, and protocol translation, which a bare queue
 does not provide.
 
 In practice, the products commonly called message brokers
-— xref:rabbitmq.adoc[*RabbitMQ*], ActiveMQ, and Amazon SQS — expose
+— RabbitMQ, ActiveMQ, and Amazon SQS — expose
 queues alongside exchanges, topics, and routing rules. The products
 commonly called message queues are usually the queue abstraction inside
 such a broker, or a hosted service that offers queue semantics directly.
@@ -124,9 +124,9 @@ and so suit different needs.
 |Java and JMS-based enterprise integration, and mixed-protocol environments.
 |===
 
-The choice usually comes down to the problem rather than the products. See
-xref:kafka.adoc[*Kafka*] for when a log-based system is, and isn't, the
-right fit.
+Use a queue when workers share a backlog of jobs. Choose a replayable
+xref:event-stream.adoc[*event stream*] when several services need to process
+the same history independently.
 
 == See also
 

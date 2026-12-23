@@ -14,7 +14,7 @@ Retaining the failed message is what makes a DLQ an essential part of xref:fault
 
 A message is typically moved to a DLQ after a xref:retry.adoc[*retry mechanism*] has tried and failed to process it a configured number of times. This distinguishes transient failures, which retries are designed to absorb, from permanent ones such as malformed payloads, unsupported schema versions, or references to missing data. Retries will not fix a permanent failure, so the message is diverted rather than retried forever.
 
-The exact triggers vary by broker. Amazon SQS dead-letters a message once its `receiveCount` exceeds a queue's `maxReceiveCount`. xref:rabbitmq.adoc[*RabbitMQ*] can dead-letter messages that are rejected with `basic.nack` or `basic.reject` (with `requeue` set to false), that expire in a dead-letter exchange, or that exceed a queue length limit. xref:kafka.adoc[*Kafka*] has no built-in DLQ concept. The convention is to route failed records to a separate error or dead-letter topic, typically via a Streams `branch` or a producer in the consumer's error handler.
+The exact triggers vary by broker. Amazon SQS dead-letters a message once its `receiveCount` exceeds a queue's `maxReceiveCount`. RabbitMQ can dead-letter messages that are rejected with `basic.nack` or `basic.reject` (with `requeue` set to false), that expire in a dead-letter exchange, or that exceed a queue length limit. Kafka has no built-in DLQ concept. The convention is to route failed records to a separate error or dead-letter topic, typically via a Streams `branch` or a producer in the consumer's error handler.
 
 == Common pitfalls
 

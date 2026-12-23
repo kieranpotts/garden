@@ -20,7 +20,7 @@ A task queue has four cooperating parts.
 
 * *Producers* are the application code that submits a task. They serialise the task's name and arguments into a message and hand it to a broker, then return immediately without waiting for the task to run.
 
-* A xref:message-broker.adoc[*message broker*] (often a dedicated xref:message-queue.adoc[*message queue*] such as xref:rabbitmq.adoc[*RabbitMQ*] or Amazon SQS, or a xref:redis.adoc[*Redis*] list or stream) holds the queued task until a worker is ready for it. The broker provides the durability and ordering semantics the queue relies on.
+* A xref:message-broker.adoc[*message broker*] (often a dedicated xref:message-queue.adoc[*message queue*] such as RabbitMQ or Amazon SQS, or a xref:redis.adoc[*Redis*] list or stream) holds the queued task until a worker is ready for it. The broker provides the durability and ordering semantics the queue relies on.
 
 * *Workers* are processes that pull tasks from the broker, deserialise them, execute the function they name, and report success or failure. Workers run independently of the producers and can be scaled, restarted, and isolated from the application servers that submit work.
 
@@ -66,7 +66,7 @@ A task queue sits between two neighbouring concepts, and the boundary is worth d
 
 == Examples
 
-{link-celery}[Celery] is the canonical distributed task queue for Python. Tasks are defined as ordinary Python functions and executed either synchronously (in the foreground, for instant execution) or asynchronously (in the background). Celery is commonly paired with xref:rabbitmq.adoc[*RabbitMQ*] as its broker, but it can also use Amazon SQS, xref:redis.adoc[*Redis*], or a database. Its communication protocol has been reimplemented in other languages, with libraries available for JavaScript, TypeScript, and PHP.
+{link-celery}[Celery] is the canonical distributed task queue for Python. Tasks are defined as ordinary Python functions and executed either synchronously (in the foreground, for instant execution) or asynchronously (in the background). Celery is commonly paired with RabbitMQ as its broker, but it can also use Amazon SQS, xref:redis.adoc[*Redis*], or a database. Its communication protocol has been reimplemented in other languages, with libraries available for JavaScript, TypeScript, and PHP.
 
 The same pattern appears across most language ecosystems: {link-rq}[RQ] and {link-dramatiq}[Dramatiq] for Python, {link-sidekiq}[Sidekiq] for Ruby, {link-bullmq}[BullMQ] for Node.js, and {link-masstransit}[MassTransit] and {link-hangfire}[Hangfire] for .NET. Cloud platforms offer hosted equivalents such as Google Cloud Tasks and Amazon SQS with xref:function-as-a-service.adoc[*serverless functions*], which remove the operational burden of running workers at the cost of less control over the worker model and the result backend.
 

@@ -8,7 +8,7 @@ The main characteristics of CDC are:
 
 * It captures row-level database changes, not business logic.
 
-* It's most commonly implemented by reading the database's transaction log, eg https://debezium.io/[Debezium] reads the MySQL binlog or the PostgreSQL write-ahead log, typically publishing changes to xref:kafka.adoc[*Kafka*] via Kafka Connect. Less common alternatives are **trigger-based CDC**, which uses database triggers to write changes to a shadow table, and **query-based CDC**, which polls tables for rows with a newer timestamp or version column. Log-based CDC is generally preferred, because it adds no load to the write path and, unlike polling, it captures hard deletes.
+* It's most commonly implemented by reading the database's transaction log, eg https://debezium.io/[Debezium] reads the MySQL binlog or the PostgreSQL write-ahead log, typically publishing changes to Kafka via Kafka Connect. Less common alternatives are **trigger-based CDC**, which uses database triggers to write changes to a shadow table, and **query-based CDC**, which polls tables for rows with a newer timestamp or version column. Log-based CDC is generally preferred, because it adds no load to the write path and, unlike polling, it captures hard deletes.
 
 * It mainly emits INSERT, UPDATE, and DELETE events, usually carrying the row's state before and after the change. Tools such as Debezium also emit snapshot reads, truncates, and schema-change events.
 
