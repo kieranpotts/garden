@@ -1,33 +1,58 @@
 = Object storage
 
-// 📝 DRAFT
+Also known as *blob storage*, itself short for *binary large object storage*,
+*object storage* is a technology that stores and manages data as discrete units
+called *objects*. Rather than organizing data into a hierarchy of files and
+folders, as xref:file-storage.adoc[*file storage*] does, object storage uses
+a flat namespace. All objects live in a single container, sometimes called a
+bucket, each identified by a unique key.
 
-Also known as blob storage (or binary large object storage), object storage is a technology that stores and manages data as discrete units called objects. Rather than organizing data into a hierarchy of files and folders (as xref:file-storage.adoc[*file storage*] does), object storage uses a flat namespace: all objects live in a single container called a bucket, each identified by a unique key. Objects can be anything – images, videos, audio files, backups, log files, machine learning datasets.
+Objects can be anything – images, videos, audio files, backups, log files,
+machine learning datasets, etc.
 
-Each object consists of three things:
+Each object consists of three things.
 
-* Data: The raw binary content of the file.
-* Metadata: A flexible, arbitrarily rich set of key-value pairs describing the object (content type, creation date, author, tags, and any custom application-specific attributes).
-* Unique identifier: A globally unique key used to retrieve the object via an HTTP/REST API.
+* *Data.* The raw binary content of the file.
 
-Unlike file storage (NFS/SMB) or xref:block-storage.adoc[*block storage*], object storage is not mounted as a filesystem. Data is accessed programmatically via an API (the de facto standard being Amazon S3's API). This design removes the need for a traditional file-system layer, which is what allows object storage to scale to virtually unlimited capacity across multiple physical devices, data centres, and regions.
+* *Metadata.* A flexible, arbitrarily rich set of key-value pairs describing
+  the object (content type, creation date, author, tags, and any custom
+  application-specific attributes).
+
+* *Unique identifier.* A globally unique key used to retrieve the object
+  via an HTTP/REST API.
+
+Unlike file storage (NFS/SMB) or xref:block-storage.adoc[*block storage*],
+object storage is not mounted as a filesystem. Data is accessed programmatically
+via an API — the de facto standard being Amazon S3's API. This design removes
+the need for a traditional file-system layer, which is what allows object
+storage to scale to virtually unlimited capacity across multiple physical
+devices, data centres, and regions.
+
+Cloud implementations include Amazon S3, Azure Blob Storage, Google Cloud Storage,
+and Oracle Object Storage.
 
 == Advantages
 
-* Massive scalability: No hierarchical namespace to become unwieldy at scale. Systems like Amazon S3 routinely store trillions of objects and exabytes of data.
-* Rich metadata: Custom metadata per object enables sophisticated search, organisation, and lifecycle policies without a separate database.
-* xref:durability.adoc[*Durability*] and availability: Objects are automatically replicated across multiple devices and availability zones. Amazon S3, for example, is designed for 99.999999999% (eleven nines) durability.
-* Cost-effectiveness: Per-gigabyte costs are typically far lower than block or file storage, making it well-suited to large-volume, infrequently-modified data (backups, archives, media). Systems may cut costs further with xref:data-compression.adoc[*compression*] and xref:data-deduplication.adoc[*deduplication*].
+* *Massive scalability*. No hierarchical namespace that becomes unwieldy at
+  scale. Systems like Amazon S3 routinely store trillions of objects and
+  exabytes of data.
 
-== Limitations
+* *Rich metadata*. Custom metadata per object enables sophisticated search,
+  organization, and lifecycle policies without a separate database.
 
-* Higher latency: HTTP-based retrieval is slower than block-level I/O. Object storage is unsuitable for workloads that need sub-millisecond latency (databases, VMs).
-* No partial updates: An object must be replaced in full to update any part of it. Frequently-modified data is better served by block storage.
-* No filesystem semantics: There is no concept of directories, file locking, or POSIX permissions. Applications must interact via the API.
+* xref:durability.adoc[*Durability*] and *availability*. Objects are
+  automatically replicated across multiple devices and availability zones.
+  Amazon S3, for example, is designed for 99.999999999% (eleven nines)
+  durability.
 
-== Best for
+* *Cost-effectiveness*. Per-gigabyte costs are typically far lower than block
+  or file storage, making it well-suited to large-volume, infrequently-modified
+  data (backups, archives, media). Systems may cut costs further with
+  xref:data-compression.adoc[*compression*] and
+  xref:data-deduplication.adoc[*deduplication*].
 
-Object storage is the storage of the cloud, best suited to large volumes of unstructured data that is written once and read many times. Common use cases include:
+Object storage is best suited to large volumes of unstructured data that is
+written once and read many times. Common use cases include the following.
 
 * Static assets for web applications (images, CSS, JavaScript).
 * Media storage and content delivery (videos, audio).
@@ -35,9 +60,46 @@ Object storage is the storage of the cloud, best suited to large volumes of unst
 * Application backups and disaster recovery archives.
 * Log file aggregation.
 
-Cloud implementations include Amazon S3, Azure Blob Storage, Google Cloud Storage, and Oracle Object Storage.
+== Limitations
+
+* *Higher latency*. HTTP-based retrieval is slower than block-level I/O.
+  Object storage is unsuitable for workloads that need sub-millisecond latency
+  (eg. databases, VMs).
+
+* *No partial updates*. An object must be replaced in full to update any part
+  of it. Frequently-modified data is better served by block storage.
+
+* *No filesystem semantics*. There is no concept of directories, file locking,
+  or POSIX permissions. Applications must interact via the API.
+
+== Architecture
+
+A large-scale blob store, such as Amazon S3 or the storage tier of a
+file-hosting service, separates the path that moves data from the path
+that tracks where it lives.
+
+image::object-storage-architecture.svg[opts=inline]
+
+Client requests first meet a xref:rate-limiting.adoc[*rate limiter*], which
+protects the system from overload by capping requests per user, subscription
+tier, or IP address. A xref:load-balancer.adoc[*load balancer*] then spreads
+the surviving requests across a fleet of stateless front-end servers, which
+authenticate the caller and route each request to the right storage servers.
+
+The data itself lives on a cluster of *data nodes*. Large objects are split
+into *chunks*, and each chunk is copied to several nodes, for
+xref:durability.adoc[*durability*] and so that chunks can be read in
+parallel. A *manager node* keeps track of which chunks make up each
+object and which nodes hold them, and it coordinates
+xref:replication.adoc[*replication*] and re-replication when
+a node fails. That mapping, together with object metadata such
+as ownership and permissions, is kept in a distributed *metadata store*,
+so that lookups stay fast however many objects there are.
+
+A xref:monitoring.adoc[*monitoring*] service watches the health and
+capacity of the nodes, and raises xref:alerting.adoc[*alerts*] to
+administrators when nodes fail or the cluster runs short of space.
 
 == See also
 
 * xref:distributed-file-system.adoc[*Distributed file systems*]
-
