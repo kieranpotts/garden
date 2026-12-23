@@ -8,9 +8,8 @@ that the object it receives is really an adapter forwarding to a different
 concrete type.
 
 The pattern takes its name from the physical adapters that connect plugs and
-sockets of different shapes. A travel plug adapter does not physically change
-either the device or the wall outlet, it only converts one physical interface
-into another so the two existing devices can connect. A software adapter does
+sockets of different shapes. A travel adapter connects a device to a
+wall outlet without changing either one. A software adapter does
 the same for code components.
 
 There are three parts to the pattern.
@@ -24,9 +23,8 @@ There are three parts to the pattern.
   as needed.
 
 The adapter pattern is a *structural pattern*. Its purpose is to bridge
-interfaces, not to add new behavior. An adapter leaves the underlying behavior
-intact and only offers an alternative interface to reach it. By comparison, the
-xref:strategy-pattern.adoc[*strategy pattern*] swaps one  algorithm for another
+interfaces, not to add new behavior. By comparison, the
+xref:strategy-pattern.adoc[*strategy pattern*] swaps one algorithm for another
 behind a shared interface. When a wrapper also simplifies or hides complexity
 behind a smaller interface, it becomes the *facade pattern*, a related
 structural pattern with a different intent.
@@ -59,7 +57,7 @@ A common example is a payment gateway. An application calls a vendor's SDK
 directly from many places, and then the vendor changes its API, and every call
 has to be refactored. Wrapping the SDK in an adapter confines the change to one
 class. The adapter's methods are named to suit the application, and they forward
-to the SDK's calls. The adapter is not usually where the logic lives.
+to the SDK's calls.
 
 It is conventional to keep logic out of adapters, which are sometimes called
 *glue code*, and to leave it to the components that they connect.
