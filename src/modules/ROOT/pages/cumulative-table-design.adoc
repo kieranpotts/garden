@@ -4,9 +4,10 @@
 combining the previous period's table with only the new period's data, so that
 history accumulates without being re-scanned.
 
-It is a deliberate form of xref:denormalization.adoc[*denormalization*]. The
-problem it addresses is a question such as how many users were active in the
-last 30 days. Answering it from raw events means reading 30 days of data every
+It is a deliberate form of xref:denormalization.adoc[*denormalization*].
+
+For example, how many users were active in the last 30 days?
+Answering that question from raw events means reading 30 days of data every
 day, almost all of which was read the day before.
 
 It works like this. Each day, the new events are first aggregated to one row
