@@ -1,7 +1,7 @@
 = A/B testing
 
-An *A/B test* is a controlled experiment in which two variants of a unit of
-functionality are compared to determine which one performs better against a
+An *A/B test* compares two variants of a unit of functionality in a controlled
+experiment to see which performs better against a
 predefined xref:metrics.adoc[*metric*].
 
 *Split testing* is widely used as a synonym for A/B testing. Strictly, however,
@@ -23,9 +23,8 @@ context A/B testing complements xref:usability-testing.adoc[*usability testing*]
 Where usability testing is qualitative and observational, A/B testing is
 quantitative and statistical.
 
-Iteration on user interfaces is the best known use case for A/B testing, but it
-is not the only one. A/B testing can be used to evaluate the relative merits of
-different implementations of all sorts of software features, including
+Although best known for testing user interfaces, A/B testing can compare
+different implementations of many software features, including
 algorithms and xref:machine-learning.adoc[*machine learning*] models.
 
 == Choosing what to measure
@@ -85,13 +84,12 @@ the user's device inward.
 versions of a page, each at its own URL, can be implemented at any of these
 layers.
 
-The implementation of A/B testing in client-side and server-side application
-code is commonly done using a xref:feature-flag.adoc[*feature flag*] system.
-This routes users to variants, and toggle variants on or off, without needing
-multiple variant deployments.
+Client-side and server-side A/B tests often use a
+xref:feature-flag.adoc[*feature flag*] system to route users to variants and
+toggle variants on or off without deploying each one separately.
 
-Implemented at the infrastructure level, A/B tests are implemented similarly
-to *canary tests*. Both split traffic between two versions of a software
+At the infrastructure level, A/B tests work much like *canary tests*.
+Both split traffic between two versions of a software
 component, but they differ in their objectives. A canary deployment is a release
 strategy whose goal is to limit the blast radius of a risky software update, by
 exposing it to a small fraction of users first. A/B testing is an experiment
@@ -104,9 +102,8 @@ every client behind it, so the split is made per resolver rather than per user.
 A user can switch variants when the cache expires. DNS-level splits are better
 suited to shifting traffic gradually between deployments.
 
-Whatever the implementation methodology, a key constraint is that assignment of
-users to variants must be consistent, so that a returning user continues to see
-the same variant they were originally assigned. A common technique is to apply
+However the test is implemented, returning users must see the same variant
+they were originally assigned. A common technique is to apply
 xref:hashing.adoc[*hashing*] to a user identifier, combined with an experiment
 identifier, and to map that onto the variants.
 
@@ -125,9 +122,8 @@ Before running a test, the experimenter fixes three quantities.
 * The *minimum detectable effect* is the smallest difference that would be
   worth acting on.
 
-Together these determine the sample size the test must reach. To make experiments
-value, these quantities should be calculated up-front — rather than stopping an
-experiment once the result looks significant.
+Together these determine the required sample size. Set it before the test
+begins and avoid stopping early just because the result looks significant.
 
 The result is typically assessed with a *hypothesis test* that yields a
 *p-value* or a confidence interval. A difference is only acted on when it
