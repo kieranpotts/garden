@@ -1,8 +1,8 @@
 = Compute kernel
 
-A *compute kernel* is a small function that is written once and run many times
-in parallel, each run on a different piece of the data, on a device that has
-many processing units. The device is most often a graphics processor, but it
+A *compute kernel* is a small function written once and run many times in
+parallel on a device with many processing units. Each run handles a different
+piece of the data. The device is most often a graphics processor, but it
 may also be an accelerator or a multi-core processor.
 
 The programmer writes the kernel from the point of view of one element of the
@@ -14,8 +14,8 @@ same time.
 This is a style of *data parallelism*, itself a form of
 xref:parallelism.adoc[*parallelism*].
 
-Frameworks such as CUDA, OpenCL, and others provide the means to write kernels
-and to copy data to and from the device. Moving data across is often the main
+Frameworks such as CUDA and OpenCL let programmers write kernels
+and copy data to and from the device. Moving data across is often the main
 cost, so kernels pay off for large amounts of regular computation, such as
 image processing, simulation, and the matrix operations behind
 xref:artificial-intelligence.adoc[*AI*] models. The idea is related to the
