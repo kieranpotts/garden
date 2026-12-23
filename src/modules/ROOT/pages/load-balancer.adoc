@@ -95,19 +95,19 @@ performance over time without manual configuration.
 
 Rather than cycling through servers blindly, the load balancer tracks the
 number of active connections on each server and always sends the next request
-to the server with fewest. Because the load balancer sits between clients and
+to the server with the fewest. Because the load balancer sits between clients and
 servers, it has accurate real-time visibility into each server's workload. This
 cuts through variance in both server power and request cost, and performs very
-well under overload – it only drops requests when there is literally no more
-queue space available. It is a great default choice for most workloads.
+well under overload – it only drops requests when the queue is full.
+It is a great default choice for most workloads.
 
 === Weighted least connections
 
 Combines weighted round robin and least connections. Each server has a weight
 reflecting its capacity, and the next request goes to the server with the
-fewest active connections relative to its weight, in other words the lowest
-ratio of connections to weight. A server with weight 2 is considered to be as
-busy with 20 connections as a server with weight 1 is with 10. This suits
+lowest ratio of active connections to weight. For example, two servers are
+equally busy if one has weight 2 and 20 connections and the other has
+weight 1 and 10 connections. This suits
 fleets of unequal servers where request durations also vary.
 
 === Least response time
