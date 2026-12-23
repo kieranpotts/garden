@@ -11,11 +11,10 @@ read-only. It is two-way where either property can be changed, and each must
 follow the other. Properties of different types can be bound by converting the
 value as it passes across, and a transformation can be treated as a conversion.
 
-The main hazard is an infinite loop, in which each change triggers the other. It
-is avoided by blocking the signal while a bound property is being updated, by
-comparing the new value with the current one before assigning, or by skipping
-assignments that would change nothing. Watching for changes also uses
-resources.
+The main hazard is an *infinite loop*, in which each change triggers the other.
+To avoid it, block the signal during an update, or compare the new value with
+the current one and skip assignments that would change nothing. Watching for
+changes also uses resources.
 
 The idea is familiar from *data binding* in user interfaces, where a field on
 screen is bound to a property of the model. Designs such as
