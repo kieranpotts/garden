@@ -20,9 +20,9 @@ assigned to the Free Software Foundation, but Ramey maintains it in his own time
 rather than as an FSF employee.
 
 Releases are infrequent but steady. Bash 2.0 (1996) introduced indexed arrays.
-Bash 4.0 (2009) added associative arrays, the `coproc` keyword, the `mapfile` builtin,
-and the `**` globstar. Bash 5.0 (2019) brought nameref variables and time-related
-builtins such as `EPOCHSECONDS`. The current release line is 5.x.
+Bash 4.0 (2009) added associative arrays, the `coproc` keyword, the `mapfile`
+builtin, and the `**` globstar. Bash 5.0 (2019) brought nameref variables and
+time-related builtins such as `EPOCHSECONDS`. The current release line is 5.x.
 
 Despite newer shells like [Z shell (Zsh)](https://www.zsh.org/) coming along,
 Bash remains the most popular shell among users of xref:linux.adoc[*Linux*]. It
@@ -77,9 +77,10 @@ consistent.
 == Common pitfalls
 
 Bash's handling of word splitting and unquoted variables is the source of most
-of its notorious bugs. An unquoted `$VAR` is split on whitespace and glob-expanded
-before the command runs, so a filename containing a space can silently become
-two arguments. The defensive habit is to quote almost everything — `"$VAR"`.
+of its notorious bugs. An unquoted `$VAR` is split on whitespace and
+glob-expanded before the command runs, so a filename containing a space can
+silently become two arguments. The defensive habit is to quote almost everything
+— `"$VAR"`.
 
 Bash is also poorly suited to non-trivial programs. Its error handling is coarse
 (no exceptions, no structured return values beyond exit codes), its data

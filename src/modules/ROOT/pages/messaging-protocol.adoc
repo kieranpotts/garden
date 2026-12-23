@@ -2,19 +2,59 @@
 
 // 📝 DRAFT
 
-Messaging protocols are application layer protocols that define how messages are framed, addressed, and delivered between producers and consumers, usually mediated by a xref:message-broker.adoc[*message broker*]. They sit above transport layer protocols such as xref:tcp.adoc[*TCP*] and are typically associated with xref:message-queue.adoc[*message queues*] and xref:message-driven-architecture.adoc[*message-driven architectures*]. Unlike request-response protocols such as xref:http.adoc[*HTTP*] or the formats used for xref:remote-procedure-call.adoc[*remote procedure call*] (RPC), they assume one-way, asynchronous delivery and leave routing, buffering, and redelivery to the broker.
+Messaging protocols are application layer protocols that define how messages are
+framed, addressed, and delivered between producers and consumers, usually
+mediated by a xref:message-broker.adoc[*message broker*]. They sit above
+transport layer protocols such as xref:tcp.adoc[*TCP*] and are typically
+associated with xref:message-queue.adoc[*message queues*] and
+xref:message-driven-architecture.adoc[*message-driven architectures*]. Unlike
+request-response protocols such as xref:http.adoc[*HTTP*] or the formats used
+for xref:remote-procedure-call.adoc[*remote procedure call*] (RPC), they assume
+one-way, asynchronous delivery and leave routing, buffering, and redelivery to
+the broker.
 
 The most widely used messaging protocols are listed below.
 
-* *AMQP* (Advanced Message Queuing Protocol): An open standard application layer protocol for message-oriented middleware. AMQP allows for complex message routing configuration, including point-to-point, xref:publish-subscribe-pattern.adoc[*publish-subscribe*], and store-and-forward patterns. It is commonly used in enterprise environments.
+* *AMQP* (Advanced Message Queuing Protocol): An open standard application layer
+  protocol for message-oriented middleware. AMQP allows for complex message
+  routing configuration, including point-to-point,
+  xref:publish-subscribe-pattern.adoc[*publish-subscribe*], and
+  store-and-forward patterns. It is commonly used in enterprise environments.
 
-AMQP exists in two incompatible versions. AMQP 0-9-1 is the variant RabbitMQ implements natively, and it prescribes a specific routing topology built from exchanges, queues, and the bindings that connect them. Producers publish to an exchange, and the broker routes each message to one or more queues based on the binding rules, where consumers then dequeue it. AMQP 1.0, published as an OASIS standard in 2012 and later as ISO/IEC 19464, is a different protocol rather than a revision of 0-9-1. It specifies only a wire-level framing format and leaves the routing topology to the broker, which is why AMQP 1.0 brokers such as Apache ActiveMQ and Microsoft Azure Service Bus expose their own, often simpler, queue and topic models. RabbitMQ ships AMQP 1.0 support as a plugin.
+AMQP exists in two incompatible versions. AMQP 0-9-1 is the variant RabbitMQ
+implements natively, and it prescribes a specific routing topology built from
+exchanges, queues, and the bindings that connect them. Producers publish to an
+exchange, and the broker routes each message to one or more queues based on the
+binding rules, where consumers then dequeue it. AMQP 1.0, published as an OASIS
+standard in 2012 and later as ISO/IEC 19464, is a different protocol rather than
+a revision of 0-9-1. It specifies only a wire-level framing format and leaves
+the routing topology to the broker, which is why AMQP 1.0 brokers such as Apache
+ActiveMQ and Microsoft Azure Service Bus expose their own, often simpler, queue
+and topic models. RabbitMQ ships AMQP 1.0 support as a plugin.
 
-* *MQTT* (Message Queuing Telemetry Transport): A lightweight publish-subscribe messaging protocol optimized for resource-constrained devices and low-bandwidth, high-latency, or unreliable networks, and widely used in Internet of Things applications. See xref:mqtt.adoc[*MQTT*] for its topics, quality-of-service levels, and sessions.
+* *MQTT* (Message Queuing Telemetry Transport): A lightweight publish-subscribe
+  messaging protocol optimized for resource-constrained devices and
+  low-bandwidth, high-latency, or unreliable networks, and widely used in
+  Internet of Things applications. See xref:mqtt.adoc[*MQTT*] for its topics,
+  quality-of-service levels, and sessions.
 
-* *STOMP* (Simple (or Streaming) Text Oriented Messaging Protocol): A lightweight text-based messaging protocol. Unlike the binary wire formats of AMQP and MQTT, STOMP uses a human-readable frame format, which makes messages easier to read and debug. A STOMP frame is a command line, a block of key-value headers, a blank line, and a text body terminated by a null byte. The core commands are `CONNECT`, `SUBSCRIBE`, `UNSUBSCRIBE`, `SEND`, `ACK`, `NACK`, and `DISCONNECT`, plus `BEGIN`, `COMMIT`, and `ABORT` for optional transactions.
+* *STOMP* (Simple (or Streaming) Text Oriented Messaging Protocol): A
+  lightweight text-based messaging protocol. Unlike the binary wire formats of
+  AMQP and MQTT, STOMP uses a human-readable frame format, which makes messages
+  easier to read and debug. A STOMP frame is a command line, a block of
+  key-value headers, a blank line, and a text body terminated by a null byte.
+  The core commands are `CONNECT`, `SUBSCRIBE`, `UNSUBSCRIBE`, `SEND`, `ACK`,
+  `NACK`, and `DISCONNECT`, plus `BEGIN`, `COMMIT`, and `ABORT` for optional
+  transactions.
 
-STOMP is intentionally minimal and prescribes no routing model. Each broker interprets the `destination` header on `SEND` and `SUBSCRIBE` frames according to its own conventions, which makes STOMP clients portable in principle but broker-specific in practice. The protocol runs over TCP and is also commonly tunneled over xref:websockets.adoc[*WebSocket*] so that browser clients can talk directly to a broker. ActiveMQ, ActiveMQ Artemis, HornetQ, and RabbitMQ (via plugin) all expose STOMP endpoints, and the spec's looseness has produced small broker-specific dialects.
+STOMP is intentionally minimal and prescribes no routing model. Each broker
+interprets the `destination` header on `SEND` and `SUBSCRIBE` frames according
+to its own conventions, which makes STOMP clients portable in principle but
+broker-specific in practice. The protocol runs over TCP and is also commonly
+tunneled over xref:websockets.adoc[*WebSocket*] so that browser clients can talk
+directly to a broker. ActiveMQ, ActiveMQ Artemis, HornetQ, and RabbitMQ (via
+plugin) all expose STOMP endpoints, and the spec's looseness has produced small
+broker-specific dialects.
 
 == See also
 

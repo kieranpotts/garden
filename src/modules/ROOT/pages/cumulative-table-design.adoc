@@ -24,9 +24,10 @@ in a single partition.
 Queries are fast and cheap, and the intermediate aggregations need no repeated
 shuffling of raw events.
 
-Each day depends on the one before, so a xref:data-pipeline.adoc[*data pipeline*]
-using this design must run in date order. That makes xref:backfilling.adoc[*backfilling*]
-slow, because days cannot be processed in parallel.
+Each day depends on the one before, so a
+xref:data-pipeline.adoc[*data pipeline*] using this design must run in date
+order. That makes xref:backfilling.adoc[*backfilling*] slow, because days cannot
+be processed in parallel.
 
 Rows for entities that have gone quiet pile up unless they are retired. And
 removing a person's data means dealing with every copy.

@@ -17,8 +17,8 @@ endpoints behave as though they were on the same local network.
   xref:cloud-networking.adoc[*cloud networking*].
 
 * *Privacy.* A consumer VPN routes traffic through a provider's server, hiding
-  the user's traffic from the local network and their IP address from the sites they
-  visit. This shifts trust to the VPN provider.
+  the user's traffic from the local network and their IP address from the sites
+  they visit. This shifts trust to the VPN provider.
 
 == Components
 
@@ -29,23 +29,26 @@ A typical remote-access VPN comprises the following components.
 
 * A *client*, which establishes the tunnel from the user's device.
 
-* An *authentication* service that checks who is connecting, often backed by a directory
-  and by xref:multi-factor-authentication.adoc[*multi-factor authentication*], and
-  decides what they may reach. Historically this role was played by a RADIUS "AAA"
-  (authentication, authorization, accounting) server.
+* An *authentication* service that checks who is connecting, often backed by a
+  directory and by
+  xref:multi-factor-authentication.adoc[*multi-factor authentication*], and
+  decides what they may reach. Historically this role was played by a RADIUS
+  "AAA" (authentication, authorization, accounting) server.
 
-* *Encryption* that protects the tunnel, using xref:symmetric-cryptography.adoc[*symmetric*]
-  ciphers for the bulk data and xref:asymmetric-cryptography.adoc[*asymmetric*]
-  cryptography to authenticate the parties and agree on keys.
+* *Encryption* that protects the tunnel, using
+  xref:symmetric-cryptography.adoc[*symmetric*] ciphers for the bulk data and
+  xref:asymmetric-cryptography.adoc[*asymmetric*] cryptography to authenticate
+  the parties and agree on keys.
 
 * A xref:firewall.adoc[*firewall*] at the gateway that controls what tunneled
   traffic may reach.
 
 == Protocols
 
-Common VPN protocols include: IPsec, which operates at the *network layer* and is
-common for site-to-site links; OpenVPN, which uses xref:transport-layer-security.adoc[*TLS*];
-and WireGuard, a newer protocol with a small codebase and modern cryptography.
+Common VPN protocols include: IPsec, which operates at the *network layer* and
+is common for site-to-site links; OpenVPN, which uses
+xref:transport-layer-security.adoc[*TLS*]; and WireGuard, a newer protocol with
+a small codebase and modern cryptography.
 
 A VPN secures the link between its endpoints only. It does not protect data once
 it leaves the tunnel, and a compromised device that is connected to the VPN has

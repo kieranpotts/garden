@@ -38,11 +38,11 @@ safe against network partitions.
 == Implementation
 
 Systems rarely implement elections from scratch. Some embed a
-xref:consensus-algorithm.adoc[*consensus algorithm*], as Raft does, which
-treats election as part of its core protocol. Others delegate it to an external
-coordination service, such as ZooKeeper or etcd. Candidates compete to create
-a key, or to take a time-limited *lease*, and whoever succeeds is the leader.
-This is the same mechanism as xref:distributed-locking.adoc[*distributed locking*],
+xref:consensus-algorithm.adoc[*consensus algorithm*], as Raft does, which treats
+election as part of its core protocol. Others delegate it to an external
+coordination service, such as ZooKeeper or etcd. Candidates compete to create a
+key, or to take a time-limited *lease*, and whoever succeeds is the leader. This
+is the same mechanism as xref:distributed-locking.adoc[*distributed locking*],
 applied for the long term.
 
 A deposed leader may not realise it has been replaced, for example after a

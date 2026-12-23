@@ -4,7 +4,8 @@ A *load balancer* is a network device or software application that distributes
 incoming network traffic across multiple back-end servers or other resources.
 This is a technique for xref:horizontal-scaling.adoc[*horizontal scaling*], and
 is widely used in xref:distributed-system.adoc[*distributed software*] to
-improve capacity, availability, and xref:fault-tolerance.adoc[*fault tolerance*].
+improve capacity, availability, and
+xref:fault-tolerance.adoc[*fault tolerance*].
 
 Load balancers work particularly well in front of stateless services, where any
 instance can handle any request without needing to consider session state. If a
@@ -93,13 +94,13 @@ performance over time without manual configuration.
 
 === Least connections
 
-Rather than cycling through servers blindly, the load balancer tracks the
-number of active connections on each server and always sends the next request
-to the server with the fewest. Because the load balancer sits between clients and
+Rather than cycling through servers blindly, the load balancer tracks the number
+of active connections on each server and always sends the next request to the
+server with the fewest. Because the load balancer sits between clients and
 servers, it has accurate real-time visibility into each server's workload. This
 cuts through variance in both server power and request cost, and performs very
-well under overload – it only drops requests when the queue is full.
-It is a great default choice for most workloads.
+well under overload – it only drops requests when the queue is full. It is a
+great default choice for most workloads.
 
 === Weighted least connections
 

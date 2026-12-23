@@ -37,26 +37,28 @@ This distinguishes it from related ideas.
 == Achieving it
 
 Linearizability needs writes to be coordinated before they are acknowledged. The
-usual approaches are synchronous single-leader xref:replication.adoc[*replication*]
-with reads served by the leader, or a xref:consensus-algorithm.adoc[*consensus algorithm*]
-that gets replicas to agree on a single ordered log. Reading and writing
-overlapping majorities, a xref:quorum.adoc[*quorum*], is not sufficient on
-its own. Concurrent writes, sloppy quorums, and conflict resolution that relies
-on clocks can all still return stale results.
+usual approaches are synchronous single-leader
+xref:replication.adoc[*replication*] with reads served by the leader, or a
+xref:consensus-algorithm.adoc[*consensus algorithm*] that gets replicas to agree
+on a single ordered log. Reading and writing overlapping majorities, a
+xref:quorum.adoc[*quorum*], is not sufficient on its own. Concurrent writes,
+sloppy quorums, and conflict resolution that relies on clocks can all still
+return stale results.
 
 == Cost and use
 
 A linearizable system cannot remain available to every node during a network
-partition, which is the consistency side of the xref:cap-theorem.adoc[*CAP theorem*].
-Even without a partition it needs round trips between nodes, so it pays in
-latency, and more so across regions.
+partition, which is the consistency side of the
+xref:cap-theorem.adoc[*CAP theorem*]. Even without a partition it needs round
+trips between nodes, so it pays in latency, and more so across regions.
 
 It is worth paying for where a stale answer is a correctness failure, such as
-uniqueness constraints, account balances, xref:leader-election.adoc[*leader election*],
-and xref:distributed-locking.adoc[*distributed locks*]. Elsewhere, weaker models
-are usually a better fit. Linearizability is hard to get right, so
-implementations are commonly checked by recording the histories of real
-operations and testing them against the model, as the Jepsen test suite does.
+uniqueness constraints, account balances,
+xref:leader-election.adoc[*leader election*], and
+xref:distributed-locking.adoc[*distributed locks*]. Elsewhere, weaker models are
+usually a better fit. Linearizability is hard to get right, so implementations
+are commonly checked by recording the histories of real operations and testing
+them against the model, as the Jepsen test suite does.
 
 == References
 

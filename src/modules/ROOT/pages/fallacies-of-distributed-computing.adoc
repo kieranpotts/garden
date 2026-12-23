@@ -15,10 +15,11 @@ Each assumption is true, or nearly true, on a single machine or on a quiet local
 network, which is why it is so easy to carry it unnoticed into a design where
 it does not hold.
 
-These fallacies {link-nighthacks}[were observed] by {link-deutsch-wiki}[Peter Deutsch _at al_]
-at Sun Microsystems, and published online in 1994. The list extended four fallacies
-previously identified by Bill Joy and Dave Lyon. James Gosling, another Sun
-Fellow and the inventor of *Java*, added the eighth fallacy in 1997.
+These fallacies {link-nighthacks}[were observed] by
+{link-deutsch-wiki}[Peter Deutsch _at al_] at Sun Microsystems, and published
+online in 1994. The list extended four fallacies previously identified by Bill
+Joy and Dave Lyon. James Gosling, another Sun Fellow and the inventor of *Java*,
+added the eighth fallacy in 1997.
 
 Designing for distribution means replacing each assumption with its opposite,
 and treating failure, delay, and variation as normal conditions rather than as
@@ -95,20 +96,20 @@ The eight fallacies are:
 
 6.  *There is only one administrator.* Designers often assume one person
     operates and maintains the entire system. In practice, different people
-    usually manage different parts, especially when third parties operate
-    some components. Without a single authority,
-    there is a risk of conflicting policies and procedures
-    being implemented. For example, upgrades to database management systems
-    may require corresponding changes to the configuration of object-relational
-    mapping code. And system administrators may change disk quotas or set more
-    limited privileges for users, which may inadvertently impact some operations
-    of the application logic. Multiple strategies are needed to mitigate all
-    these risks. xref:monitoring.adoc[*Monitoring*] and xref:alerting.adoc[*alerting*]
-    are essential. *Staging* environments can be used to test changes before
-    they are deployed to production. And xref:canary-deployment.adoc[*canary releases*]
-    can be used to test new versions of software in production, with a small
-    subset of users, before rolling out the changes to all users. All these
-    things help, but there is no silver bullet here.
+    usually manage different parts, especially when third parties operate some
+    components. Without a single authority, there is a risk of conflicting
+    policies and procedures being implemented. For example, upgrades to database
+    management systems may require corresponding changes to the configuration of
+    object-relational mapping code. And system administrators may change disk
+    quotas or set more limited privileges for users, which may inadvertently
+    impact some operations of the application logic. Multiple strategies are
+    needed to mitigate all these risks. xref:monitoring.adoc[*Monitoring*] and
+    xref:alerting.adoc[*alerting*] are essential. *Staging* environments can be
+    used to test changes before they are deployed to production. And
+    xref:canary-deployment.adoc[*canary releases*] can be used to test new
+    versions of software in production, with a small subset of users, before
+    rolling out the changes to all users. All these things help, but there is no
+    silver bullet here.
 
 7.  *Transport cost is zero.* The "hidden" costs of building and maintaining a
     network or subnet are not trivial. There are costs associated with buying
@@ -135,6 +136,8 @@ The eight fallacies are:
 
 == References
 
-* Rotem-Gal-Oz, Arnon (2008). {link-rotem-gal-oz}[_Fallacies of distributed computing explained_].
+* Rotem-Gal-Oz, Arnon (2008).
+  {link-rotem-gal-oz}[_Fallacies of distributed computing explained_].
 
-* Van Den Hoogen, Ingrid (2007). {link-sys-con}[_Deutsch's fallacies, 10 years after_] (archived).
+* Van Den Hoogen, Ingrid (2007).
+  {link-sys-con}[_Deutsch's fallacies, 10 years after_] (archived).

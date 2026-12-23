@@ -11,11 +11,11 @@ is another way to classify database management systems.
 
 Transactional databases are used for
 xref:online-transaction-processing.adoc[*online transaction processing (OLTP)*].
-These are production databases that process xref:transaction.adoc[*transactions*],
-eg. adding customer records, checking stock availability, and so on. They tend
-to be customer-facing databases, and the data they collect tends to become the
-raw material that xref:etl.adoc[*ETL*] pipelines move into analytical databases
-for reporting and decision-making.
+These are production databases that process
+xref:transaction.adoc[*transactions*], eg. adding customer records, checking
+stock availability, and so on. They tend to be customer-facing databases, and
+the data they collect tends to become the raw material that xref:etl.adoc[*ETL*]
+pipelines move into analytical databases for reporting and decision-making.
 
 == Workload characteristics
 
@@ -37,17 +37,18 @@ business – rather than the historical, append-only data that feeds analytics.
 
 == ACID and concurrency
 
-Because a single business operation often spans several reads and writes, transactional
-databases are built around the xref:acid-principles.adoc[*ACID principles*]. For
-example, a transfer between two bank accounts must debit one and credit the other
-as one atomic unit — else change neither account. The database's job is to keep
-concurrent transactions from corrupting one another, and to preserve every
-committed result across crashes.
+Because a single business operation often spans several reads and writes,
+transactional databases are built around the
+xref:acid-principles.adoc[*ACID principles*]. For example, a transfer between
+two bank accounts must debit one and credit the other as one atomic unit — else
+change neither account. The database's job is to keep concurrent transactions
+from corrupting one another, and to preserve every committed result across
+crashes.
 
 Databases use several strategies for xref:concurrency.adoc[*concurrency*]
-control. *Pessimistic* strategies take xref:locking.adoc[*locks*] before touching
-a row, blocking other writers until the transaction commits, while *optimistic*
-strategies validate at commit time and retry on conflict.
+control. *Pessimistic* strategies take xref:locking.adoc[*locks*] before
+touching a row, blocking other writers until the transaction commits, while
+*optimistic* strategies validate at commit time and retry on conflict.
 *Multiversion concurrency control (MVCC)*, used by PostgreSQL, MySQL's InnoDB
 engine, and Oracle, gives each transaction a consistent snapshot of the database
 and lets readers proceed without blocking writers, trading storage overhead for
@@ -58,11 +59,12 @@ level that trades correctness for throughput.
 
 == Schema design
 
-Relational transactional databases are usually xref:normalization.adoc[*normalized*].
-Each fact lives in one place, so an update touches a single row and cannot leave
-the database disagreeing with itself. The normalized schema – eg. customers,
-orders, line items, and products as separate tables joined by keys – maps
-cleanly onto the *atomic transactions* the application issues.
+Relational transactional databases are usually
+xref:normalization.adoc[*normalized*]. Each fact lives in one place, so an
+update touches a single row and cannot leave the database disagreeing with
+itself. The normalized schema – eg. customers, orders, line items, and products
+as separate tables joined by keys – maps cleanly onto the *atomic transactions*
+the application issues.
 
 *Indexes* carry the read side. Every *primary key*, every *foreign key*, and
 every column used in a hot lookup path is typically indexed, so that a point
@@ -90,12 +92,13 @@ out sooner.
 
 == Modern developments
 
-A newer class of *NewSQL* systems – eg. Google Spanner, CockroachDB, and
-TiDB among them – preserves the SQL and ACID transaction model of a traditional
-OLTP database while running as a xref:distributed-database.adoc[*distributed database*]
-across many nodes. They use *consensus protocols* and *distributed clocks* to
-keep cross-node transactions serializable, paying latency on every write to
-recover the horizontal scale that single-node OLTP cannot reach.
+A newer class of *NewSQL* systems – eg. Google Spanner, CockroachDB, and TiDB
+among them – preserves the SQL and ACID transaction model of a traditional OLTP
+database while running as a
+xref:distributed-database.adoc[*distributed database*] across many nodes. They
+use *consensus protocols* and *distributed clocks* to keep cross-node
+transactions serializable, paying latency on every write to recover the
+horizontal scale that single-node OLTP cannot reach.
 
 More recently the boundary between OLTP and OLAP has blurred.
 *Hybrid transactional/analytical processing (HTAP)* systems, such as SAP HANA

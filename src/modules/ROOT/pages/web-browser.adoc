@@ -14,25 +14,26 @@ When a user enters a URL, such as `https://example.com/hello`, the browser goes
 through a sequence of steps to display it.
 
 1.  *Parse the URL.* The browser splits it into a scheme (`https`), a host
-    (`example.com`), and a path (`/hello`). The scheme determines the protocol and
-    default port.
+    (`example.com`), and a path (`/hello`). The scheme determines the protocol
+    and default port.
 
 2.  *Check its caches.* The browser may already hold a fresh copy of the
     resource, based on the `Cache-Control` headers of an earlier response, in
     which case it needs no network request at all.
 
-3.  *Resolve the host.* The browser asks for the host's IP address, using its own
-    cache, the operating system's cache, or a recursive resolver. See
+3.  *Resolve the host.* The browser asks for the host's IP address, using its
+    own cache, the operating system's cache, or a recursive resolver. See
     xref:dns.adoc[*DNS*].
 
 4.  *Connect.* The browser opens a xref:tcp.adoc[*TCP*] connection to the IP
-    address and, for `https`, performs a xref:transport-layer-security.adoc[*TLS*]
-    handshake, to authenticate the server and encrypt the connection. Newer
-    versions of HTTP use QUIC over xref:udp.adoc[*UDP*] instead.
+    address and, for `https`, performs a
+    xref:transport-layer-security.adoc[*TLS*] handshake, to authenticate the
+    server and encrypt the connection. Newer versions of HTTP use QUIC over
+    xref:udp.adoc[*UDP*] instead.
 
 5.  *Request and receive.* The browser sends an HTTP request, such as
-    `GET /hello`, and receives a response with a status code, headers, and a body.
-    A server may redirect it elsewhere. The request may be answered by a
+    `GET /hello`, and receives a response with a status code, headers, and a
+    body. A server may redirect it elsewhere. The request may be answered by a
     xref:content-delivery-network.adoc[*content delivery network*] node close to
     the user, or by a xref:reverse-proxy.adoc[*reverse proxy*] in front of the
     origin servers.

@@ -2,37 +2,98 @@
 
 // 📝 DRAFT
 
-*Data engineering* is the discipline of moving, transforming, and organizing data at a scale where a single database and a single query no longer suffice. Where xref:database.adoc[*databases*] covers the engines that store and query data, this page covers the pipelines and platforms built around those engines to move data between systems, reshape it for analysis, and make it searchable and connected at volume.
+*Data engineering* is the discipline of moving, transforming, and organizing
+data at a scale where a single database and a single query no longer suffice.
+Where xref:database.adoc[*databases*] covers the engines that store and query
+data, this page covers the pipelines and platforms built around those engines to
+move data between systems, reshape it for analysis, and make it searchable and
+connected at volume.
 
 == The lifecycle
 
-Data is generated in source systems, which data engineers rarely control, typically application databases (xref:transactional-database.adoc[*transactional databases*]), logs, APIs, and third-party feeds. It is then *ingested*, *transformed*, and *served* to its consumers, with storage underpinning every stage. The consumers include reporting and business intelligence, machine learning, and operational systems that need derived data fed back to them.
+Data is generated in source systems, which data engineers rarely control,
+typically application databases
+(xref:transactional-database.adoc[*transactional databases*]), logs, APIs, and
+third-party feeds. It is then *ingested*, *transformed*, and *served* to its
+consumers, with storage underpinning every stage. The consumers include
+reporting and business intelligence, machine learning, and operational systems
+that need derived data fed back to them.
 
 == Moving and reshaping data
 
-xref:big-data.adoc[*Big data*] describes datasets too large, fast-moving, or unstructured for traditional processing tools to handle efficiently. The path such data takes from source to consumer is called a xref:data-pipeline.adoc[*data pipeline*].
+xref:big-data.adoc[*Big data*] describes datasets too large, fast-moving, or
+unstructured for traditional processing tools to handle efficiently. The path
+such data takes from source to consumer is called a
+xref:data-pipeline.adoc[*data pipeline*].
 
-Pipelines run in one of two modes. xref:batch-processing.adoc[*Batch processing*] collects data over a period and processes it all at once, trading immediacy for throughput. xref:stream-processing-system.adoc[*Stream processing*] handles records continuously as they arrive, trading simplicity for low latency. xref:map-reduce.adoc[*MapReduce*] established how to spread batch work across a cluster of machines, and engines such as Apache Spark and Apache Flink do much of this work today. These engines are collected in my bookmarks: see xref:bookmarks::distributed-data-processing-engines.adoc[*distributed data processing engines*].
+Pipelines run in one of two modes.
+xref:batch-processing.adoc[*Batch processing*] collects data over a period and
+processes it all at once, trading immediacy for throughput.
+xref:stream-processing-system.adoc[*Stream processing*] handles records
+continuously as they arrive, trading simplicity for low latency.
+xref:map-reduce.adoc[*MapReduce*] established how to spread batch work across a
+cluster of machines, and engines such as Apache Spark and Apache Flink do much
+of this work today. These engines are collected in my bookmarks: see
+xref:bookmarks::distributed-data-processing-engines.adoc[*distributed data processing engines*].
 
-xref:etl.adoc[*Extract, transform, load (ETL)*] is the classic pattern for moving data between systems: pulling it from a source, reshaping it into the form the destination expects, and loading it in. xref:change-data-capture.adoc[*Change data capture*] ingests changes from a database as they happen, and Kafka is one of the most widely used platforms for carrying them, acting as a durable, ordered log that decouples the systems that generate data from the systems that consume it.
+xref:etl.adoc[*Extract, transform, load (ETL)*] is the classic pattern for
+moving data between systems: pulling it from a source, reshaping it into the
+form the destination expects, and loading it in.
+xref:change-data-capture.adoc[*Change data capture*] ingests changes from a
+database as they happen, and Kafka is one of the most widely used platforms for
+carrying them, acting as a durable, ordered log that decouples the systems that
+generate data from the systems that consume it.
 
-A pipeline is usually made of many dependent steps, forming a xref:directed-acyclic-graph.adoc[*directed acyclic graph*]. **Orchestration** tools schedule the steps in dependency order, retry failures, and rerun past periods.
+A pipeline is usually made of many dependent steps, forming a
+xref:directed-acyclic-graph.adoc[*directed acyclic graph*]. **Orchestration**
+tools schedule the steps in dependency order, retry failures, and rerun past
+periods.
 
 == Storing and modeling data for analysis
 
-Analytical data is usually kept apart from the systems that produced it, so that heavy queries do not slow down the application. A xref:data-warehouse.adoc[*data warehouse*] holds structured, modeled data in an xref:analytical-database.adoc[*analytical database*]. A xref:data-lake.adoc[*data lake*] holds files of any shape, typically in xref:object-storage.adoc[*object storage*], and applies structure when they are read. A xref:data-lakehouse.adoc[*lakehouse*] adds warehouse features, such as transactions and enforced schemas, to the files in a lake. xref:medallion-architecture.adoc[*Medallion architecture*] organizes a lakehouse into layers of increasing refinement.
+Analytical data is usually kept apart from the systems that produced it, so that
+heavy queries do not slow down the application. A
+xref:data-warehouse.adoc[*data warehouse*] holds structured, modeled data in an
+xref:analytical-database.adoc[*analytical database*]. A
+xref:data-lake.adoc[*data lake*] holds files of any shape, typically in
+xref:object-storage.adoc[*object storage*], and applies structure when they are
+read. A xref:data-lakehouse.adoc[*lakehouse*] adds warehouse features, such as
+transactions and enforced schemas, to the files in a lake.
+xref:medallion-architecture.adoc[*Medallion architecture*] organizes a lakehouse
+into layers of increasing refinement.
 
-xref:data-modeling.adoc[*Data modeling*] decides what shape the data takes. Analytical models tend to use xref:dimensional-modeling.adoc[*dimensional modeling*], which separates the measurable events of a business from the descriptive context used to filter and group them.
+xref:data-modeling.adoc[*Data modeling*] decides what shape the data takes.
+Analytical models tend to use
+xref:dimensional-modeling.adoc[*dimensional modeling*], which separates the
+measurable events of a business from the descriptive context used to filter and
+group them.
 
 == Keeping data trustworthy
 
-A pipeline can run successfully and still deliver wrong data. xref:data-quality.adoc[*Data quality*] checks test that data is complete, accurate, consistent, and fresh enough for its use, as a matter of ongoing xref:data-integrity.adoc[*data integrity*]. Producers change their data structures over time, so pipelines have to plan for xref:schema-evolution.adoc[*schema evolution*]. xref:data-lineage.adoc[*Data lineage*] records where each dataset came from and what depends on it, which is how the effect of a fault or a change is traced.
+A pipeline can run successfully and still deliver wrong data.
+xref:data-quality.adoc[*Data quality*] checks test that data is complete,
+accurate, consistent, and fresh enough for its use, as a matter of ongoing
+xref:data-integrity.adoc[*data integrity*]. Producers change their data
+structures over time, so pipelines have to plan for
+xref:schema-evolution.adoc[*schema evolution*].
+xref:data-lineage.adoc[*Data lineage*] records where each dataset came from and
+what depends on it, which is how the effect of a fault or a change is traced.
 
-Ownership matters as much as tooling. A central data team is the conventional arrangement, whereas a xref:data-mesh.adoc[*data mesh*] gives each business domain responsibility for its own analytical data.
+Ownership matters as much as tooling. A central data team is the conventional
+arrangement, whereas a xref:data-mesh.adoc[*data mesh*] gives each business
+domain responsibility for its own analytical data.
 
 == Making data findable and connected
 
-Once data has been collected, two further concerns determine how useful it is: whether it can be found, and whether its relationships to other data are captured. xref:document-search.adoc[*Document search*] indexes unstructured or semi-structured text so that it can be queried by relevance rather than by exact match. A xref:knowledge-graph.adoc[*knowledge graph*] goes a step further, representing entities and the relationships between them explicitly, layered with a schema that gives the data machine-readable meaning, so that questions about how things relate to each other can be answered directly rather than reconstructed from separate records.
+Once data has been collected, two further concerns determine how useful it is:
+whether it can be found, and whether its relationships to other data are
+captured. xref:document-search.adoc[*Document search*] indexes unstructured or
+semi-structured text so that it can be queried by relevance rather than by exact
+match. A xref:knowledge-graph.adoc[*knowledge graph*] goes a step further,
+representing entities and the relationships between them explicitly, layered
+with a schema that gives the data machine-readable meaning, so that questions
+about how things relate to each other can be answered directly rather than
+reconstructed from separate records.
 
 == See also
 

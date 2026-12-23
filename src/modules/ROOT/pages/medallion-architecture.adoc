@@ -6,11 +6,11 @@
 :link-microsoft:  https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion
 
 *Medallion architecture* is a data design pattern that organizes the data in a
-xref:data-lakehouse.adoc[*lakehouse*] into successive layers, conventionally named *bronze* (raw), *silver*
-(validated), and *gold* (enriched), with each layer more structured, more
-validated, and closer to business use than the one before. The pattern was
-popularized by Databricks, and is also called a *multi-hop architecture*, since
-data hops from one layer to the next.
+xref:data-lakehouse.adoc[*lakehouse*] into successive layers, conventionally
+named *bronze* (raw), *silver* (validated), and *gold* (enriched), with each
+layer more structured, more validated, and closer to business use than the one
+before. The pattern was popularized by Databricks, and is also called a
+*multi-hop architecture*, since data hops from one layer to the next.
 
 The pattern applies xref:pipe-and-filter.adoc[*pipe-and-filter*] thinking at
 the scale of a whole data platform. Each hop between layers is a transformation
@@ -26,26 +26,28 @@ stage, and each layer is a durable, queryable checkpoint between stages.
   a full history of what was received, which makes it the platform's system of
   record for raw inputs.
 
-* *Silver.* Data matched, merged, conformed, and cleansed into an enterprise-wide
-  view of the key business entities, such as customers, orders, and products.
-  Transformations into silver include xref:data-deduplication.adoc[*deduplication*],
-  null handling, schema enforcement, type casting, joins, and
+* *Silver.* Data matched, merged, conformed, and cleansed into an
+  enterprise-wide view of the key business entities, such as customers, orders,
+  and products. Transformations into silver include
+  xref:data-deduplication.adoc[*deduplication*], null handling, schema
+  enforcement, type casting, joins, and
   xref:normalization.adoc[*normalization*]. This is where most
-  xref:data-integrity.adoc[*data integrity*] checks are applied. Silver
-  is  built only from bronze or other silver tables, never written directly
-  from ingestion.
+  xref:data-integrity.adoc[*data integrity*] checks are applied. Silver is
+  built only from bronze or other silver tables, never written directly from
+  ingestion.
 
 * *Gold.* Consumption-ready datasets shaped for particular uses: reporting,
-  dashboards, and xref:machine-learning.adoc[*machine learning*] features.
-  Gold tables are often xref:denormalization.adoc[*denormalized*] into
-  xref:star-schema.adoc[*star schemas*] or xref:data-mart.adoc[*data marts*], and hold business-level aggregates,
-  sometimes as xref:materialized-view.adoc[*materialized views*]. An
-  organization may keep several gold layers, one per department or project.
+  dashboards, and xref:machine-learning.adoc[*machine learning*] features. Gold
+  tables are often xref:denormalization.adoc[*denormalized*] into
+  xref:star-schema.adoc[*star schemas*] or xref:data-mart.adoc[*data marts*],
+  and hold business-level aggregates, sometimes as
+  xref:materialized-view.adoc[*materialized views*]. An organization may keep
+  several gold layers, one per department or project.
 
-The layering follows an xref:elt.adoc[*ELT*] (extract, load, transform) approach rather than
-classic xref:etl.adoc[*ETL*] (extract, transform, load). Data is loaded first
-and transformed in place, with only just-enough cleansing on the way into
-silver and the heavier business rules applied on the way into gold.
+The layering follows an xref:elt.adoc[*ELT*] (extract, load, transform) approach
+rather than classic xref:etl.adoc[*ETL*] (extract, transform, load). Data is
+loaded first and transformed in place, with only just-enough cleansing on the
+way into silver and the heavier business rules applied on the way into gold.
 
 == Advantages
 
@@ -66,8 +68,9 @@ silver and the heavier business rules applied on the way into gold.
   corrupting the tables that consumers read.
 
 * *Shared foundation.* Silver gives the whole organization one conformed version
-  of each entity, a practical form of xref:single-source-of-truth.adoc[*single source of truth*],
-  from which many gold datasets can branch.
+  of each entity, a practical form of
+  xref:single-source-of-truth.adoc[*single source of truth*], from which many
+  gold datasets can branch.
 
 The three medal names are a convention, and real platforms often add layers —
 a landing zone ahead of bronze, say — or merge them. The underlying idea — of
@@ -91,6 +94,8 @@ silver tables feed the domain's published data products.
 
 == References
 
-* Databricks. {link-databricks}[_What is medallion architecture?_]. Databricks glossary.
+* Databricks. {link-databricks}[_What is medallion architecture?_]. Databricks
+  glossary.
 
-* Microsoft. {link-microsoft}[_What is the medallion lakehouse architecture?_]. Azure Databricks documentation, Microsoft Learn.
+* Microsoft. {link-microsoft}[_What is the medallion lakehouse architecture?_].
+  Azure Databricks documentation, Microsoft Learn.

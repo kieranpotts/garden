@@ -13,10 +13,10 @@ The most common quorum is a strict *majority*, which for a cluster of _N_ nodes
 is ⌊_N_/2⌋ + 1. Any two majorities must overlap in at least one node, so two
 conflicting decisions can never both be accepted. This is the property that
 xref:consensus-algorithm.adoc[*consensus algorithms*] such as Raft and Paxos
-rely on, and it is the main defense against xref:split-brain.adoc[*split brain*].
-After a network partition, at most one side holds a majority, so at most one
-side may elect a leader or commit writes. The minority side stops accepting
-changes until it can rejoin.
+rely on, and it is the main defense against
+xref:split-brain.adoc[*split brain*]. After a network partition, at most one
+side holds a majority, so at most one side may elect a leader or commit writes.
+The minority side stops accepting changes until it can rejoin.
 
 A majority quorum tolerates the loss of ⌊(_N_ − 1)/2⌋ nodes. A cluster of 3
 survives 1 failure, and a cluster of 5 survives 2. Even-sized clusters are not

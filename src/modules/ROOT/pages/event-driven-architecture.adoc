@@ -41,9 +41,9 @@ are the same.
 
 The terms "event-driven" and "message-driven" are used interchangeably, but the
 two concepts are distinct in some important ways. Event-driven architecture is
-really a subset of xref:message-driven-architecture.adoc[*message-driven architecture*].
-An event is just a particular type of message, with particular semantics and
-use cases.
+really a subset of
+xref:message-driven-architecture.adoc[*message-driven architecture*]. An event
+is just a particular type of message, with particular semantics and use cases.
 
 Once processed, a message is deleted from the queue so the next one can be
 processed. Events, by contrast, tend to persist indefinitely. They may be
@@ -151,12 +151,12 @@ by multiple independent teams. In this case, some kind of central registry of
 all events available within the system is required, so that individual teams
 can maintain their service's event dependencies.
 
-Unfortunately, there are few tools dedicated to documenting event-driven systems.
-{link-eventcatalog}[Event Catalog] is an open-source project that provides a
-rich GUI to explore and discover events and their relationships. Observability
-tools can also provide a way to discover and explore the events emitted within
-a system. As long as events get logged in the context of traces, then you can
-discover all the events in a system by analyzing its tracing data.
+Unfortunately, there are few tools dedicated to documenting event-driven
+systems. {link-eventcatalog}[Event Catalog] is an open-source project that
+provides a rich GUI to explore and discover events and their relationships.
+Observability tools can also provide a way to discover and explore the events
+emitted within a system. As long as events get logged in the context of traces,
+then you can discover all the events in a system by analyzing its tracing data.
 
 === Channels / brokers
 
@@ -169,36 +169,37 @@ The communication channel in an event-driven system is typically an *event bus*,
 but it could equally be a *queue*, *topic*, or xref:event-stream.adoc[*stream*].
 There are many different solutions for storing and transporting events.
 
-Whatever the underlying technology, the primary integration pattern in event channels
-is the xref:publish-subscribe-pattern.adoc[*publish-subscribe (pubsub)*] pattern.
-In this pattern, *producers* publish events to a channel, and N-number of
-*consumers* subscribe, via the channel, to particular events they're
-interested in.
+Whatever the underlying technology, the primary integration pattern in event
+channels is the
+xref:publish-subscribe-pattern.adoc[*publish-subscribe (pubsub)*] pattern. In
+this pattern, *producers* publish events to a channel, and N-number of
+*consumers* subscribe, via the channel, to particular events they're interested
+in.
 
 The broker is responsible for receiving and storing events published by
 producers, and for pushing events out to subscribing consumers. It is the
-broker's responsibility to ensure that all consumers receive the events
-they have subscribed to. If necessary, the broker should xref:retry.adoc[*retry*]
+broker's responsibility to ensure that all consumers receive the events they
+have subscribed to. If necessary, the broker should xref:retry.adoc[*retry*]
 event pushes.
 
 Event-driven systems can also be *synchronous*. In this case, consumers directly
 subscribe to producers, rather than indirectly via a central broker. Producers
 notify their consumers of new events directly, and immediately after the events
-occur. This is an implementation of the xref:observer-pattern.adoc[*observer pattern*],
-rather than the publish-subscribe pattern. However, it is more conventional to
-talk about event-driven architecture as an asynchronous communication pattern,
-implemented using publish-subscribe. Many of the benefits of event-driven
-architectures are lost if the communication of events is synchronous.
+occur. This is an implementation of the
+xref:observer-pattern.adoc[*observer pattern*], rather than the
+publish-subscribe pattern. However, it is more conventional to talk about
+event-driven architecture as an asynchronous communication pattern, implemented
+using publish-subscribe. Many of the benefits of event-driven architectures are
+lost if the communication of events is synchronous.
 
 === Producers and consumers
 
 Producers and consumers have very different responsibilities.
 
-Producers should publish events that conform to an agreed *schema* and try
-to avoid introducing
-xref:backwards-compatibility.adoc[*breaking changes*] to that schema.
-*Versioning* systems should be used to roll out breaking changes to event schemas
-incrementally.
+Producers should publish events that conform to an agreed *schema* and try to
+avoid introducing xref:backwards-compatibility.adoc[*breaking changes*] to that
+schema. *Versioning* systems should be used to roll out breaking changes to
+event schemas incrementally.
 
 A producer is _not_ responsible for how other components use its events.
 Unlike message producers, who often care whether consumers process their
@@ -273,10 +274,10 @@ going to be a delay between when an event is published and when subscribers
 pick it up and process it. Within this time window, data may be inconsistent
 in different parts of the application where it needs to be *replicated*.
 
-This issue can be offset somewhat by ensuring that you have plenty of subscribers
-running to keep up with the event stream at all times, so keeping
-xref:latency.adoc[*latency*] to a minimum. The trade-off here is that
-keeping lots of spare capacity on tap can be expensive.
+This issue can be offset somewhat by ensuring that you have plenty of
+subscribers running to keep up with the event stream at all times, so keeping
+xref:latency.adoc[*latency*] to a minimum. The trade-off here is that keeping
+lots of spare capacity on tap can be expensive.
 
 Another possible solution is to have publishers directly write to a
 xref:caching.adoc[*cache*] in front of dependent services where data
@@ -287,12 +288,13 @@ that an item is in stock when it is not. The cache will be updated again
 once the inventory service has received the order event.
 
 However, no strategies will be enough to eliminate the problem of data
-inconsistency entirely. Event-driven systems are inherently *eventually consistent*,
-which will not be good enough for some use cases such as financial transactions
-or synchronizing orders with stock levels in e-commerce systems. However, for
-a great many domains it will be sufficient to reduce the latency in achieving
-eventual consistency to mere milliseconds, by provisioning plenty of spare
-capacity to keep up with the event stream at all times.
+inconsistency entirely. Event-driven systems are inherently
+*eventually consistent*, which will not be good enough for some use cases such
+as financial transactions or synchronizing orders with stock levels in
+e-commerce systems. However, for a great many domains it will be sufficient to
+reduce the latency in achieving eventual consistency to mere milliseconds, by
+provisioning plenty of spare capacity to keep up with the event stream at all
+times.
 
 Another potential issue with event-based systems is with *duplicate messages*.
 Event brokers keep a check on the messages they sent out, but they do not
@@ -311,16 +313,17 @@ as Kafka guarantee order only within a partition, so events
 that must be processed in sequence need the same partition key, or sequence
 numbers that let consumers detect and reorder them.
 
-A publisher that updates its database and also publishes an event faces the
-dual write problem, where one write succeeds and the other fails. The
-xref:transactional-outbox.adoc[*transactional outbox*] solves it. Changes
-to the structure of an event can also break consumers that have not been
-updated, which is managed by versioning event schemas and making only
-compatible changes, as described in xref:schema-evolution.adoc[*schema evolution*].
+A publisher that updates its database and also publishes an event faces the dual
+write problem, where one write succeeds and the other fails. The
+xref:transactional-outbox.adoc[*transactional outbox*] solves it. Changes to the
+structure of an event can also break consumers that have not been updated, which
+is managed by versioning event schemas and making only compatible changes, as
+described in xref:schema-evolution.adoc[*schema evolution*].
 
-Finally, event brokers represent a xref:single-point-of-failure.adoc[*single point of failure*],
-but this can be mitigated through xref:horizontal-scaling.adoc[*horizontal scaling*]
-and xref:load-balancing.adoc[*load balancing*].
+Finally, event brokers represent a
+xref:single-point-of-failure.adoc[*single point of failure*], but this can be
+mitigated through xref:horizontal-scaling.adoc[*horizontal scaling*] and
+xref:load-balancing.adoc[*load balancing*].
 
 == See also
 

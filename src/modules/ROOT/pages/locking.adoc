@@ -95,20 +95,20 @@ or giving up.
   test-and-set.
 
 * *Database locks* — Acquired on rows, ranges, pages, or whole tables, and
-  classified as *shared* (read) or *exclusive* (write). *Strict two-phase locking*,
-  in which a transaction takes all its locks before releasing any, is the
-  classical mechanism for enforcing the isolation level of the
-  xref:acid-principles.adoc[*ACID principles*].
+  classified as *shared* (read) or *exclusive* (write).
+  *Strict two-phase locking*, in which a transaction takes all its locks before
+  releasing any, is the classical mechanism for enforcing the isolation level of
+  the xref:acid-principles.adoc[*ACID principles*].
 
 == Trade-offs and hazards
 
 Locking trades parallelism for safety, and the trade is not free.
 
 * *Contention* — Every lock is a serialization point. The more threads compete
-  for the same lock, the less of the available xref:parallelism.adoc[*parallelism*]
-  the program realizes. Reducing lock scope, sharding the locked resource, or
-  switching to finer-grained xref:atomic-operation.adoc[*atomic operations*]
-  are the usual responses.
+  for the same lock, the less of the available
+  xref:parallelism.adoc[*parallelism*] the program realizes. Reducing lock
+  scope, sharding the locked resource, or switching to finer-grained
+  xref:atomic-operation.adoc[*atomic operations*] are the usual responses.
 
 * *Deadlock* — When threads acquire locks in different orders, they can wait on
   each other forever. Deadlock is a property of how locks are used, not of the

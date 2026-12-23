@@ -33,13 +33,13 @@ node identifier, to give a consistent total order across the cluster.
 
 A *vector clock* gives each node a counter of its own, and every event carries
 the whole vector of the counters the node has seen. Comparing two vectors tells
-you whether one event happened before the other, or whether they were concurrent,
-which a Lamport timestamp cannot do. Detecting concurrency is how a
+you whether one event happened before the other, or whether they were
+concurrent, which a Lamport timestamp cannot do. Detecting concurrency is how a
 xref:replication.adoc[*replicated*] store spots conflicting writes to the same
-item, so they can be reconciled, for example by a xref:crdt.adoc[*CRDT*],
-rather than one silently overwriting the other. *Version vectors* apply the
-same technique to the versions of a single data item. The cost is that the
-vector grows with the number of nodes.
+item, so they can be reconciled, for example by a xref:crdt.adoc[*CRDT*], rather
+than one silently overwriting the other. *Version vectors* apply the same
+technique to the versions of a single data item. The cost is that the vector
+grows with the number of nodes.
 
 == Hybrid clocks
 

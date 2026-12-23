@@ -6,8 +6,8 @@ Instead, writes accumulate in memory and are periodically written out as new
 immutable sorted files, which a background process merges. It trades read cost
 and background work for very high write throughput.
 
-It is one of the two *storage designs* that dominate *database indexes*. The other
-is the *B-tree*, which updates pages in place. The two are compared in
+It is one of the two *storage designs* that dominate *database indexes*. The
+other is the *B-tree*, which updates pages in place. The two are compared in
 xref:database-index.adoc[*database indexes*].
 
 == How it works
@@ -21,8 +21,9 @@ xref:database-index.adoc[*database indexes*].
   replaced is discarded.
 
 * A read checks the memtable first, and then the on-disk files from the newest
-  to the oldest, and returns the first match. A xref:bloom-filter.adoc[*Bloom filter*]
-  held for each file lets the engine skip files that cannot contain the key.
+  to the oldest, and returns the first match. A
+  xref:bloom-filter.adoc[*Bloom filter*] held for each file lets the engine skip
+  files that cannot contain the key.
 
 * An update is simply a newer entry for the same key, and a delete is a special
   marker called a *tombstone*. The older versions remain on disk until they are
@@ -42,7 +43,8 @@ xref:data-compression.adoc[*compress*] well. The costs come in three forms.
 
 * *Write amplification*. Compaction rewrites each piece of data several times.
 * *Read amplification*. A read may need to check several files.
-* *Space amplification*. Obsolete versions persist until compaction removes them.
+* *Space amplification*. Obsolete versions persist until compaction removes
+  them.
 
 Compaction also competes with foreground reads and writes for disk bandwidth.
 If compaction falls behind, reads slow down or writes are throttled.

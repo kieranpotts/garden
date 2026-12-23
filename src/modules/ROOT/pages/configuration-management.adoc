@@ -13,10 +13,11 @@ and configuring it by hand.
 Manual configuration drifts. Two servers built by different people on different
 days end up subtly different, and those differences become the source of
 hard-to-diagnose production faults. Configuration management tools address this
-by making the desired configuration xref:version-control.adoc[*version controlled*],
-declarative, and automatically applied. The same configuration recipe can be
-applied to a development laptop, a staging cluster, and a production fleet, so
-that environments behave the same way.
+by making the desired configuration
+xref:version-control.adoc[*version controlled*], declarative, and automatically
+applied. The same configuration recipe can be applied to a development laptop, a
+staging cluster, and a production fleet, so that environments behave the same
+way.
 
 CM tools like Chef, Puppet, Ansible, and SaltStack emerged to manage long-lived
 servers. They model the system as a set of resources (packages, files, services,
@@ -27,14 +28,14 @@ expressed as code that can be reviewed, tested, and replayed.
 
 xref:containerization.adoc[*Containerization*] and
 xref:container-orchestration.adoc[*container orchestration*] shifted the
-emphasis away from CM tools. A container image bakes in its own configuration
-at build time, and an orchestrator such as Kubernetes
-takes responsibility for converging the cluster toward a declared desired state.
-Runtime configuration that still needs to vary between deploys – eg. credentials,
-feature toggles, environment-specific endpoints – is supplied separately
-through mechanisms like Kubernetes ConfigMaps and Secrets, following
-the xref:12-factor-app.adoc[*12-factor app*] principle that config lives
-in the environment, not in an artifact.
+emphasis away from CM tools. A container image bakes in its own configuration at
+build time, and an orchestrator such as Kubernetes takes responsibility for
+converging the cluster toward a declared desired state. Runtime configuration
+that still needs to vary between deploys – eg. credentials, feature toggles,
+environment-specific endpoints – is supplied separately through mechanisms like
+Kubernetes ConfigMaps and Secrets, following the
+xref:12-factor-app.adoc[*12-factor app*] principle that config lives in the
+environment, not in an artifact.
 
 Configuration management overlaps with
 xref:infrastructure-as-code.adoc[*infrastructure as code*] (IaC), and

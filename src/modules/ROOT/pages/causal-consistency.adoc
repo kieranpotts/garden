@@ -4,9 +4,13 @@
 :link-ddia-book: https://www.dataintensive.net/
 :link-lamport: https://dl.acm.org/doi/10.1145/359545.359563
 
-*Causal consistency* is a *consistency model* in which every node sees causally related operations in the same order. Nodes may see unrelated operations in different orders.
+*Causal consistency* is a *consistency model* in which every node sees causally
+related operations in the same order. Nodes may see unrelated operations in
+different orders.
 
-It sits between xref:eventual-consistency.adoc[*eventual consistency*], which promises no ordering at all, and xref:strong-consistency.adoc[*strong consistency*], which orders everything.
+It sits between xref:eventual-consistency.adoc[*eventual consistency*], which
+promises no ordering at all, and
+xref:strong-consistency.adoc[*strong consistency*], which orders everything.
 
 == Causality
 
@@ -14,23 +18,44 @@ An operation `A` *causally precedes* `B`, written `A` → `B`, in three cases:
 
 * `A` and `B` happened in the same process, with `A` first.
 * `B` read a value that `A` wrote.
-* Or there is a chain of such steps linking them, which makes the relation transitive.
+* Or there is a chain of such steps linking them, which makes the relation
+  transitive.
 
-This is also known as the *happens-before* relation. Two operations with no such chain between them are *concurrent*, and no order between them is implied.
+This is also known as the *happens-before* relation. Two operations with no such
+chain between them are *concurrent*, and no order between them is implied.
 
-Causal ordering guarantees that, if you see an effect, you will also see its causes. A reply to a comment should not be visible without the comment it answers, for example. Without causal ordering, a replica that receives the reply first would show it to readers without the original comment.
+Causal ordering guarantees that, if you see an effect, you will also see its
+causes. A reply to a comment should not be visible without the comment it
+answers, for example. Without causal ordering, a replica that receives the reply
+first would show it to readers without the original comment.
 
-Concurrent operations, such as two unrelated users posting new comments at the same time, may be applied by replicas in any order.
+Concurrent operations, such as two unrelated users posting new comments at the
+same time, may be applied by replicas in any order.
 
 == Implementation
 
-Systems cannot rely on wall-clock timestamps to implement causal ordering, since clocks on different nodes drift and cannot establish the real order of events. They must instead use logical metadata, such as xref:logical-clock.adoc[*logical clocks*]. One option is dependency tracking, in which each write captures the identifiers of the preceding writes that it depends on.
+Systems cannot rely on wall-clock timestamps to implement causal ordering, since
+clocks on different nodes drift and cannot establish the real order of events.
+They must instead use logical metadata, such as
+xref:logical-clock.adoc[*logical clocks*]. One option is dependency tracking, in
+which each write captures the identifiers of the preceding writes that it
+depends on.
 
-When concurrent writes to the same item are detected, the system must resolve the conflict. This may be done using a last-writer-wins policy, or by using a xref:crdt.adoc[*CRDT*].
+When concurrent writes to the same item are detected, the system must resolve
+the conflict. This may be done using a last-writer-wins policy, or by using a
+xref:crdt.adoc[*CRDT*].
 
-The main advantage of the causal consistency model is that nodes on either side of a network partition can keep accepting reads and writes, and reconcile afterwards. This puts causal consistency on the "available" side of the xref:cap-theorem.adoc[*CAP theorem*] while ruling out many of the confusing anomalies of eventual consistency. It is an attractive consistency model for geo-replicated and xref:local-first-software.adoc[*local-first*] applications, and for collaborative editing and social feeds.
+The main advantage of the causal consistency model is that nodes on either side
+of a network partition can keep accepting reads and writes, and reconcile
+afterwards. This puts causal consistency on the "available" side of the
+xref:cap-theorem.adoc[*CAP theorem*] while ruling out many of the confusing
+anomalies of eventual consistency. It is an attractive consistency model for
+geo-replicated and xref:local-first-software.adoc[*local-first*] applications,
+and for collaborative editing and social feeds.
 
-The disadvantages are the metadata overhead (for tracking causality) and the fact that you cannot enforce constraints to achieve a global uniqueness or order.
+The disadvantages are the metadata overhead (for tracking causality) and the
+fact that you cannot enforce constraints to achieve a global uniqueness or
+order.
 
 == See also
 

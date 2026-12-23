@@ -7,18 +7,19 @@ is chosen when the object is constructed. Callers use the abstraction and
 never see which driver is behind it. Swapping one driver for another changes
 behavior without changing the API or the client code that uses it.
 
-For example, an encryption library might offer `encrypt` and `decrypt` operations
-that are carried out by one of several drivers, each using a different algorithm.
-A database access layer is commonly built the same way, with one driver per
-database engine. Device drivers in an operating system follow the same idea, in
-which a driver for each piece of hardware implements a common interface.
+For example, an encryption library might offer `encrypt` and `decrypt`
+operations that are carried out by one of several drivers, each using a
+different algorithm. A database access layer is commonly built the same way,
+with one driver per database engine. Device drivers in an operating system
+follow the same idea, in which a driver for each piece of hardware implements a
+common interface.
 
 An xref:adapter-pattern.adoc[*adapter*] is a kind of driver, one that wraps a
 third-party component. But a driver need not adapt anything. It may hold all of
-the logic itself, and be a self-contained implementation of the interface. The two
-are distinguished by purpose. An adapter reconciles an interface that already
-exists, while a driver is one of several interchangeable implementations of an
-interface that was designed for the purpose.
+the logic itself, and be a self-contained implementation of the interface. The
+two are distinguished by purpose. An adapter reconciles an interface that
+already exists, while a driver is one of several interchangeable implementations
+of an interface that was designed for the purpose.
 
 The *pattern* is a specialization of the
 xref:strategy-pattern.adoc[*strategy pattern*], in which the strategy

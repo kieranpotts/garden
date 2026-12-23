@@ -9,27 +9,68 @@
 :link-flink-time:             https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
 :link-flink-state:            https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/
 
-Stream processing systems are used to process continuous streams of data. They are the low-latency counterpart to xref:batch-processing.adoc[*batch processing*] frameworks such as xref:map-reduce.adoc[*MapReduce*], which handle data in bounded groups on a schedule, and they have many use cases, including real-time analytics, data enrichment, xref:observability.adoc[*observability*] and xref:monitoring.adoc[*monitoring*], and more. They are central to xref:big-data.adoc[*big data*] platforms, which pair them with batch processing to cover both real-time and scheduled workloads.
+Stream processing systems are used to process continuous streams of data. They
+are the low-latency counterpart to
+xref:batch-processing.adoc[*batch processing*] frameworks such as
+xref:map-reduce.adoc[*MapReduce*], which handle data in bounded groups on a
+schedule, and they have many use cases, including real-time analytics, data
+enrichment, xref:observability.adoc[*observability*] and
+xref:monitoring.adoc[*monitoring*], and more. They are central to
+xref:big-data.adoc[*big data*] platforms, which pair them with batch processing
+to cover both real-time and scheduled workloads.
 
-Stream processing systems are used in xref:event-driven-architecture.adoc[*event-driven*] systems, as an alternative to xref:event-bus.adoc[*event buses*] and xref:message-queue.adoc[*message queues*]. While event buses and message queues are used to decouple components in xref:distributed-system.adoc[*distributed software*], with the aim of making complex systems more modular and scalable, stream processing systems are optimized for the real-time processing and analysis of data – though they can be (and often are) used in the implementation of conventional events and messages as well.
+Stream processing systems are used in
+xref:event-driven-architecture.adoc[*event-driven*] systems, as an alternative
+to xref:event-bus.adoc[*event buses*] and
+xref:message-queue.adoc[*message queues*]. While event buses and message queues
+are used to decouple components in
+xref:distributed-system.adoc[*distributed software*], with the aim of making
+complex systems more modular and scalable, stream processing systems are
+optimized for the real-time processing and analysis of data – though they can be
+(and often are) used in the implementation of conventional events and messages
+as well.
 
-Stream processing systems are distinguished from message queues and event buses by their extremely high xref:throughput.adoc[*throughput*].
+Stream processing systems are distinguished from message queues and event buses
+by their extremely high xref:throughput.adoc[*throughput*].
 
 == Batch or stream
 
-A batch job works on bounded input and can see all of it before producing a result. A stream processor works on unbounded input, so it must produce results while data is still arriving. The choice turns mainly on how soon results are needed. Streaming brings lower latency at the price of harder error handling and more difficulty keeping results consistent. *Micro-batching*, which processes very small batches in quick succession, sits between the two.
+A batch job works on bounded input and can see all of it before producing a
+result. A stream processor works on unbounded input, so it must produce results
+while data is still arriving. The choice turns mainly on how soon results are
+needed. Streaming brings lower latency at the price of harder error handling and
+more difficulty keeping results consistent. *Micro-batching*, which processes
+very small batches in quick succession, sits between the two.
 
 == State and time
 
-Filtering or reformatting one record at a time needs no memory. Counting, joining, and aggregating do, so the processor has to hold *state*. State is usually partitioned by a key, such as a customer identifier, so that it can be spread across machines.
+Filtering or reformatting one record at a time needs no memory. Counting,
+joining, and aggregating do, so the processor has to hold *state*. State is
+usually partitioned by a key, such as a customer identifier, so that it can be
+spread across machines.
 
-Records can arrive late and out of order. *Event time*, when something happened, therefore differs from *processing time*, when the system handles it. Results based on processing time are quicker and simpler, but replaying the same data can give a different answer. Results based on event time are repeatable, but the system has to judge when it has seen enough data. A xref:watermark.adoc[*watermark*] is that judgment: a marker asserting that no more records older than a given time are expected.
+Records can arrive late and out of order. *Event time*, when something happened,
+therefore differs from *processing time*, when the system handles it. Results
+based on processing time are quicker and simpler, but replaying the same data
+can give a different answer. Results based on event time are repeatable, but the
+system has to judge when it has seen enough data. A
+xref:watermark.adoc[*watermark*] is that judgment: a marker asserting that no
+more records older than a given time are expected.
 
-An unbounded stream never ends, so aggregates are computed over finite slices of it, a technique called xref:windowing.adoc[*windowing*]. Windows may be *tumbling* (fixed and non-overlapping), *sliding* (overlapping), or *session* (closed by a gap in activity).
+An unbounded stream never ends, so aggregates are computed over finite slices of
+it, a technique called xref:windowing.adoc[*windowing*]. Windows may be
+*tumbling* (fixed and non-overlapping), *sliding* (overlapping), or *session*
+(closed by a gap in activity).
 
 == Fault tolerance
 
-A long-running processor must recover from failure without losing state. A common approach is to take periodic *checkpoints* of the state together with the position reached in the input, then on failure restore the latest checkpoint and replay the input from that position. This can give xref:delivery-semantics.adoc[*exactly-once*] effects on the processor's own state. Output sent to other systems can still be repeated unless those writes are transactional or xref:idempotent.adoc[*idempotent*].
+A long-running processor must recover from failure without losing state. A
+common approach is to take periodic *checkpoints* of the state together with the
+position reached in the input, then on failure restore the latest checkpoint and
+replay the input from that position. This can give
+xref:delivery-semantics.adoc[*exactly-once*] effects on the processor's own
+state. Output sent to other systems can still be repeated unless those writes
+are transactional or xref:idempotent.adoc[*idempotent*].
 
 == Examples
 
@@ -39,27 +80,39 @@ Examples of stream processing systems include:
 * {link-flink}[Apache Flink]
 * {link-azure-stream-analytics}[Azure Stream Analytics]
 
-More are collected in my bookmarks: see xref:bookmarks::distributed-data-processing-engines.adoc[*distributed data processing engines*].
+More are collected in my bookmarks: see
+xref:bookmarks::distributed-data-processing-engines.adoc[*distributed data processing engines*].
 
 == The underlying stream
 
-Stream processors usually read from a durable log, which provides data retention and replayability. Messages may be persisted until their time-to-live (TTL) expires. In the meantime, those messages can be resent to consumers.
+Stream processors usually read from a durable log, which provides data retention
+and replayability. Messages may be persisted until their time-to-live (TTL)
+expires. In the meantime, those messages can be resent to consumers.
 
-Like event-driven systems, such logs tend to implement fan-out patterns, which means multiple consumers can read from the same stream, each getting its own copy of each message. This allows multiple independent components to process data in different ways, eg. for logs, data analysis, and real-time service updates.
+Like event-driven systems, such logs tend to implement fan-out patterns, which
+means multiple consumers can read from the same stream, each getting its own
+copy of each message. This allows multiple independent components to process
+data in different ways, eg. for logs, data analysis, and real-time service
+updates.
 
-In summary, stream processing systems can be good solutions for the following use cases:
+In summary, stream processing systems can be good solutions for the following
+use cases:
 
 * You want to process uniform messages.
 
 * The messages require a short time to process.
 
-* You want messages to fan out to multiple decoupled consumers, because there is not a huge cost associated with processing a single message.
+* You want messages to fan out to multiple decoupled consumers, because there is
+  not a huge cost associated with processing a single message.
 
-* You have multiple independent systems that need to process the same message in different ways.
+* You have multiple independent systems that need to process the same message in
+  different ways.
 
 * You need messages to be processed really, really quickly.
 
-* Constant, rather than "bursty", data flow. Kafka, for example, is designed to handle data flowing through the system at all times. By comparison, traditional message queues like RabbitMQ work better when you don't have that.
+* Constant, rather than "bursty", data flow. Kafka, for example, is designed to
+  handle data flowing through the system at all times. By comparison,
+  traditional message queues like RabbitMQ work better when you don't have that.
 
 == See also
 
@@ -70,8 +123,12 @@ In summary, stream processing systems can be good solutions for the following us
 
 == References
 
-* Singh (2024). {link-batch-vs-stream}[_Batch vs stream processing – what's the difference?_]. AlgoMaster Newsletter.
+* Singh (2024).
+  {link-batch-vs-stream}[_Batch vs stream processing – what's the difference?_].
+  AlgoMaster Newsletter.
 
-* Apache Flink. {link-flink-time}[_Timely stream processing_]. Apache Flink documentation.
+* Apache Flink. {link-flink-time}[_Timely stream processing_]. Apache Flink
+  documentation.
 
-* Apache Flink. {link-flink-state}[_Stateful stream processing_]. Apache Flink documentation.
+* Apache Flink. {link-flink-state}[_Stateful stream processing_]. Apache Flink
+  documentation.

@@ -59,12 +59,12 @@ majority to agree.
 
 == Approaches
 
-* *Atomic commit protocols* — The xref:phased-commit.adoc[*two-phase commit protocol*]
-  provides all-or-nothing atomicity. It underpins the standard XA interface
-  between transaction managers and resource managers. The
-  coordinator's decision must be logged durably before it is announced,
-  and the cost is blocking, since in-doubt participants hold locks while
-  they wait for it.
+* *Atomic commit protocols* — The
+  xref:phased-commit.adoc[*two-phase commit protocol*] provides all-or-nothing
+  atomicity. It underpins the standard XA interface between transaction managers
+  and resource managers. The coordinator's decision must be logged durably
+  before it is announced, and the cost is blocking, since in-doubt participants
+  hold locks while they wait for it.
 
 * *Consensus-replicated participants* — Some distributed databases make each
   participant a group of replicas that agree through a consensus algorithm, and
@@ -96,13 +96,13 @@ xref:cap-theorem.adoc[*CAP theorem*] trade-off showing up in
 transaction processing.
 
 For this reason, the best distributed transaction is often the one that is
-designed away. Drawing service boundaries so that data that must change
-together lives in one place, as in the xref:aggregate.adoc[*aggregate*] of
+designed away. Drawing service boundaries so that data that must change together
+lives in one place, as in the xref:aggregate.adoc[*aggregate*] of
 xref:domain-driven-design.adoc[*domain-driven design*] or with a
-xref:database-per-service.adoc[*database per service*], keeps most
-operations local. Accepting xref:eventual-consistency.adoc[*eventual consistency*]
-for the rest, and designing operations to be safely retried, is usually
-cheaper than paying for atomic commit across services.
+xref:database-per-service.adoc[*database per service*], keeps most operations
+local. Accepting xref:eventual-consistency.adoc[*eventual consistency*] for the
+rest, and designing operations to be safely retried, is usually cheaper than
+paying for atomic commit across services.
 
 == See also
 

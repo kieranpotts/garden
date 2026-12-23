@@ -19,9 +19,9 @@ declared the winner.
 
 A/B testing is typically used to evaluate graphical user interfaces (GUIs) and
 user experience (UX) design, such as elements of a web interface. In that
-context A/B testing complements xref:usability-testing.adoc[*usability testing*].
-Where usability testing is qualitative and observational, A/B testing is
-quantitative and statistical.
+context A/B testing complements
+xref:usability-testing.adoc[*usability testing*]. Where usability testing is
+qualitative and observational, A/B testing is quantitative and statistical.
 
 Although best known for testing user interfaces, A/B testing can compare
 different implementations of many software features, including
@@ -62,18 +62,20 @@ the user's device inward.
   the page and make the original content flicker before the variant replaces
   it.
 
-* In *edge-side testing*, code running in a xref:content-delivery-network.adoc[*CDN*]
-  or xref:edge-proxy.adoc[*edge proxy*] chooses the variant and rewrites the
+* In *edge-side testing*, code running in a
+  xref:content-delivery-network.adoc[*CDN*] or
+  xref:edge-proxy.adoc[*edge proxy*] chooses the variant and rewrites the
   request or the response on its way through. This lets each variant's pages
   still be cached.
 
 * In *infrastructure-level testing*, a xref:load-balancer.adoc[*load balancer*],
-  xref:reverse-proxy.adoc[*reverse proxy*], or xref:service-mesh.adoc[*service mesh*]
-  routes requests between separately deployed versions of a component, by weighted
-  rules or by a header or cookie. This is the same mechanism used for
+  xref:reverse-proxy.adoc[*reverse proxy*], or
+  xref:service-mesh.adoc[*service mesh*] routes requests between separately
+  deployed versions of a component, by weighted rules or by a header or cookie.
+  This is the same mechanism used for
   xref:canary-deployment.adoc[*canary deployments*]. The variants need no
-  knowledge of the experiment, which suits comparing whole services or
-  wholesale redesigns.
+  knowledge of the experiment, which suits comparing whole services or wholesale
+  redesigns.
 
 * In *server-side testing*, the application chooses the variant before it
   responds. This avoids flicker and reaches behavior that the browser never

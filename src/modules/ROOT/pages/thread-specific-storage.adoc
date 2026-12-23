@@ -13,9 +13,10 @@ Thread-specific storage lets code written for one thread work in several, as
 with the C library's error number. It can also hold the context of the request
 a thread is handling, such as the current user or a trace identifier.
 
-Thread-specific storage is a form of hidden global state, which makes code harder
-to follow and test. It also fits poorly with the xref:event-loop.adoc[*event loop*]
-and with tasks that move between threads, where the data does not follow the
-task. Languages with that style of work offer a related idea, such as
-context objects that travel with the task. A *thread pool* must clear the storage
-between tasks, or one task can see what another left behind.
+Thread-specific storage is a form of hidden global state, which makes code
+harder to follow and test. It also fits poorly with the
+xref:event-loop.adoc[*event loop*] and with tasks that move between threads,
+where the data does not follow the task. Languages with that style of work offer
+a related idea, such as context objects that travel with the task. A
+*thread pool* must clear the storage between tasks, or one task can see what
+another left behind.

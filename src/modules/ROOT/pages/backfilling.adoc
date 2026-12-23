@@ -11,11 +11,11 @@ existing, which is a question of xref:data-retention.adoc[*data retention*].
 Reprocessing an old period with today's reference data can silently rewrite
 history.
 
-Large backfills compete with regular workloads, so they are usually run in chunks
-with limited concurrency, in order where each period depends on the one before.
-Writing to a copy and checking it before swapping it in limits the damage from
-a faulty run, and xref:data-lineage.adoc[*data lineage*] shows which downstream
-datasets must then be recomputed.
+Large backfills compete with regular workloads, so they are usually run in
+chunks with limited concurrency, in order where each period depends on the one
+before. Writing to a copy and checking it before swapping it in limits the
+damage from a faulty run, and xref:data-lineage.adoc[*data lineage*] shows which
+downstream datasets must then be recomputed.
 
 In *streaming systems*, the equivalent of a backfill is to replay stored events
 from an earlier position.
