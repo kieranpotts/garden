@@ -2,8 +2,9 @@
 
 The *active object* pattern decouples the calling of a method from its
 execution. Each active object has its own thread of control. Instead of
-running the method in the caller's thread, a call places a request on a queue.
-The caller carries on, usually with a *future* for the result.
+running the method in the caller's thread, a call places a request on a
+xref:queue.adoc[*queue*]. The caller carries on, usually with a *future* for the
+result.
 
 The object's own thread, driven by a xref:scheduler-pattern.adoc[*scheduler*],
 takes requests off the queue and runs them one at a time. Because only that
