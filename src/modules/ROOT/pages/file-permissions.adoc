@@ -63,10 +63,10 @@ Three extra mode bits modify how execution and directories work:
 * *setgid* does the same for the group. On a directory, it makes new files
   inherit the directory's group.
   
-* The *sticky bit*, shown as `t` in the listing, on a directory restricts
-  deletion, so that only a file's owner, the directory's owner, or root can delete
-  or rename the files in it, even if others have write permission. It is set on
-  `/tmp` for this reason.
+* On a directory, the *sticky bit* (shown as `t` in the listing) restricts
+  who can delete or rename a file. Only the file's owner, the directory's
+  owner, or root can do so, even if others have write permission. This is
+  why the bit is set on `/tmp`.
 
 == Least privilege
 
