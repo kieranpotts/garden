@@ -16,8 +16,8 @@ entering the protected region, holds it for the duration of the
 critical section, and *releases* it on exit. While the lock is held,
 any other thread that tries to acquire it must wait.
 
-The guarantee is one of *access control*, not of ordering. Locks decide
-who may proceed, not in what order. And a lock alone does not make a
+Locks provide *access control*. They determine who may proceed, but do not
+guarantee an order. And a lock alone does not make a
 program correct if the critical section itself is wrong.
 
 == Pessimistic locking versus optimistic locking
