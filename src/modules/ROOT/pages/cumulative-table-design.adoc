@@ -13,8 +13,9 @@ day, almost all of which was read the day before.
 It works like this. Each day, the new events are first aggregated to one row
 per entity, such as a user. That result is combined with yesterday's cumulative
 table using a *full outer join*, so that new entities are added and inactive
-ones are not lost. Recent history is held in each row, typically as an array
-with one element per day, trimmed to the longest window needed.
+ones are not lost. Recent history is held in each row, typically as an
+xref:array.adoc[*array*] with one element per day, trimmed to the longest window
+needed.
 
 Questions about the last 7 or 30 days then become calculations over the array
 in a single partition.
