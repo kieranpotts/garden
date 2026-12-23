@@ -45,24 +45,18 @@ really a subset of xref:message-driven-architecture.adoc[*message-driven archite
 An event is just a particular type of message, with particular semantics and
 use cases.
 
-The way that messages are handled varies, too. With messages, once a message
-has been processed, the message is deleted from the queue, allowing the next
-message to be processed. Events, by contrast, tend to be indefinitely persisted.
-Events may be broadcast to multiple subscribers, and it would even be possible
-for new services, added to the system in the future, to subscribe to the
-existing event channels and further process all their historical events.
+Once processed, a message is deleted from the queue so the next one can be
+processed. Events, by contrast, tend to persist indefinitely. They may be
+broadcast to multiple subscribers. Even services added later can subscribe
+to existing channels and process their entire event history.
 
-Another difference is that producers of messages are more likely to care that
-their messages get successfully received and processed by the consumers of the
-messages. Producers of events, generally, do not care what happens to their
-events once they have been emitted. This is a key difference between
-message-driven and event-driven systems. In message-driven systems, messages
+Message producers are more likely to care whether consumers receive and
+process their messages. Event producers generally don't care what happens
+to their events once published. In message-driven systems, messages
 that can't be processed due to failures in consumers must be *retried* until
 the system achieves xref:eventual-consistency.adoc[*eventual consistency*]. In
-event-driven systems, it may not always be necessary for all types of events
-to be processed for the system to achieve eventual consistency. There may be
-some kinds of events that can be safely dropped without risk of leaving the
-system in an invalid state.
+event-driven systems, some events may be dropped without leaving the system
+in an invalid state or preventing eventual consistency.
 
 These differences reflect the different use cases. A message is usually a
 *command* to do something, often with the message schema being designed to be
@@ -70,11 +64,10 @@ understood by a particular service. Events are *notifications* that something
 interesting has happened, which may or may not be relevant to the rest of
 the system.
 
-Event-driven systems produce an *event log*, which is an immutable, append-only
-log of interesting things that have happened at moments in time. Event logs are
-particularly useful for things like auditing, where you need to audit every
-action taken by every user, but the application itself does not need to know
-about the audit trail.
+Event-driven systems produce an *event log*, an immutable, append-only record
+of what happened and when. This is particularly useful for auditing every
+action by every user without the application needing to know about the audit
+trail.
 
 Events are also useful for triggering "background" asynchronous processes that
 are not time-sensitive. An example would be triggering the sending of an order
@@ -88,11 +81,11 @@ continuous streams of lots of relatively small packets of data. Real-time
 analytics and machine learning are classic use cases for this.
 
 In theory, services that communicate via events will be even more loosely
-coupled than services that communicate via messages. In practice, there is a
-lot of overlap between these two communication patterns and it is possible to
-support both message-style and event-style communication with the same
-underlying messaging infrastructure. Distributed, service-oriented systems
-may exhibit characteristics of both message-driven and event-driven designs.
+coupled than services that communicate via messages. In practice, the two
+patterns overlap, and the same messaging infrastructure can support both.
+
+Distributed, service-oriented systems may exhibit characteristics of both
+message-driven and event-driven designs.
 
 == Components of event-driven systems
 
@@ -108,11 +101,8 @@ There are four parts to an event-driven system.
 
 === Events
 
-An *event* is an immutable fact. It is a record of something that happened in
-the past, and which cannot be changed.
-
-Typically, events are sent when there is a significant change in state in
-the application. The event represents the change in state.
+An *event* is an immutable record of something that happened, typically a
+significant change in application state.
 
 Broadly, there are two ways that changes of states can be represented by
 events. Either a message _describes_ an event that took place, such as
@@ -123,7 +113,7 @@ the complete new state of entities that have changed. These two approaches
 are described as notification events and event-carried state transfer.
 
 * *Notification events.* These are lightweight events encapsulating small
-  pieces of data, such as and `OrderConfirmed` event that contains only
+  pieces of data, such as an `OrderConfirmed` event that contains only
   an order ID.
 
 * *Event-carried state transfer.* These are events that carry the full state
@@ -191,7 +181,7 @@ broker's responsibility to ensure that all consumers receive the events
 they have subscribed to. If necessary, the broker should xref:retry.adoc[*retry*]
 event pushes.
 
-Even-driven systems can also be *synchronous*. In this case, consumers directly
+Event-driven systems can also be *synchronous*. In this case, consumers directly
 subscribe to producers, rather than indirectly via a central broker. Producers
 notify their consumers of new events directly, and immediately after the events
 occur. This is an implementation of the xref:observer-pattern.adoc[*observer pattern*],
@@ -204,17 +194,15 @@ architectures are lost if the communication of events is synchronous.
 
 Producers and consumers have very different responsibilities.
 
-The primary responsibility of producers is to produce events
-to an agreed *schema*, and to try to avoid introducing
+Producers should publish events that conform to an agreed *schema* and try
+to avoid introducing
 xref:backwards-compatibility.adoc[*breaking changes*] to that schema.
-*Versioning* systems should be used used to manage the rollout of
-breaking changes to event schema in an incremental way.
+*Versioning* systems should be used to roll out breaking changes to event schemas
+incrementally.
 
 A producer is _not_ responsible for how other components use its events.
-This is a key difference with message-driven systems, in which producers
-of messages often do care that their messages get processed by consumers.
-In event-driven systems, producers are not concerned with the downstream
-consumers of their events. They just publish events and move on. Some
+Unlike message producers, who often care whether consumers process their
+messages, event producers just publish events and move on. Some
 events may not be consumed at all, and that's fine.
 
 This design constraint means a whole host of responsibilities are shifted out
@@ -226,34 +214,28 @@ example, the xref:event-bus.adoc[*event bus*] may have the responsibility
 for planning and handling the *ingestion rate* at which events are
 delivered to subscribers.
 
-Individual services may be both producers and consumers of events, producing
-events of some types while consuming events of other types.
+A service can produce some types of events and consume others.
 
 == Trade-offs
 
 === Advantages of event-driven architecture
 
-These constraints on the design of event-driven distributed software gives
-those systems a high degree of xref:evolvability.adoc[*evolvability*]. The
+These design constraints give distributed systems a high degree of
+xref:evolvability.adoc[*evolvability*]. The
 *loose coupling* between services means that individual services can be
 developed, deployed, and scaled independently of other services. You can also
 add more functionality – such as auditing or data processing – without slowing
 down the publishing services.
 
-If we model our system's communication mechanisms as a series of events, then
-it is trivially simple to add more behavior in the future. We simply build
-and deploy new services into the system, which implement new business cases
-for processing of existing data.
-
-Event-driven systems can be scaled in _unplanned_ ways. An event-driven
-system is almost designed to _expect_ new functionality to be plugged in to
-it in the future. Event-driven system designs support *evolutionary architecture*.
+To add new behavior, we can build and deploy services that process existing
+events in new ways. This lets the system grow in _unplanned_ ways and supports
+*evolutionary architecture*.
 
 As with message-driven systems, event-driven systems are highly
 xref:scalability.adoc[*scalable*]. For example, if the number of events
 being published increases, you can *replicate* subscribers to process them.
 
-Event-driven systems can be made to be highly xref:fault-tolerance.adoc[*resilient*],
+Event-driven systems can be highly xref:fault-tolerance.adoc[*resilient*],
 too. If a subscriber goes down, the event broker will keep the event until the
 subscriber comes back online. The subscriber can then pick up where it left off.
 
@@ -272,11 +254,10 @@ debug and monitor the system. For example, if a consumer is not processing
 events as expected, it can be difficult to determine where the problem lies.
 
 xref:observability.adoc[*Observability*] strategies can mitigate some of
-these costs. In particular, distributed xref:tracing.adoc[*tracing*] can help
-to understand the flow of events through a distributed system, to understand
-cause-and-effect. These tools can also help to audit event systems, for example
-to understand who are the consumers of particular versions of particular
-event types, so as to manage the deprecation of old events.
+these costs. In particular, distributed xref:tracing.adoc[*tracing*] can show
+how events flow through a distributed system and help explain cause and
+effect. When deprecating an event version, you can also use these tools
+to identify which consumers still use it.
 
 [TIP]
 ====
