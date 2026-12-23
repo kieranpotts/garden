@@ -38,13 +38,14 @@ xref:database-index.adoc[*database indexes*].
 == Trade-offs
 
 Writes are sequential and fast, and immutable files
-xref:data-compression.adoc[*compress*] well. The costs are in three
-kinds of amplification: *write amplification*, since each piece of data
-is rewritten several times as it moves through compaction, *read amplification*,
-since a read may check several files, and *space amplification*, since obsolete
-versions persist until compaction removes them. Compaction also competes with
-foreground reads and writes for disk bandwidth, and a store that cannot keep
-up with compaction will see its read performance degrade or its writes throttled.
+xref:data-compression.adoc[*compress*] well. The costs come in three forms.
+
+* *Write amplification*. Compaction rewrites each piece of data several times.
+* *Read amplification*. A read may need to check several files.
+* *Space amplification*. Obsolete versions persist until compaction removes them.
+
+Compaction also competes with foreground reads and writes for disk bandwidth.
+If compaction falls behind, reads slow down or writes are throttled.
 
 LSM-trees suit write-heavy workloads and high ingest rates. They underlie
 xref:wide-column-store.adoc[*wide-column stores*] such as Cassandra and HBase,
