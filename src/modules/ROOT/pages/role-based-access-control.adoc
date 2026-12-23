@@ -20,7 +20,7 @@ The NIST RBAC standard, INCITS 359-2004, fixes the vocabulary. Three many-to-man
 
 * *Role activation.* A user authenticates, then activates one or more of their assigned roles within a *session*. Only the permissions of the active roles are in effect at any moment. This lets a user hold a powerful role but leave it inactive until needed, shrinking their standing privileges.
 
-The indirection through roles is the whole point. Permissions attach to roles, roles attach to users, and so the two can change independently. Redefining a role's permissions affects every holder at once. And reassigning a user's roles never touches the role's permission definitions.
+Roles let permissions and users change independently. You can reassign a user's roles without changing the permissions each role grants.
 
 The standard extends this core with *role hierarchies*, in which roles inherit from one another. A `senior-analyst` role that subsumes everything in `analyst` plus a few extra permissions lets an organization express seniority without re-listing the inherited permissions. Hierarchies are typically a partial order – a role may inherit from several parents – but most deployments keep them shallow to stay intelligible.
 
