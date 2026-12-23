@@ -46,9 +46,11 @@ narrower and faster main table for the frequently read columns.
 
 == Trade-offs
 
-Partitioning only helps queries that include the partition key. Queries that
-don't have to visit every partition, which can be slower than a single
-unpartitioned table. Choosing a poor key can leave partitions unevenly sized
+Partitioning only helps queries that include the partition key. Queries
+without the key must visit every partition, which can be slower than
+querying a single unpartitioned table.
+
+Choosing a poor key can leave partitions unevenly sized
 (skewed), and a table with very many partitions adds planning overhead. Unique
 constraints and xref:foreign-key.adoc[*foreign keys*] across partitions are
 often restricted by the database. The set of partitions, such as next month's
