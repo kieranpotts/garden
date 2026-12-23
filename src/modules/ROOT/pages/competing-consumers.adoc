@@ -38,9 +38,9 @@ message is redelivered, and may be processed twice. Consumers should therefore
 be xref:idempotent.adoc[*idempotent*]. See
 xref:delivery-semantics.adoc[*delivery semantics*].
 
-A message that repeatedly causes consumers to fail, a poison message, would
-otherwise be retried forever, so after a limited number of attempts it should be
-moved to a xref:dead-letter-queue.adoc[*dead letter queue*].
+A *poison message* repeatedly causes consumers to fail. To avoid retrying it
+forever, limit the number of attempts and then move it to a
+xref:dead-letter-queue.adoc[*dead letter queue*].
 
 == In practice
 
