@@ -5,10 +5,9 @@ only one thread at a time can be running inside any of them. It combines the
 data, the operations on it and the xref:locking.adoc[*locking*] in one place, so
 that callers need to take no care over *thread safety*.
 
-A monitor also supports *condition variables*. A method that finds it cannot
-proceed, because some condition is not yet true, can wait on a condition,
-releasing the lock while it waits, and is woken when another method signals that
-the condition may have changed.
+A monitor also supports *condition variables*. If a method cannot
+proceed until a condition holds, it can release the lock and wait. Another
+method wakes it by signaling that the condition may have changed.
 
 This is how xref:guarded-suspension.adoc[*guarded suspension*] is usually put
 into effect. Many languages support the pattern directly, such as `synchronized`
