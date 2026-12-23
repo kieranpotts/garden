@@ -1,53 +1,147 @@
 = NoSQL database
 
-// 📝 DRAFT
+*NoSQL* is an umbrella term for databases that organize data in ways other
+than the tables of the xref:relational-database.adoc[*relational model*].
+An application might store an order and all its line items in a single
+document, for example.
 
-"NoSQL" is an umbrella term for a range of non-relational databases, ie. database designs that are not based on the traditional model of xref:relational-database.adoc[*relational*], tabular data. NoSQL refers to any database management system that is based on schema-less data models, and therefore does not require stored data to be highly structured.
+The name caught on in 2009, when Johan Oskarsson organized a meetup in San
+Francisco to discuss distributed, non-relational databases. The later reading
+"Not Only SQL" reflects how these databases often complement relational ones.
 
-The label was coined in 2009, at a meetup in San Francisco organized by Johan Oskarsson to discuss the then-new wave of distributed, non-relational stores. It was soon backronymed to "Not Only SQL" to signal that these systems complement rather than necessarily replace relational databases. The category was propelled by two influential papers from the web-scale pioneers: Google's *Bigtable* (2006) and Amazon's *Dynamo* (2007), which showed how to store petabyte-scale, loosely structured data across clusters of commodity hardware. The systems that followed, from Cassandra and HBase to Riak and MongoDB, drew on those ideas to varying degrees and turned them into products.
+== Data models
 
-NoSQL databases have varied data storage models. The four main types are:
+Four data models account for most NoSQL databases. Some products support
+more than one.
 
-* xref:document-oriented-database.adoc[*Document-oriented databases*]
-* xref:graph-database.adoc[*Graph databases*]
-* xref:key-value-store.adoc[*Key-value stores*]
-* xref:wide-column-store.adoc[*Wide-column stores*]
+[cols="2,3,3",options="header"]
+|===
+|Database type |How it organizes data |Examples
 
-Other types of NoSQL databases include xref:time-series-database.adoc[*time-series databases*].
+|xref:document-oriented-database.adoc[*Document-oriented database*]
+|Each document contains a set of fields, which can include nested records.
+|Cloud Firestore, Couchbase, CouchDB, MongoDB
 
-== Schema flexibility
+|xref:graph-database.adoc[*Graph database*]
+|Nodes represent entities and edges represent relationships between them.
+|Neo4j
 
-"Schema-less" is the headline feature of NoSQL, but it is more accurately *schema-on-read* than schema-free. The database does not enforce a fixed shape on write. Each record carries its own structure, and the application interprets it on read. The schema still exists — it is implicit, encoded in the application code and the queries it issues, and it can drift between records of the same collection. That flexibility is what lets the xref:data-modeling.adoc[*data model*] evolve quickly. A new field can be added to one record without migrating the rest, and old records keep working until the application stops reading the retired fields.
+|xref:key-value-store.adoc[*Key-value store*]
+|Each key identifies a value.
+|DynamoDB, etcd, xref:redis.adoc[*Redis*], Riak, Valkey
 
-The price of that flexibility is that the database gives up the xref:data-integrity.adoc[*data integrity*] and xref:acid-principles.adoc[*transactional guarantees*] a relational schema enforces. Validation moves to the application layer, which must defend its own invariants. Without a fixed schema, secondary indexes and query planning are also harder, since the optimizer cannot rely on a known column shape.
+|xref:wide-column-store.adoc[*Wide-column store*]
+|Rows have keys and can vary in the columns they contain.
+|Cassandra, HBase, ScyllaDB
+|===
+
+DynamoDB, for example, supports both key-value and document models. Some
+xref:time-series-database.adoc[*time-series databases*] also fall under the
+NoSQL umbrella.
+
+=== Schema flexibility
+
+Many NoSQL databases let you add a field to one record without migrating
+the rest. This makes it easy to change the xref:data-modeling.adoc[*data model*]
+as the application evolves.
+
+Such databases are often described as *schema-less*. In practice, the
+schema may be implicit in the code and queries that read the data. With
+*schema-on-read*, the application has to cope with records of different
+shapes, including older records that lack the new field.
+
+Where the database leaves validation to the application, the application
+must enforce the rules that protect xref:data-integrity.adoc[*data integrity*].
+Variation between records can also complicate indexing and query planning.
+
+=== Designing for reads
+
+Relational designers often xref:normalization.adoc[*normalize*] data to
+avoid duplication. In document, key-value, and wide-column stores, the
+application's xref:access-pattern.adoc[*access patterns*] often dictate
+which data to store together.
+
+Suppose you usually retrieve a whole order. Embedding the line items in
+the order document saves a join. If you also copy the same product details
+into many orders, xref:denormalization.adoc[*denormalization*] makes reads
+cheaper at the expense of writes. Any change that must appear in every
+copy now requires several updates.
+
+Other queries may require the application to join the results of several
+reads. For more complex queries, some stores support aggregation frameworks
+or xref:map-reduce.adoc[*MapReduce*].
 
 == Scaling and distribution
 
-Compared to xref:relational-database.adoc[*relational databases*], NoSQL databases are more amenable to xref:horizontal-scaling.adoc[*horizontal scaling*]. The advantage comes from designing for distribution from the start. Some NoSQL databases are built specifically to run as xref:distributed-database.adoc[*distributed databases*]. Cassandra and MongoDB are familiar examples.
+Google's paper on *Bigtable* (2006) and Amazon's on *Dynamo* (2007) showed
+how to spread large datasets across clusters of commodity hardware. Their
+designs influenced a generation of
+xref:distributed-database.adoc[*distributed databases*],
+including Cassandra, HBase, and Riak.
 
-They spread a dataset across a cluster with xref:sharding.adoc[*sharding*] — often placing keys on a ring with xref:consistent-hashing.adoc[*consistent hashing*] so that adding or removing a node moves only a small slice of the data — and keep copies available with xref:replication.adoc[*replication*]. Because each node owns a slice of both the data and the query, throughput scales roughly with the size of the cluster, where a single relational node would hit a xref:vertical-scaling.adoc[*vertical*] ceiling.
+Once a single server reaches the limits of
+xref:vertical-scaling.adoc[*vertical scaling*], a cluster can handle more
+work by adding nodes. Two techniques underpin this approach to
+xref:horizontal-scaling.adoc[*horizontal scaling*].
 
-== The consistency trade-off
+* xref:sharding.adoc[*Sharding*] divides the dataset among nodes so they
+  can handle requests in parallel. With
+  xref:consistent-hashing.adoc[*consistent hashing*], adding or removing a
+  node moves only a fraction of the keys.
 
-Spreading data across shards and replicas forces a choice about how consistent those copies must be. This is the domain of the xref:cap-theorem.adoc[*CAP theorem*] and its refinement, the xref:pacelc-theorem.adoc[*PACELC theorem*]. A replicated store that must keep operating through network partitions has to trade consistency against availability, and even when the network is healthy it trades consistency against latency. Most NoSQL systems land on the available, low-latency side, offering xref:eventual-consistency.adoc[*eventual consistency*] rather than the strong, xref:linearizability.adoc[*linearizable*] reads of a relational database. The associated body of informal guarantees is sometimes summarized as *BASE* — *Basically Available, Soft state, Eventually consistent* — a deliberate counterpoint to the ACID guarantees of relational transactions.
+* xref:replication.adoc[*Replication*] keeps copies of the same data on
+  several nodes so that it remains available if a node fails.
 
-This makes NoSQL suited for handling large volumes of unstructured or semi-structured data (in which data structures may be changed, to some degree, on a per-record basis), and for applications requiring quick iterations in the design of their xref:data-modeling.adoc[*data model*]. It is a common choice for xref:big-data.adoc[*big data*] workloads, where throughput and availability matter more than per-record transactional correctness.
+=== Consistency
 
-== Data modeling: denormalization over normalization
+If you write to one replica and read from another, will you see the
+change? With xref:linearizability.adoc[*linearizable*] reads and writes,
+a read that starts after a write completes sees that write or a later one.
+With xref:eventual-consistency.adoc[*eventual consistency*], the second
+replica may still return the old value.
 
-Relational design xref:normalization.adoc[*normalizes*] data to remove redundancy. NoSQL design generally goes the other way. Document, wide-column, and key-value stores encourage embedding related data together — a whole order with its line items in one document — so that a single read retrieves an aggregate without joins. This is xref:denormalization.adoc[*denormalization*] applied to the storage model, and it is driven by xref:access-pattern.adoc[*access patterns*]. The schema is shaped to the queries the application actually runs, not to a generic ideal of non-redundancy.
+The xref:cap-theorem.adoc[*CAP theorem*] explains why a network partition
+can force a choice between consistency and availability. The
+xref:pacelc-theorem.adoc[*PACELC theorem*] also accounts for the trade-off
+between consistency and latency when the network is healthy.
 
-The trade is the same one denormalization always makes. Reads get cheaper, but writes get more complex, updates touch several places, and the application takes responsibility for keeping redundant copies in step. Joins that a relational database handles in the engine become application-level work or multi-query orchestration, which is why NoSQL stores pair naturally with aggregation frameworks and xref:map-reduce.adoc[*MapReduce*]-style processing for anything more complex than a key lookup.
+Stores differ in how they coordinate replicas.
 
-== SQL versus NoSQL
+* In a leaderless store such as Cassandra, nodes can use a
+  xref:gossip-protocol.adoc[*gossip protocol*] to discover peers. Clients
+  can tune consistency per request by specifying how many replicas must
+  respond, eg. a xref:quorum.adoc[*quorum*].
 
-NoSQL is not a replacement for relational databases so much as a different point in the design space. Relational databases assume a stable, well-known schema and reward normalization, ad-hoc queries, and multi-entity transactions. NoSQL databases assume access patterns that are known up front and reward horizontal scale, schema flexibility, and high write throughput. The two also differ in query language — xref:sql.adoc[*SQL*] is standardized and declarative, while NoSQL query interfaces are store-specific — and in transactional scope. Relational databases offer multi-statement ACID transactions across rows, while most NoSQL stores limit atomicity to a single record or shard.
+* In systems such as etcd and ZooKeeper, nodes use
+  xref:leader-election.adoc[*leader election*] to choose a node to
+  coordinate writes and a xref:consensus-algorithm.adoc[*consensus algorithm*]
+  to agree on them.
 
-Where an application needs both, a common pattern is *polyglot persistence*: using a relational database for the parts that need strong transactional guarantees and a NoSQL store for the parts that need scale or schema flexibility, with each system doing what it is good at. A further branch, *NewSQL*, attempts to recover the SQL and ACID model on top of a horizontally scalable, distributed architecture, closing the gap from the other direction.
+For some xref:big-data.adoc[*big data*] workloads, availability and low
+latency matter more than seeing every update immediately. The acronym
+*BASE* (basically available, soft state, eventually consistent) describes
+this approach.
 
-Another way to classify databases is between xref:transactional-database.adoc[*transactional or operational databases*] and xref:analytical-database.adoc[*analytical databases*].
+== Choosing a database
+
+Relational databases suit _ad hoc_ queries and transactions that span
+multiple rows. They offer a standard query language, xref:sql.adoc[*SQL*],
+and the xref:acid-principles.adoc[*ACID guarantees*] for transactions.
+
+A NoSQL store may suit a workload with predictable access patterns, high
+write throughput, or large volumes of semi-structured data. 
+
+Query interfaces vary between products. Check which operations the store can
+perform atomically – some limit transactions to a single record or shard.
+
+An application can use both kinds of database. This is known as
+*polyglot persistence*. Another approach, *NewSQL*, combines SQL and
+ACID transactions with horizontal scaling across a cluster.
+
+A separate distinction concerns the workload. Both relational and NoSQL
+databases can serve as xref:transactional-database.adoc[*transactional databases*]
+or xref:analytical-database.adoc[*analytical databases*].
 
 == See also
 
 * xref:database.adoc[*Databases*]
-
