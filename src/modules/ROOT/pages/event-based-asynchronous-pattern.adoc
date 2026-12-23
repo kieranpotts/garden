@@ -2,11 +2,10 @@
 
 :link-microsoft: https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/event-based-asynchronous-pattern-eap
 
-The *event-based asynchronous pattern (EAP)* is a way to expose an operation that
-takes a long time so that it does not block the caller. The caller starts the
-operation, which returns at once, and the caller is later notified by an *event*
-when the operation has finished, with the result (or an error) in the event
-data.
+The *event-based asynchronous pattern (EAP)* lets a caller start a
+long-running operation without blocking. The call returns immediately. When
+the operation finishes, an *event* delivers the result or an error to the
+caller.
 
 The pattern is typically a method that starts the work, an event raised on
 completion, and often a way to cancel the work or report progress. The handler
