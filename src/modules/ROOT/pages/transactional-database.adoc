@@ -15,7 +15,8 @@ These are production databases that process
 xref:transaction.adoc[*transactions*], eg. adding customer records, checking
 stock availability, and so on. They tend to be customer-facing databases, and
 the data they collect tends to become the raw material that xref:etl.adoc[*ETL*]
-pipelines move into analytical databases for reporting and decision-making.
+xref:data-pipeline.adoc[*pipelines*] move into analytical databases for
+reporting and decision-making.
 
 == Workload characteristics
 
@@ -100,13 +101,14 @@ use *consensus protocols* and *distributed clocks* to keep cross-node
 transactions serializable, paying latency on every write to recover the
 horizontal scale that single-node OLTP cannot reach.
 
-More recently the boundary between OLTP and OLAP has blurred.
+More recently the boundary between OLTP and
+xref:online-analytical-processing.adoc[*OLAP*] has blurred.
 *Hybrid transactional/analytical processing (HTAP)* systems, such as SAP HANA
 and designs that keep row and column layouts together in one store, run
 analytical queries against the same live data the transactions write,
 sidestepping the ETL hop into a separate analytical store. The trade-off is
-operational complexity. A workload that mixes short point transactions with
-long scans must be carefully isolated so neither starves the other.
+operational complexity. A workload that mixes short point transactions with long
+scans must be carefully isolated so neither starves the other.
 
 == Implementations
 
