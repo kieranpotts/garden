@@ -7,8 +7,8 @@ goes out of scope, the resource is released automatically, including when the
 scope is left by an error.
 
 The resource may be memory, a file handle, a lock, or a database connection.
-Because release is not left to the programmer to remember, the leaks and the
-unreleased locks that come from forgotten cleanup on error paths are avoided.
+Automatic cleanup prevents leaks and unreleased locks when a programmer
+forgets to release a resource on an error path.
 
 The idiom originated in C++ and is central to it. Rust relies on it too.
 Languages with garbage-collected memory have no predictable destructor to rely
