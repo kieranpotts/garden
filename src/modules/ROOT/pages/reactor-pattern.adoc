@@ -5,17 +5,16 @@ connections, within a single *thread*. A *reactor* waits on many event sources
 at once, such as sockets. When one becomes ready, eg. for reading, it hands the
 event to the handler registered for it, and goes back to waiting.
 
-The handlers must not block, else every other connection would be held up, so
-they do a small amount of work and return. In this way a server can hold
-thousands of connections without a thread each, and without the memory and the
-switching costs that a thread per connection would bring. The operating system
+Handlers do a little work and return. Blocking would hold up every other
+connection. This lets a server handle thousands of connections without the
+memory and switching costs of a thread per connection. The operating system
 supplies the waiting, through calls such as `select`, `epoll` and `kqueue`.
 
 The pattern is the core of the xref:event-loop.adoc[*event loop*], as in Node.js
 and many network servers.
 
-A weakness is that work which is heavy on the processor delays all other events,
-so it is moved to other threads, often a xref:thread-pool-pattern.adoc[*thread pool*].
+Processor-intensive work delays all other events, so it moves to other
+threads, often a xref:thread-pool-pattern.adoc[*thread pool*].
 
 The original motivation was the C10k problem, serving ten thousand clients at
 once.
