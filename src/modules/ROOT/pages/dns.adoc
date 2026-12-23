@@ -1,20 +1,40 @@
 = Domain name system (DNS)
 
-// 📝 DRAFT
+The *domain name system (DNS)* is a *decentralized* *protocol* that translates
+human-readable domain names into xref:internet-protocol-address.adoc[*IP addresses*].
+Resolution queries are typically carried over xref:udp.adoc[*UDP*].
 
-// https://www.cloudflare.com/en-gb/learning/dns/what-is-dns/
+Names containing non-ASCII characters are carried in the DNS as
+xref:punycode.adoc[*Punycode*].
 
-The Domain Name System is a decentralized protocol that translates human-readable domain names into xref:internet-protocol-address.adoc[*IP addresses*]. Resolution queries are typically carried over xref:udp.adoc[*UDP*]. Names containing non-ASCII characters are carried in the DNS as xref:punycode.adoc[*Punycode*].
+== How resolution works
 
-////
+A client doesn't usually search the DNS hierarchy itself. A stub resolver built
+into the operating system or browser sends the query to a *recursive resolver*,
+typically run by the user's ISP or a public service such as Google's `8.8.8.8`
+or Cloudflare's `1.1.1.1`. The recursive resolver does the work of finding
+the answer.
 
-𝗗𝗡𝗦 𝗪𝗵𝗮𝘁: Domain Name System translates human-readable domain names into IP addresses. 𝗛𝗼𝘄:
-- Uses a hierarchical structure: root servers, TLD servers, and authoritative name servers.
-- Supports record types like A, AAAA, MX, and CNAME.
-𝗪𝗵𝗲𝗿𝗲:
-- Vital for web infrastructure and email routing.
+image::dns-resolution.svg[opts=inline]
 
-////
+If the resolver has no cached answer, it walks down the hierarchy of
+name servers.
+
+1.  It asks a *root name server*, which doesn't know the address but refers
+    it to the name servers for the top-level domain, such as `.com`.
+
+2.  It asks a *TLD name server*, which refers it to the authoritative name
+    servers for the domain, such as `example.com`.
+
+3.  It asks an *authoritative name server*, which holds the domain's records,
+    such as an `A` record, and returns the answer.
+
+The resolver returns the IP address to the client and caches it, along with
+the intermediate referrals. Every record carries a time-to-live (TTL), set
+by its owner, which says how long it may be cached. Caching at several layers,
+including the browser, the operating system, and the recursive resolver, is
+why most lookups never reach the root servers. It also means a changed record
+takes up to its TTL to be seen everywhere.
 
 == DNS record types
 
@@ -51,4 +71,3 @@ The Domain Name System is a decentralized protocol that translates human-readabl
 * xref:internet-protocol.adoc[*Internet Protocol (IP)*]
 * xref:network-protocol.adoc[*Network protocols*]
 * xref:service-discovery.adoc[*Service discovery*]
-
