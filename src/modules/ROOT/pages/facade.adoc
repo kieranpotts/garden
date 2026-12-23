@@ -1,9 +1,65 @@
 = Facade
 
-// 📝 DRAFT
+A *facade* is a xref:design-pattern.adoc[*structural design pattern*] that
+provides a simplified xref:interface.adoc[*interface*] to a complex or
+complicated subsystem, without any modification to that subsystem. Client code
+depends on the facade's narrow interface instead of on the full complexity of
+the parts behind it.
 
-A *facade* is a xref:design-pattern.adoc[*structural design pattern*] that provides a simplified xref:interface.adoc[*interface*] to a complex or complicated subsystem, without any modification to that subsystem. Client code depends on the facade's narrow interface instead of on the full complexity of the parts behind it.
+The facade pattern is closely related to the
+xref:adapter-pattern.adoc[*adapter pattern*] and the
+xref:wrapper.adoc[*wrapper*]. All three patterns place
+something in front of an existing component, rather than changing it.
+But they serve different purposes. An adapter exists to reconcile two
+interfaces that don't otherwise match. By comparison, a facade doesn't
+need an existing target interface to satisfy, because it invents its own,
+simpler one, purely to hide complexity from the caller.
 
-The facade pattern is closely related to the xref:adapter-pattern.adoc[*adapter pattern*] and the xref:wrapper.adoc[*wrapper*]. All three patterns place something in front of an existing component, rather than changing it. But they serve different purposes. An adapter exists to reconcile two interfaces that don't otherwise match. By comparison, a facade doesn't need an existing target interface to satisfy, because it invents its own, simpler one, purely to hide complexity from the caller.
+Facades are common at integration boundaries. Examples include an
+application-level facade over a sprawling third-party library, or a single
+class that hides several collaborating objects behind one method call for
+callers who have no need to know that internal structure exists.
 
-Facades are common at integration boundaries. Examples include an application-level facade over a sprawling third-party library, or a single class that hides several collaborating objects behind one method call for callers who have no need to know that internal structure exists.
+A facade exposes only the features that the client needs, and hides the rest.
+It may therefore offer less functionality than the subsystem behind it. That
+is deliberate. Clients that need the full power of the subsystem remain free
+to use it directly, and the facade is an optional shortcut, not a gate.
+
+== Example
+
+Consider a video conversion library made up of several collaborating parts,
+such as a codec factory, a bitrate reader, and separate mixers for the audio
+and video tracks. To convert a file, a client would have to create and
+coordinate all of them, in the right order. A `VideoConverter` facade offers
+a single `convertVideo` operation that does the coordination internally.
+The client calls one method and knows nothing of the rest.
+
+== Wrapping vendor components
+
+A particularly useful application of the pattern is to wrap components that
+come from outside the codebase, such as third-party libraries, parts of
+application frameworks, and the APIs of external services. Application
+code depends on the facade, never on the vendor's types, which brings
+two benefits.
+
+* The vendor can be replaced with an alternative, or can change its API in a
+  new release, by changing only the facade, without refactoring the code that
+  uses it.
+
+* *Test doubles* such as mocks and fakes are easy to create, because the
+  facade is a small, stable interface that is fully under the application's
+  control.
+
+Where a facade must be swappable between several vendors, it is typically
+defined as an xref:interface.adoc[*interface*] with one implementation, or
+*driver*, per vendor, as described in the xref:driver-pattern.adoc[*driver pattern*].
+
+== Trade-offs
+
+A facade that gathers too many unrelated operations becomes a catch-all class
+that knows about everything, and a bottleneck for change. It is best kept
+narrow, with one facade per cohesive purpose.
+
+A facade also adds a layer of indirection, and, like any wrapper, it can leak
+the details of the subsystem it is meant to hide — see
+xref:leaky-abstraction.adoc[*leaky abstraction*].
