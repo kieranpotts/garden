@@ -33,9 +33,9 @@ prolongs the stampede.
 * *Add jitter to expiry times.* A small random offset spreads the expiry of
   entries that were created together, so they do not all expire at once.
 
-* *Coalesce requests.* Allow only one caller to rebuild an entry, using a lock
-  or *single-flight* deduplication, while others wait for its result or
-  briefly serve a fallback. This is the usual remedy in a
+* *Coalesce requests.* Allow only one caller to rebuild an entry, using a
+  xref:locking.adoc[*lock*] or *single-flight* deduplication, while others wait
+  for its result or briefly serve a fallback. This is the usual remedy in a
   xref:lazy-loading.adoc[*cache-aside*] design, where each caller would
   otherwise race to load the same value.
 
