@@ -94,6 +94,6 @@ Claude Code.
 The following technical standards (TS) govern this project. Fetch and ingest
 the relevant standards as-and-when required for the task at hand.
 
-- [**TS-9: Version Control**](https://kieranpotts.com/standards/009)
-- [**TS-26: Technical Writing Style Guide**](https://kieranpotts.com/standards/026)
-- [**TS-28: AsciiDoc**](https://kieranpotts.com/standards/028)
+- [**TS-9: Version Control**](https://kieranpotts.com/standards/009/AGENTS.md)
+- [**TS-26: Technical Writing Style Guide**](https://kieranpotts.com/standards/026/AGENTS.md)
+- [**TS-28: AsciiDoc**](https://kieranpotts.com/standards/028/AGENTS.md)
