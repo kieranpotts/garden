@@ -79,6 +79,9 @@ Validity is structural.
 
 - New and edited entries MUST follow the [style guide](./docs/style-guide.md).
 
+- Agents SHOULD use `tmp/` at the repository root as their scratchpad. Create
+  the directory as needed. Git ignores its contents.
+
 ## Skills
 
 The [`.agents/skills/`](./.agents/skills/) directory provides on-demand skills
