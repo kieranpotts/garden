@@ -5,9 +5,8 @@ entry.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible
-without blocking for input.
-This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -16,6 +15,12 @@ This workload can be run in the background away-from-keyboard.
 > Give this page a once-over — prune the waffle and move things about.
 
 > Prune the section on AI agents.
+
+## Outcomes
+
+The entry reads tighter and says the same thing. The agent reports its edits and
+the reasons for them, and leaves them uncommitted. If a paragraph belongs on
+another entry, it says so but doesn't move it.
 
 ## Recommended models
 

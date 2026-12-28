@@ -9,7 +9,7 @@ description: >-
   use it when the dead-head adds nothing the target lacks, which calls for a
   drop instead.
 compatibility: >-
-  requires Read, Glob, Grep, Write, Edit, Bash (git rm)
+  requires Read, Glob, Grep, Write, Edit, Bash (git rm, git restore)
 license: CC0-1.0
 ---
 
@@ -22,22 +22,19 @@ is removed once every reference to it has been repointed at the target.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** The surviving entry the merged content lands
-  in. A single file under `src/modules/ROOT/pages/`, named by the user, eg.
-  "graft backoff.adoc into retry.adoc". The target keeps its filename and
-  title unless the user asks for a retitle.
+- **Target entry (REQUIRED)** — The surviving entry the merged content lands in.
+  A single file under `src/modules/ROOT/pages/`, named by the user, eg. "graft
+  backoff.adoc into retry.adoc". The target keeps its filename and title unless
+  the user asks for a retitle.
 
-- **Dead-head entry — REQUIRED.** The entry to be absorbed into the target.
-  A single existing file under `src/modules/ROOT/pages/`, named by the user.
-  The dead-head contributes distinct content the target does not already
-  carry, then is deleted. One dead-head per run — to absorb several entries
-  into the same target, run the skill once per dead-head, or delegate each to
-  a sub-agent.
+- **Dead-head entry (REQUIRED)** — The entry to be absorbed into the target. A
+  single existing file under `src/modules/ROOT/pages/`, named by the user. The
+  dead-head contributes distinct content the target does not already carry, then
+  is deleted. One dead-head per run.
 
 ## Success criteria
 
@@ -46,18 +43,18 @@ user with an error message.
 
 - The distinct content of the dead-head MUST be present in the target.
 
-- No `xref:` anywhere under `src/modules/ROOT/pages/` MAY still name the
-  dead-head file.
+- An `xref:` under `src/modules/ROOT/pages/` MUST NOT still name the dead-head
+  file.
 
 - `src/modules/ROOT/pages/index.adoc` and `src/modules/ROOT/nav.adoc` MUST no
   longer list the dead-head, and the target's listings in both MUST be intact
   (updated to the target's final title, where it was retitled).
 
-- No maturity emoji MUST have changed on the target entry.
+- The target entry's maturity emoji MUST NOT have changed.
 
-- Nothing MUST be staged, committed, or pushed.
+- Everything MUST be left unstaged and uncommitted.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Read the target and the dead-head in full. Confirm they are related but
     distinct, each contributing content the other does not. Where the
@@ -80,11 +77,11 @@ user with an error message.
 4.  Repoint every reference. Grep the whole garden for
     `xref:<dead-head-file>.adoc` and replace each with
     `xref:<target-file>.adoc`, adjusting the link text so it still reads
-    sensibly in context. A repointed link MUST target the whole entry, with no
-    `#fragment` pointing at the section the dead-head's content now occupies,
-    and its link text MUST name the target's topic, not the dead-head's.
-    Reword the sentence around the link where that is what it takes. Where an
-    entry ends up linking the target more than once, collapse the duplicates.
+    sensibly in context. Target the whole entry, with no `#fragment` pointing at
+    the section the dead-head's content now occupies, and make the link text
+    name the target's topic, not the dead-head's. Reword the sentence around the
+    link where that is what it takes. Where an entry ends up linking the target
+    more than once, collapse the duplicates.
 
 5.  Update the index and nav. Remove the dead-head's listing from
     `src/modules/ROOT/pages/index.adoc` and `src/modules/ROOT/nav.adoc`. Where
@@ -116,43 +113,41 @@ user with an error message.
   stop and report it: the dead-head is not a graft candidate after all, and
   losing the content in the merge is not an option.
 
-- Grafting MUST NOT be used to clear redundancy. Where the dead-head's topic
-  is already covered by the target and it adds nothing, that is a drop, not a
-  merge. Keeping the two skills apart keeps the destructive remit narrow.
+- Grafting MUST NOT be used to clear redundancy. Where the dead-head's topic is
+  already covered by the target and it adds nothing, that is a drop, not a
+  merge. Keeping the two apart keeps this skill's destructive remit narrow.
 
 - You MUST graft one dead-head at a time. Absorbing several entries into one
-  target in a single run produces a diff too large to review, which defeats
-  the working tree as a review gate. Run the skill once per dead-head, or
-  delegate each to a sub-agent.
+  target in a single run produces a diff too large to review, which defeats the
+  working tree as a review gate. Do each dead-head in its own run.
 
 - You MUST NOT change the target's maturity emoji in the index. A merged
   entry usually deserves a new label, but maturity is an editorial judgment
   the user reserves. Recommend one in your report.
 
-- You MUST NOT stage, commit, or push. Leave every change in the Git working
-  tree, the deletion included, so the user can restore the dead-head with
-  `git restore` after reading the diff. Reviewing that diff is how the user
-  approves the work.
+- You MUST NOT leave anything staged, and MUST NOT commit or push. Leave every
+  change in the Git working tree, the deletion included, so the user can restore
+  the dead-head with `git restore` after reading the diff. Reviewing that diff
+  is how the user approves the work.
 
 ## Edge cases
 
-- Other entries link to the dead-head as a concept in its own right, and the
+- If other entries link to the dead-head as a concept in its own right, and the
   repointed links would only make sense with the dead-head's name as their link
-  text. That is a sign the dead-head is a distinct, linkable concept, which
-  should keep its own entry. Stop and report it. A graft MUST NOT turn page
-  links into section-level links.
+  text, then stop and report it. The dead-head is a distinct, linkable concept,
+  which should keep its own entry. A graft MUST NOT turn page links into
+  section-level links.
 
-- Grafting would leave the target covering more than one concept. Stop before
-  building the merge. Entries that read better together are one concept.
-  Entries that merely sit near each other are not, and merging them only
-  creates work for a later restructuring pass.
+- If grafting would leave the target covering more than one concept, then stop
+  before building the merge. Entries that read better together are one concept.
+  Entries that merely sit near each other are not, and merging them only creates
+  work for a later restructuring pass.
 
-- The dead-head turns out to carry content the target already has, plus a
-  distinct scrap. Fold the scrap into the target and treat the dead-head as
-  redundant — the run becomes an uproot rather than a graft. Report it as
-  such and let the user re-aim the skill.
+- If the dead-head turns out to carry only content the target already has, plus
+  a distinct scrap, then stop and report it, naming the scrap. The dead-head is
+  redundant, so it should be dropped once the scrap is saved, not grafted.
 
-- The user asks to retitle the target to a broader name. Honor it, and update
-  the target's index and nav listings to the final title in its new
+- If the user asks to retitle the target to a broader name, then honor it, and
+  update the target's index and nav listings to the final title in its new
   alphabetical position. Where no retitle was requested, the target keeps its
   title and filename.

@@ -18,14 +18,13 @@ Foraging is read-only: it presents its findings and plants nothing.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename. Foraging searches this entry only.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename. Foraging searches this entry only.
 
 ## Success criteria
 
@@ -46,9 +45,9 @@ user with an error message.
   possibly covered under another name — MUST be flagged as such rather than
   ranked as though frequency settled it.
 
-- No file in the repository MUST have been created, edited, or deleted.
+- You MUST NOT have created, edited, or deleted any file.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Read the target entry in full. Understand its subject and the concepts it
     names, so the candidates you surface are things the entry genuinely
@@ -99,8 +98,7 @@ user with an error message.
 
 - You MUST search only the target entry for candidates. Foraging across the
   whole garden produces a diff of findings too large to act on and loses the
-  single-entry focus every skill keeps. To forage several entries, run the
-  skill once per entry, or delegate each to a sub-agent.
+  focus on a single entry. Do each entry in its own run.
 
 - You MUST NOT create, edit, or delete any file. Foraging is pure discovery.
   Even a candidate you are certain about is reported for the user to act on,
@@ -108,11 +106,11 @@ user with an error message.
 
 ## Edge cases
 
-- No candidates are found. Report an empty list and say so. An entry with no
-  bracketed markers and no recurring unlinked mentions has no detectable
-  gaps — either it is thorough, or its references are too thinly marked for
-  plain mentions to surface, which is itself a finding worth reporting.
+- If you find no candidates, then report an empty list and say so. An entry with
+  no bracketed markers and no recurring unlinked mentions has no detectable gaps
+  — either it is thorough, or its references are too thinly marked for plain
+  mentions to surface, which is itself a finding worth reporting.
 
-- The target entry is a stub with too little content to forage from. Say so
-  and stop. Foraging a nearly empty entry produces noise; the entry wants
-  fertilizing first.
+- If the target entry is a stub with too little content to forage from, then say
+  so and stop. Foraging a nearly empty entry produces noise. The entry needs
+  more content first.

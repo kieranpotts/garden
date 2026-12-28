@@ -8,8 +8,8 @@ recommends; it never changes the emoji.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible without blocking for
-input. This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -18,6 +18,12 @@ input. This workload can be run in the background away-from-keyboard.
 > Is the resilience entry still a seedling?
 
 > Check the maturity of circuit-breaker.adoc.
+
+## Outcomes
+
+The agent reports the entry's current emoji and the evidence it weighed:
+`// TODO` markers, depth, and links. It then says that the emoji still fits, or
+recommends a replacement. It changes no files.
 
 ## Recommended models
 

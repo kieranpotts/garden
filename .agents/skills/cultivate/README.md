@@ -7,8 +7,8 @@ recommendation.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible without blocking for input.
-This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -17,6 +17,13 @@ This workload can be run in the background away-from-keyboard.
 > What does this entry need?
 
 > Give me a triage of the resilience entry.
+
+## Outcomes
+
+You get a list of recommended skills, strongest first, each with a one-line
+reason. Every other skill is marked "no action", so you can see that the triage
+was complete. Skills that depend on a second entry are listed as candidates to
+confirm. The agent changes no files.
 
 ## Recommended models
 

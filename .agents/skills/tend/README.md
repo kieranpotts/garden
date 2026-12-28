@@ -8,8 +8,8 @@ emoji still fits.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible without blocking for input.
-This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -18,6 +18,12 @@ This workload can be run in the background away-from-keyboard.
 > Check this entry for broken links.
 
 > Tend the resilience entry.
+
+## Outcomes
+
+Clear-cut problems are fixed in the entry. The agent reports those fixes
+separately from the problems that need your decision, such as a dead link with
+no obvious target or a missing index listing. It leaves the changes uncommitted.
 
 ## Recommended models
 

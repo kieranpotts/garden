@@ -5,9 +5,8 @@ violations directly.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible
-without blocking for input.
-This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -16,6 +15,13 @@ This workload can be run in the background away-from-keyboard.
 > Check style on this entry.
 
 > Give agent.adoc a style-guide pass.
+
+## Outcomes
+
+Mechanical style violations are fixed in the entry. The agent flags anything
+that needs judgment, such as a sentence that should be rewritten, with a
+suggestion. The report is grouped by style-guide section, and the changes are
+left uncommitted.
 
 ## Recommended models
 

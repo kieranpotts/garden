@@ -22,14 +22,13 @@ never grows content.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename. Tending inspects this entry only.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename. Tending inspects this entry only.
 
 ## Success criteria
 
@@ -47,15 +46,15 @@ user with an error message.
 - The target entry MUST have been checked for a listing in both
   `src/modules/ROOT/pages/index.adoc` and `src/modules/ROOT/nav.adoc`.
 
-- No `xref:` MAY have been repointed to a target that was guessed rather than
-  established.
+- You MUST NOT have repointed an `xref:` to a target that was guessed rather
+  than established.
 
 - The report MUST separate the fixes already applied from the items still
   needing the user's decision.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Inventory the garden. List every `.adoc` file under
     `src/modules/ROOT/pages/`. This is the ground truth for steps 2 to 4, and
@@ -66,8 +65,8 @@ user with an error message.
     in the inventory. A target that does not is a dead link, left behind by a
     rename, a removal, or an entry that was never planted.
 
-3.  Find section-level cross-references. An `xref:` MUST target a whole page,
-    never a section nested within one. There are two forms to look for.
+3.  Find section-level cross-references. The garden's links target whole pages,
+    never sections nested within them. There are two forms to look for.
 
     - An `xref:` carrying a fragment, pattern `xref:[a-z0-9-]+\.adoc#`, eg.
       `xref:large-language-model.adoc#_quantization[*quantization*]`.
@@ -129,9 +128,8 @@ user with an error message.
   harder to review.
 
 - You MUST tend one entry at a time. A garden-wide structural sweep produces a
-  diff too large to review, which defeats the working tree as a review gate.
-  To tend several entries, run the skill once per entry, or delegate each to
-  a sub-agent.
+  diff too large to review, which defeats the working tree as a review gate. Do
+  each entry in its own run.
 
 - You MUST NOT stage, commit, or push. Leave every change in the Git working
   tree. Reviewing the diff is how the user approves the work, so it stands in
@@ -139,10 +137,10 @@ user with an error message.
 
 ## Edge cases
 
-- A bracketed term has no matching entry. This is the garden's convention for
-  marking a topic worth planting later, not a defect. Report it as a
-  candidate and leave the markup as it is.
+- If a bracketed term has no matching entry, then report it as a candidate and
+  leave the markup as it is. This is the garden's convention for marking a topic
+  worth planting later, not a defect.
 
-- The target entry shares its topic with another entry under a different
-  name. Tending does not resolve redundancy. Report the pair, with which
-  looks fuller, and leave both in place for a dedicated merge or drop pass.
+- If the target entry shares its topic with another entry under a different
+  name, then report the pair, say which looks fuller, and leave both in place.
+  Tending does not resolve redundancy.

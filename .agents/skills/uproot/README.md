@@ -5,9 +5,8 @@ redirecting its links to the covering entry.
 
 ## Interactivity
 
-The agent is instructed to do as much work as possible
-without blocking for input.
-This workload can be run in the background away-from-keyboard.
+This skill is non-interactive, so you can run it unattended. If the agent can't
+identify the entry from your request, it stops and reports what it needs.
 
 ## How to invoke
 
@@ -16,6 +15,16 @@ This workload can be run in the background away-from-keyboard.
 > This entry is redundant, drop it.
 
 > Is circuit-breaker.adoc made redundant by resilience.adoc?
+
+## Outcomes
+
+The redundant entry is deleted, its index and nav listings are removed, and
+links across the garden point to the covering entry. The agent reports every
+file it changed and any detail it salvaged. It leaves everything uncommitted, so
+you can restore the file with `git restore`.
+
+If the entry has content of its own, nothing is deleted and the agent explains
+why.
 
 ## Recommended models
 

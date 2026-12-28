@@ -21,14 +21,14 @@ different concept.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename. If the user asks for the weakest stub rather than naming
+  an entry, choose it in step 1.
 
 ## Success criteria
 
@@ -44,18 +44,18 @@ user with an error message.
 - The entry SHOULD gain at least one cross-reference, unless research turns
   up no adjacent topic worth linking.
 
-- No maturity emoji in `src/modules/ROOT/pages/index.adoc` MUST have
+- The maturity emojis in `src/modules/ROOT/pages/index.adoc` MUST NOT have
   changed.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
-1.  Pick the target. Where the user named an entry, use it. Otherwise scan
-    `src/modules/ROOT/pages/` and rank candidates by weakness: short body,
-    `// TODO` markers present, few outbound `xref:` links, 🌱 or 🌿 maturity
-    in the index. Take the top-ranked entry, and name your runners-up in the
-    report so the user can redirect you.
+1.  Pick the target. Where the user named an entry, use it. Where they asked for
+    the weakest stub, scan `src/modules/ROOT/pages/` and rank candidates by
+    weakness: short body, `// TODO` markers present, few outbound `xref:` links,
+    🌱 or 🌿 maturity in the index. Take the top-ranked entry, and name your
+    runners-up in the report so the user can redirect you.
 
 2.  Read the target entry in full. Understand its current scope and claims
     before adding anything. Fertilizing deepens the existing idea. It does not
@@ -102,8 +102,8 @@ user with an error message.
   a page. It MUST NOT carry a `#fragment`, and its link text MUST NOT name a
   sub-topic that the target page covers only in one of its sections, eg.
   `xref:large-language-model.adoc[*quantization*]`. Where the concept you want
-  to link has no page of its own, leave it unlinked and set it in bold as a
-  candidate for a later `sow` or `divide`.
+  to link has no page of its own, leave it unlinked and set it in bold, to mark
+  it as a candidate for a later entry.
 
 - You MUST NOT change an entry's maturity emoji in the index. Maturity is an
   editorial judgment the user reserves. Recommend a promotion in your report
@@ -115,10 +115,10 @@ user with an error message.
 
 ## Edge cases
 
-- The entry is a redirect stub whose whole body points at another entry. Do
-  not fertilize it into a second entry on the same topic. Report it as a
+- If the entry is a redirect stub whose whole body points at another entry, then
+  do not fertilize it into a second entry on the same topic. Report it as a
   redundancy to be dropped, with the covering entry named.
 
-- The named target turns out to be substantial already. Say so and stop. An
-  established entry wants researching and extending, not rescuing, and the two
-  produce noticeably different diffs.
+- If the named target turns out to be substantial already, then say so and stop.
+  An established entry wants researching and extending, not rescuing, and the
+  two produce noticeably different diffs.

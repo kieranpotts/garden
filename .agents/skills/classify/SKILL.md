@@ -22,14 +22,13 @@ a change.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename. Classifying inspects this entry only.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename. Classifying inspects this entry only.
 
 ## Success criteria
 
@@ -43,11 +42,11 @@ user with an error message.
 - The report MUST state either that the current emoji still fits, or
   recommend a specific replacement, with the evidence for it.
 
-- No maturity emoji in the index MUST have changed.
+- The maturity emojis in the index MUST NOT have changed.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Read the target entry in full. Understand its scope, depth, and current
     state.
@@ -81,9 +80,8 @@ user with an error message.
 
 ## Rules
 
-- You MUST classify one entry at a time. A garden-wide maturity sweep
-  produces a report too large to act on in one sitting. To classify several
-  entries, run the skill once per entry, or delegate each to a sub-agent.
+- You MUST classify one entry at a time. A garden-wide maturity sweep produces a
+  report too large to act on in one sitting. Do each entry in its own run.
 
 - You MUST NOT change an entry's maturity emoji in the index. Maturity is an
   editorial judgment the user reserves. Surface the evidence — `// TODO`
@@ -97,14 +95,14 @@ user with an error message.
 
 ## Edge cases
 
-- The entry is brand new and marked 🌱 Seedling with no issues beyond youth.
-  Report "no change" — youth alone is not evidence of readiness for
+- If the entry is brand new and marked 🌱 Seedling with no issues beyond youth,
+  then report "no change" — youth alone is not evidence of readiness for
   promotion.
 
-- The entry looks thin but the topic itself is narrow and complete at that
-  length. Do not recommend demotion on length alone — weigh it against
+- If the entry looks thin but the topic itself is narrow and complete at that
+  length, then do not recommend demotion on length alone — weigh it against
   `// TODO` markers and link density too, and say so in the reasoning.
 
-- The entry's peers of the same nominal maturity vary widely in depth.
-  Prefer the entry's own evidence — `// TODO` markers, link density,
+- If the entry's peers of the same nominal maturity vary widely in depth, then
+  prefer the entry's own evidence — `// TODO` markers, link density,
   completeness — over a peer comparison that may itself be inconsistent.

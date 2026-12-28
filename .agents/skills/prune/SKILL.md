@@ -20,16 +20,15 @@ better home — changing how the entry reads, never what it says.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename.
 
-- **Focus — OPTIONAL.** A section of the entry the user wants pruned, eg.
+- **Focus (OPTIONAL)** — A section of the entry the user wants pruned, eg.
   "prune the section on AI agents". Defaults to the whole entry.
 
 ## Success criteria
@@ -40,16 +39,16 @@ user with an error message.
 - The entry's meaning and voice MUST be unchanged. Only the expression and
   the arrangement move.
 
-- No content MAY have moved to or from another entry, and no entry MAY have
-  been created, merged, or deleted.
+- Content MUST NOT have moved to or from another entry, and entries MUST NOT
+  have been created, merged, or deleted.
 
-- No `xref:` target, bracketed term, or maturity emoji MAY have changed.
-  These belong to structural and style passes, and mixing them into a
-  freeform diff makes the prune impossible to review.
+- `xref:` targets, bracketed terms, and maturity emojis MUST NOT have changed.
+  These belong to structural and style passes, and mixing them into a freeform
+  diff makes the prune impossible to review.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Read the target entry in full, and understand what it is about before
     touching it.
@@ -101,13 +100,10 @@ user with an error message.
 
 ## Edge cases
 
-- The entry is too thin to prune.
+- If the entry is too thin to prune, then say so and stop. A stub has no waffle
+  to cut, and padding it out is a different job with a different scope.
 
-  Say so and stop. A stub has no waffle to cut, and padding it out is a
-  different job with a different scope.
-
-- A paragraph would sit better on a different entry entirely.
-
-  Do not move it. Report it as a candidate for a linking or restructuring
-  pass — moving content between entries changes both, which is outside this
-  skill's single-entry boundary.
+- If a paragraph would sit better on a different entry entirely, then do not
+  move it. Report it as a candidate for a linking or restructuring pass — moving
+  content between entries changes both, which is outside this skill's
+  single-entry boundary.

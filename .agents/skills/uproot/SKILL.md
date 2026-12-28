@@ -9,7 +9,7 @@ description: >-
   Do not use it when each entry carries distinct content, which calls for a
   merge instead.
 compatibility: >-
-  requires Read, Glob, Grep, Edit, Bash (git rm)
+  requires Read, Glob, Grep, Edit, Bash (git rm, git restore)
 license: CC0-1.0
 ---
 
@@ -22,16 +22,15 @@ nothing is deleted.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename.
 
-- **Covering entry — OPTIONAL.** The entry that already covers the target's
+- **Covering entry (OPTIONAL)** — The entry that already covers the target's
   topic, where the user names it, eg. "acid.adoc is covered by
   acid-principles.adoc". Where none is given, find it yourself in step 1.
 
@@ -40,22 +39,22 @@ user with an error message.
 - The dropped entry's topic MUST be genuinely covered by the surviving
   entry, with nothing unique lost.
 
-- No `xref:` anywhere under `src/modules/ROOT/pages/` MAY still name the
-  deleted file.
+- An `xref:` under `src/modules/ROOT/pages/` MUST NOT still name the deleted
+  file.
 
 - `src/modules/ROOT/pages/index.adoc` and `src/modules/ROOT/nav.adoc` MUST no
   longer list the dropped entry, and the covering entry's listings in both
   MUST be intact.
 
-- Exactly one entry MAY have been deleted. Uprooting drops a single target. It
-  is not a garden-wide duplicate sweep.
+- You MUST NOT have deleted more than one entry. Uprooting drops a single
+  target. It is not a garden-wide duplicate sweep.
 
-- Where the target proved to carry distinct content, no file MUST have been
-  deleted, and the finding MUST be reported instead.
+- Where the target proved to carry distinct content, you MUST NOT have deleted
+  any file, and MUST have reported the finding instead.
 
-- Nothing MUST be staged, committed, or pushed.
+- Everything MUST be left unstaged and uncommitted.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Identify the covering entry. Where the user named it, use it. Otherwise
     search `src/modules/ROOT/pages/` for the entry covering the same concept — a
@@ -76,10 +75,10 @@ user with an error message.
 
 4.  Repoint every reference. Grep the whole garden for `xref:<target-file>.adoc`
     and replace each with `xref:<covering-file>.adoc`, adjusting the link text
-    so it still reads sensibly in context. A repointed link MUST target the
-    whole covering entry, with no `#fragment`, and its link text MUST name the
-    covering entry's topic or a synonym for it. Where an entry ends up linking the
-    covering entry twice, collapse the duplicate.
+    so it still reads sensibly in context. Target the whole covering entry, with
+    no `#fragment`, and make the link text name the covering entry's topic or a
+    synonym for it. Where an entry ends up linking the covering entry twice,
+    collapse the duplicate.
 
 5.  Update the index and nav. Remove the target's listing from
     `src/modules/ROOT/pages/index.adoc` and `src/modules/ROOT/nav.adoc`, and
@@ -120,16 +119,17 @@ user with an error message.
   candidates for linking instead. Deleting an entry that was not really covered
   loses content. A redundant entry left standing is harmless by comparison.
 
-- You MUST NOT stage, commit, or push. Leave every change in the Git working
-  tree, the deletion included, so the user can restore the file with `git restore`
-  after reading the diff. Reviewing that diff is how the user approves the work.
+- You MUST NOT leave anything staged, and MUST NOT commit or push. Leave every
+  change in the Git working tree, the deletion included, so the user can restore
+  the file with `git restore` after reading the diff. Reviewing that diff is how
+  the user approves the work.
 
 ## Edge cases
 
-- The target's body is nothing but a pointer to another entry. This is a
-  redirect stub, and it is the cleanest possible uproot. Repoint its inbound
-  links and drop it, with no salvage step needed.
+- If the target's body is nothing but a pointer to another entry, then repoint
+  its inbound links and drop it, with no salvage step needed. A redirect stub is
+  the cleanest possible uproot.
 
-- Three or more entries all cover the same topic. Uproot one target per run,
-  against one covering entry, and report the others. Don't be tempted to batch
-  the deletions. You'll produce a bigger diff than the user expects.
+- If three or more entries all cover the same topic, then uproot one target per
+  run, against one covering entry, and report the others. Don't be tempted to
+  batch the deletions. You'll produce a bigger diff than the user expects.

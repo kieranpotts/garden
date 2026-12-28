@@ -19,14 +19,13 @@ prose beyond the clause that carries a link.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename.
 
 ## Success criteria
 
@@ -39,12 +38,12 @@ user with an error message.
 - Each linked pair SHOULD be connected in both directions, unless the
   relationship only reads naturally one way.
 
-- No entry MAY have been created or deleted, and no entry's scope MAY have
-  changed. Only links, and the clauses introducing them, are added.
+- Entries MUST NOT have been created or deleted, or changed in scope. Only
+  links, and the clauses introducing them, are added.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Build a map of the garden's concepts. List every file under
    `src/modules/ROOT/pages/`, taking its `=` title and opening paragraph as
@@ -103,8 +102,9 @@ user with an error message.
   about missing sibling connections, not a redundant link back up to a hub
   that already lists the target.
 
-- You MUST NOT repair existing links. A broken `xref:` or a bracketed pseudo-link
-  belongs to a structural pass. Report any you notice and leave them.
+- You MUST NOT repair existing links. A broken `xref:` or a bracketed
+  pseudo-link belongs to a structural pass. Report any you notice and leave
+  them.
 
 - You MUST NOT stage, commit, or push. Leave every change in the Git working
   tree. Reviewing the diff is how the user approves the work, so it stands in
@@ -112,12 +112,13 @@ user with an error message.
 
 ## Edge cases
 
-- The target is already densely linked. Say so and add nothing. A well-connected
-  entry is the goal, and forcing further links onto it only adds noise.
+- If the target is already densely linked, then say so and add nothing. A
+  well-connected entry is the goal, and forcing further links onto it only adds
+  noise.
 
-- A related concept has no entry at all. Do not create one. Report it as a
-  candidate worth planting, and leave any bracketed marker for that
-  term as it stands.
+- If a related concept has no entry at all, then do not create one. Report it as
+  a candidate worth planting, and leave any bracketed marker for that term as it
+  stands.
 
 ## Examples
 

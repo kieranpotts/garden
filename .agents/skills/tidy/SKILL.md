@@ -7,7 +7,7 @@ description: >-
   flag the judgment calls. Use this skill when the user says something like
   "tidy resilience.adoc", "check style on this entry", or asks for a
   style-guide pass over one page. Do not use it to change what an entry says.
-compatibility: requires Read, Edit, Bash
+compatibility: requires Read, Edit, Bash (python3)
 license: CC0-1.0
 ---
 
@@ -19,14 +19,13 @@ would change meaning is flagged for the user instead.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Target entry — REQUIRED.** A single file under `src/modules/ROOT/pages/`.
-  The page may be referenced by its title, which you will need to resolve to
-  its kebab-case filename.
+- **Target entry (REQUIRED)** — A single file under `src/modules/ROOT/pages/`.
+  The page may be referenced by its title, which you will need to resolve to its
+  kebab-case filename.
 
 ## Success criteria
 
@@ -44,33 +43,36 @@ user with an error message.
 - Every sentence-level rewrite and every bolding judgment call MUST have been
   reported rather than applied.
 
-- No `xref:` target, entry title, filename, or index listing MAY have
-  changed. Tidying changes how prose is written, never what it says or
-  where it points.
+- `xref:` targets, filenames, and index listings MUST NOT have changed, and nor
+  may the wording of the entry's title. Tidying changes how prose is written,
+  never what it says or where it points.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Read the [style guide](../../../docs/style-guide.md) in full. Do not work
     from a remembered or cached understanding of its rules. The guide changes,
     and a pass run against a stale copy quietly enforces the wrong conventions.
 
-2.  Run [`check_entry.py`](./scripts/check_entry.py) against the target entry:
+2.  Run [`check_entry.py`](./scripts/check_entry.py) against the
+    target entry:
 
-    ```
+    ```sh
     python3 .agents/skills/tidy/scripts/check_entry.py src/modules/ROOT/pages/<entry>.adoc
     ```
 
-    This is a read-only checker for four specific, easy-to-miss-by-eye
-    mistakes: the outer-bold `*xref:...[...]*` form, an `xref:` carrying a
-    `#fragment`, a soft line-wrap that lands inside an xref/link/bold/italic/code
-    span, and a bare external link not using the `{link-name}[...]` attribute
-    form. Treat its findings as candidates for
-    the mechanical-fix pass below — confirm each one against the entry before
-    fixing, the same as any other check in this skill. A clean run doesn't
-    mean the entry is fully tidy; it only clears those four checks. Everything
-    else in this skill is still a manual read.
+    This is a read-only checker for four specific, easy-to-miss-by-eye mistakes:
+    the outer-bold `*xref:...[...]*` form, an `xref:` carrying a `#fragment`, a
+    soft line-wrap that lands inside an xref/link/bold/italic/code span, and a
+    bare external link not using the `{link-name}[...]` attribute form. Treat
+    its findings as candidates for the mechanical-fix pass below — confirm each
+    one against the entry before fixing, the same as any other check in this
+    skill. A clean run doesn't mean the entry is fully tidy; it only clears
+    those four checks. Everything else in this skill is still a manual read. The
+    script exits with 0 when it has no findings, and 1 when it has some or can't
+    find the file. If it can't run at all, do its four checks by eye and say so
+    in the report.
 
 3.  Check the entry against the guide, section by section.
 
@@ -85,12 +87,12 @@ user with an error message.
       only before lists, colons rather than hyphens separating a list term
       from its description.
 
-    - Bold text — only five things are ever bold: an `xref:`
-      cross-reference, a bracketed term marking a topic not yet planted, a
-      glossary-style list-term lead-in (`*Term*: Description.`), a term being
-      defined for the first time in running prose, and a table-cell header label
-      (`|*Term*`). Check both directions: every `xref:` is bold, and nothing else
-      is bold unless it fits one of the other four.
+    - Bold text — only five things are ever bold: an `xref:` cross-reference, a
+      bracketed term marking a topic not yet planted, a glossary-style list-term
+      lead-in (`*Term*: Description.`), a term being defined for the first time
+      in running prose, and a table-cell header label (`|*Term*`). Check both
+      directions: every `xref:` is bold, and nothing else is bold unless it fits
+      one of the other four.
 
     - Titles — book names and other publication titles are in italics
       (`_Title_`), not bold.
@@ -106,8 +108,8 @@ user with an error message.
       and referenced inline as `{link-name}[link text]`. No bare
       `https://...[...]` in the body (except if in a `// TODO` comment).
 
-    - Line wraps — prose SHOULD be hard-wrapped at about 80 columns. A line break
-      MUST NOT land inside an xref, link, bold, italic, or code span.
+    - Line wraps — prose is hard-wrapped at about 80 columns. A line break never
+      lands inside an xref, link, bold, italic, or code span.
 
     - Admonitions — used sparingly, and only for a genuinely secondary
       aside.
@@ -164,9 +166,9 @@ user with an error message.
     - Whether a bolded term is a not-yet-planted topic marker, a first-use
       definition, or simply stray bold.
 
-    - An `xref:` to a section nested within another page, whether by
-      `#fragment` or by link text. The fix changes where the link points, so
-      it belongs to a structural pass with the `tend` skill.
+    - An `xref:` to a section nested within another page, whether by `#fragment`
+      or by link text. The fix changes where the link points, so it belongs to a
+      structural pass.
 
     - Whether a capitalized heading is a formal proper noun or just a
       descriptive phrase that reads like one.
@@ -180,23 +182,22 @@ user with an error message.
 ## Rules
 
 - You MUST tidy one entry at a time. A garden-wide style sweep produces a diff
-  too large to review, which defeats the working tree as a review gate. Run the
-  skill once per entry.
+  too large to review, which defeats the working tree as a review gate. Do each
+  entry in its own run.
 
-- `check_entry.py` is read-only and advisory. It never edits a file, and a
-  finding is a candidate, not an automatic fix — apply the same judgment to
-  its output as to anything else this skill catches by eye. It only covers
-  four narrow, easy-to-miss mechanical checks; a clean run is not a
-  substitute for the section-by-section read.
+- You MUST confirm each finding from `check_entry.py` against the entry
+  before fixing it, and you MUST NOT treat a clean run as a substitute for the
+  section-by-section read. The script is advisory and covers only four
+  mechanical checks.
 
 - The style guide MUST be the only source of style authority. Do not enforce a
   preference that is not written in `docs/style-guide.md`. Where you think the
   guide is missing a rule, say so in the report rather than applying an
   unwritten one.
 
-- You MUST NOT repair structural defects. Broken cross-references,
-  section-level cross-references, fake pseudo-links, orphans, and maturity emoji belong to a structural pass. Mention
-  any you notice, and leave them.
+- You MUST NOT repair structural defects. Broken cross-references, section-level
+  cross-references, fake pseudo-links, orphans, and maturity emoji belong to a
+  structural pass. Mention any you notice, and leave them.
 
 - You MUST NOT change content. Tidying neither expands a thin entry nor breaks
   up an overgrown one. It changes only how the existing prose is written.
@@ -207,10 +208,11 @@ user with an error message.
 
 ## Edge cases
 
-- You cannot tell whether a term is a formal proper noun. Leave the
+- If you cannot tell whether a term is a formal proper noun, then leave the
   capitalization as it stands and flag it. A wrongly de-capitalized standard or
-  framework name is a factual error, which is worse than an inconsistent heading.
+  framework name is a factual error, which is worse than an inconsistent
+  heading.
 
-- A mechanical fix would change the sense of a sentence. It is then not
+- If a mechanical fix would change the sense of a sentence, then it is not
   mechanical. Move it to the flagged list, with the proposed wording, and leave
   the text alone.

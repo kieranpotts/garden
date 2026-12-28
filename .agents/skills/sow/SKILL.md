@@ -20,19 +20,17 @@ and linked in both directions to what is already growing around it.
 
 ## Parameters
 
-Determine the following information from the surrounding context and
-environment. You MUST NOT prompt the user for clarification on this task's
-requirements. If you cannot determine the requirements, stop and alert the
-user with an error message.
+Infer the inputs from the conversation, working directory, and environment.
+Do not prompt the user. If a required input is missing or ambiguous, stop and
+report what you need.
 
-- **Topic — REQUIRED.** The subject of the new entry, as named by the user,
-  eg. "sow an entry for event sourcing".
+- **Topic (REQUIRED)** — The subject of the new entry, as named by the user, eg.
+  "sow an entry for event sourcing".
 
-- **Title — OPTIONAL.** Defaults to the topic in sentence case. The filename
-  is the title in kebab-case, so "Event sourcing" gives
-  `event-sourcing.adoc`.
+- **Title (OPTIONAL)** — Defaults to the topic in sentence case. The filename is
+  the title in kebab-case, so "Event sourcing" gives `event-sourcing.adoc`.
 
-- **Hot topic — OPTIONAL.** Whether the topic is one the user is actively
+- **Hot topic (OPTIONAL)** — Whether the topic is one the user is actively
   researching, in which case it is also listed under "Hot topics 🔥" in the
   index. Defaults to no.
 
@@ -52,12 +50,13 @@ user with an error message.
 - The new entry SHOULD link to at least one adjacent entry, unless research
   genuinely turns up no related topic already in the garden.
 
-- No existing entry MAY be changed beyond the insertion of an inbound `xref:`
-  and any short clause introducing it. Don't make changes in neighbouring topics.
+- Existing entries MUST NOT be changed beyond the insertion of an inbound
+  `xref:` and any short clause introducing it, except in the edge case below
+  where the topic is currently a section of an existing entry.
 
-- Nothing MUST be staged, committed, or pushed.
+- You MUST NOT stage, commit, or push anything.
 
-## Instructions
+## Step-by-step instructions
 
 1.  Check for an existing entry. Search `src/modules/ROOT/pages/` by filename
     and by `=` title line for a topic already covering this ground, including
@@ -67,7 +66,8 @@ user with an error message.
 2.  Decide whether the topic warrants its own entry. A topic earns its own file
     when it will be cross-referenced from _multiple_ other entries. That is the
     atomicity criterion. If the topic would only ever be linked from one place,
-    it belongs as a section of that entry. Stop and report that instead of sowing.
+    it belongs as a section of that entry. Stop and report that instead of
+    sowing.
 
 3.  Research the topic. Gather enough understanding to write an accurate,
     concise explanation: what the concept is, why it matters, and how it relates
@@ -80,8 +80,8 @@ user with an error message.
     new entry's outbound `xref:` links. Note their exact filenames — an
     AsciiDoc `xref:` target must match a real file.
 
-5.  Write the entry. Create `src/modules/ROOT/pages/<title-kebab-case>.adoc`,
-    following the structure of existing entries.
+5.  Write the entry. Create `src/modules/ROOT/pages/<title-kebab-case>.adoc`
+    from `template/example-entry.adoc`, replacing all of its sample content.
 
     - A single `=` title line matching the topic name.
 
@@ -98,10 +98,11 @@ user with an error message.
     `xref:` from that entry where it reads naturally. The garden is most useful
     when paths run in both directions, not just outward from the new entry.
 
-7.  List the entry on the index. Add a line to `src/modules/ROOT/pages/index.adoc`,
-    in the correct alphabetical sub-section under "All topics", following the
-    existing `*xref:<file>.adoc[Title]* <emoji>` pattern, marked 🌱. Add it under
-    "Hot topics 🔥" as well if the hot topic parameter says so.
+7.  List the entry on the index. Add a line to
+    `src/modules/ROOT/pages/index.adoc`, in the correct alphabetical sub-section
+    under "All topics", following the existing
+    `*xref:<file>.adoc[Title]* <emoji>` pattern, marked 🌱. Add it under "Hot
+    topics 🔥" as well if the hot topic parameter says so.
 
 8.  Update the nav. Add the entry to `src/modules/ROOT/nav.adoc` at the same
     alphabetical position it occupies in the index, following the existing
@@ -114,9 +115,9 @@ user with an error message.
 ## Rules
 
 - A new entry MUST be plausibly cross-referenceable from at least two other
-  entries. This is the gate for sowing. A topic that would only be linked from one
-  entry is a section of it, not an entry in its own right. When in doubt, prefer
-  extending an existing entry over creating a new one.
+  entries. This is the gate for sowing. A topic that would only be linked from
+  one entry is a section of it, not an entry in its own right. When in doubt,
+  prefer extending an existing entry over creating a new one.
 
 - You MUST link rather than duplicate. Where a concept is already explained
   elsewhere, `xref:` to it instead of re-explaining it. The value of the garden
@@ -126,8 +127,8 @@ user with an error message.
   a page. It MUST NOT carry a `#fragment`, and its link text MUST NOT name a
   sub-topic that the target page covers only in one of its sections, eg.
   `xref:large-language-model.adoc[*quantization*]`. Where the concept you want
-  to link has no page of its own, leave it unlinked and set it in bold as a
-  candidate for a later `sow` or `divide`.
+  to link has no page of its own, leave it unlinked and set it in bold, to mark
+  it as a candidate for a later entry.
 
 - One file MUST cover one concept. If research surfaces a second distinct
   concept, that is a separate entry, cross-linked — not a second section here.
@@ -146,19 +147,19 @@ user with an error message.
 
 ## Edge cases
 
-- Research turns up no related entry anywhere in the garden. Sow the entry
-  anyway, with no outbound `xref:`, and say so in the report. A genuinely
-  novel topic in a young section of the garden is not a reason to refuse.
-  Note it as a candidate for a later linking pass.
+- If research turns up no related entry anywhere in the garden, then sow the
+  entry anyway, with no outbound `xref:`, and say so in the report. A genuinely
+  novel topic in a young section of the garden is not a reason to refuse. Note
+  it as a candidate for a later linking pass.
 
-- The topic is currently covered as a section of an existing entry, and other
+- If the topic is currently covered as a section of an existing entry, and other
   entries link to that entry using the topic as their link text or a
-  `#fragment`. Those are section-level links, which the style guide forbids.
-  Sow the entry, reduce the section to a short summary that links to it, and
-  repoint each of those links at the new entry. This is the one case where
+  `#fragment`, then sow the entry, reduce the section to a short summary that
+  links to it, and repoint each of those links at the new entry. They are
+  section-level links, which the style guide forbids. This is the one case where
   existing entries change beyond gaining an inbound `xref:`.
 
-- The topic collides with an entry under a different name. Treat a synonym
-  as an existing entry, not as a gap. Stop, name the entry you found, and
-  report the collision rather than planting a near-duplicate that will later
-  need dropping.
+- If the topic collides with an entry under a different name, then stop, name
+  the entry you found, and report the collision rather than planting a
+  near-duplicate that will later need dropping. A synonym is an existing entry,
+  not a gap.
