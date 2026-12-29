@@ -110,8 +110,8 @@ report what you need.
     alphabetical position. Without the nav listing an entry has no ancestry
     and renders with no breadcrumb trail.
 
-10. Report the files created, what moved from the original into each,
-    every cross-link added, and every link repointed.
+10.  Report the files created, what moved from the original into each,
+     every cross-link added, and every link repointed.
 
 ## Rules
 

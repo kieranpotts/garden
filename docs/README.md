@@ -7,4 +7,3 @@ Reference material for maintaining this repository.
 
 - [Development](./development/): Maintaining this repository itself,
   including its GitHub configuration.
-

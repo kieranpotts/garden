@@ -15,30 +15,30 @@ conventions.
 
 To add a new entry:
 
-1. Copy [`template/example-entry.adoc`](./template/example-entry.adoc) to a
-   new file under `src/modules/ROOT/pages/`, named after the topic in kebab-case,
-   eg. `event-sourcing.adoc`. The template is a complete, compliant worked
-   example of the conventions below — use it as the starting point rather than
-   an empty file.
+1.  Copy [`template/example-entry.adoc`](./template/example-entry.adoc) to a new
+    file under `src/modules/ROOT/pages/`, named after the topic in kebab-case,
+    eg. `event-sourcing.adoc`. The template is a complete, compliant worked
+    example of the conventions below — use it as the starting point rather than
+    an empty file.
 
-2. Keep each file atomic — focused on a single idea or concept. Cross-reference
-   related topics with `xref:` rather than repeating content.
+2.  Keep each file atomic — focused on a single idea or concept. Cross-reference
+    related topics with `xref:` rather than repeating content.
 
-3. Mark the entry's maturity with one of the legend emoji (🌱 Seedling, 🌿
-   Budding, 🌳 Evergreen, 🍂 Decaying), matching the existing pages.
+3.  Mark the entry's maturity with one of the legend emoji (🌱 Seedling, 🌿
+    Budding, 🌳 Evergreen, 🍂 Decaying), matching the existing pages.
 
-4. List the page on `src/modules/ROOT/pages/index.adoc`, under the relevant
-   section, following the existing `xref:` + emoji pattern. The index is the
-   primary way pages are discovered on the site.
+4.  List the page on `src/modules/ROOT/pages/index.adoc`, under the relevant
+    section, following the existing `xref:` + emoji pattern. The index is the
+    primary way pages are discovered on the site.
 
-5. Commit and push the changes. Merge into `latest/dev`, eg. via a PR. This
-   queues the change for publication, which is scheduled to happen overnight
-   unless a fresh deployment is manually triggered beforehand (via the `website`
-   repo's GitHub workflows).
+5.  Commit and push the changes. Merge into `latest/dev`, eg. via a PR. This
+    queues the change for publication, which is scheduled to happen overnight
+    unless a fresh deployment is manually triggered beforehand (via the
+    `website` repo's GitHub workflows).
 
-6. To preview the changes, rebuild the `website` repo. (The `website` repo
-   fetches content sources from the `latest/dev` branch of the remote `garden`
-   repository – it is not currently possible to preview local changes.)
+6.  To preview the changes, rebuild the `website` repo. (The `website` repo
+    fetches content sources from the `latest/dev` branch of the remote `garden`
+    repository – it is not currently possible to preview local changes.)
 
 Alternatively, to preview a draft entry _before_ merging its PR: push the draft
 to a branch in this repo, then manually run the `website` repo's

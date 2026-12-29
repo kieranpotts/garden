@@ -83,9 +83,9 @@ report what you need.
       `nav.adoc` listing. Recommend tend where a structural defect is present.
 
     - `classify` — a maturity emoji that no longer matches the content: a
-      substantial, well-linked 🌱 Seedling, or a 🌿 Budding or 🌳 Evergreen entry
-      that has thinned or gone stale. Recommend classify where the emoji and the
-      content have drifted apart.
+      substantial, well-linked 🌱 Seedling, or a 🌿 Budding or 🌳 Evergreen
+      entry that has thinned or gone stale. Recommend classify where the emoji
+      and the content have drifted apart.
 
     - `prune` — waffle, local repetition, or poor ordering that a careful read
       would catch. Recommend prune where the prose reads baggy but the meaning
