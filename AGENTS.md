@@ -22,8 +22,8 @@ publishes the content to <https://kieranpotts.com/garden>.
   per topic. Each is atomic — focused on a single idea or concept — and
   cross-references related topics with `xref:` rather than repeating content.
 
-- [**`src/modules/ROOT/pages/index.adoc`**](./src/modules/ROOT/pages/index.adoc) —
-  The page listing — every entry MUST be listed here to be discoverable on the
+- [**`src/modules/ROOT/pages/index.adoc`**](./src/modules/ROOT/pages/index.adoc)
+  — The page listing — every entry MUST be listed here to be discoverable on the
   site.
 
 - [**`src/modules/ROOT/nav.adoc`**](./src/modules/ROOT/nav.adoc) — The Antora
@@ -33,12 +33,12 @@ publishes the content to <https://kieranpotts.com/garden>.
 
 - [**`src/antora.yml`**](./src/antora.yml) — Antora component descriptor.
 
-- [**`docs/`**](./docs/) — Guidelines for humans and agents. See `style-guide.md`
-  for AsciiDoc formatting conventions.
+- [**`docs/`**](./docs/) — Guidelines for humans and agents. See
+  `style-guide.md` for AsciiDoc formatting conventions.
 
-- [**`template/example-entry.adoc`**](./template/example-entry.adoc) — A complete,
-  compliant worked example of a garden entry, with placeholder body text. Copy
-  it as the starting point for a new entry.
+- [**`template/example-entry.adoc`**](./template/example-entry.adoc) — A
+  complete, compliant worked example of a garden entry, with placeholder body
+  text. Copy it as the starting point for a new entry.
 
 - [**`.github/workflows/`**](./.github/workflows/) — CI checks.
 
@@ -47,6 +47,9 @@ publishes the content to <https://kieranpotts.com/garden>.
 There are no build, lint, or test commands.
 
 Validity is structural.
+
+- **`make format`** — Format the Markdown files, in place. To format only some
+  files, run `./run/format <file>...` directly.
 
 ## Rules
 
