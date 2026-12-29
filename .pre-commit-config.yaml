@@ -29,3 +29,11 @@ repos:
         entry: .hooks/validate_commit_message.py
         language: script
         stages: [commit-msg]
+
+  # Block direct commits to the trunks that only move by fast-forward.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        args: [--pattern, '^(.+/)?(test|ready|release)$']
+        stages: [pre-commit]
